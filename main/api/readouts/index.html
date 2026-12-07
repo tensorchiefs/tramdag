@@ -597,6 +597,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../style-python/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python style
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../zuko-upstream/" class="md-nav__link">
         
   
@@ -1204,10 +1232,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#tramdag.readouts.ReadoutsMixin.varying_coef" class="md-nav__link">
+  <a href="#tramdag.readouts.ReadoutsMixin.varying_coefficients" class="md-nav__link">
     <span class="md-ellipsis">
       
-        varying_coef
+        varying_coefficients
       
     </span>
   </a>
@@ -1458,10 +1486,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#tramdag.readouts.ReadoutsMixin.varying_coef" class="md-nav__link">
+  <a href="#tramdag.readouts.ReadoutsMixin.varying_coefficients" class="md-nav__link">
     <span class="md-ellipsis">
       
-        varying_coef
+        varying_coefficients
       
     </span>
   </a>
@@ -1559,7 +1587,7 @@
 
         <p>Read-outs of a fitted flow: <code>ReadoutsMixin</code>, composed into <code>CausalFlowDAG</code>.</p>
 <p>Coefficients (<code>ls_coefficients</code>), effect curves (<code>shift_curve</code>,
-<code>varying_coef</code>), the intercept decomposition (<code>intercept_contributions</code>),
+<code>varying_coefficients</code>), the intercept decomposition (<code>intercept_contributions</code>),
 the meta-adjacency view (<code>to_matrix</code>) and the classical design matrix
 (<code>design_matrix</code>).</p>
 
@@ -1960,7 +1988,7 @@ the meta-adjacency view (<code>to_matrix</code>) and the classical design matrix
         <span class="k">return</span> <span class="n">nd</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">vcs</span><span class="p">[</span><span class="n">t</span><span class="p">]</span>
 
     <span class="nd">@torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">()</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">varying_coef</span><span class="p">(</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">varying_coefficients</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">node</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">        </span><span class="sa">r</span><span class="sd">"""Evaluate the fitted effect function $\beta(x)$ of a ``VC`` term.</span>
@@ -2429,12 +2457,12 @@ against the data-generating truth.</p>
 <div class="doc doc-object doc-function">
 
 
-<h4 id="tramdag.readouts.ReadoutsMixin.varying_coef" class="doc doc-heading">
-            <span class="doc doc-object-name doc-function-name">varying_coef</span>
+<h4 id="tramdag.readouts.ReadoutsMixin.varying_coefficients" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">varying_coefficients</span>
 
 
-<a href="#tramdag.readouts.ReadoutsMixin.varying_coef" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">varying_coef</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">node</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">t</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<a href="#tramdag.readouts.ReadoutsMixin.varying_coefficients" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">varying_coefficients</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">node</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">t</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -2613,7 +2641,7 @@ node has several VC terms.</p>
 <span class="normal">137</span>
 <span class="normal">138</span>
 <span class="normal">139</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">()</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">varying_coef</span><span class="p">(</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">varying_coefficients</span><span class="p">(</span>
     <span class="bp">self</span><span class="p">,</span> <span class="n">df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">node</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""Evaluate the fitted effect function $\beta(x)$ of a ``VC`` term.</span>

@@ -597,6 +597,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../style-python/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python style
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../zuko-upstream/" class="md-nav__link">
         
   
@@ -1592,12 +1620,9 @@
     <div class="doc doc-contents first">
 
         <p>Predefined <code>fit</code> callbacks: <code>EarlyStopping</code>.</p>
-<p>A callback hooks one node's fit, or the whole flow's under <code>fit_jointly</code>.
-<code>fit</code> owns validation and progress printing; <code>EarlyStopping</code> reads the
-validation NLL that <code>fit</code> appends to <code>node.history["val"]</code> after every
-epoch. One <code>callbacks=</code> list is the whole registration; anything not
-covered here is a <a class="autorefs autorefs-internal" title="Callback" href="#tramdag.callbacks.Callback"><code>Callback</code></a> subclass of your
-own (docs/fitting.md).</p>
+<p><a class="autorefs autorefs-internal" title="fit" href="../nodes/#tramdag.nodes.Node.fit"><code>Node.fit</code></a> holds the <code>callbacks=</code> contract.
+Anything not covered here is a <a class="autorefs autorefs-internal" title="Callback" href="#tramdag.callbacks.Callback"><code>Callback</code></a>
+subclass of your own (docs/fitting.md).</p>
 
 
 
@@ -1634,17 +1659,16 @@ own (docs/fitting.md).</p>
 
 
         <p>Base class of <code>fit(callbacks=)</code> entries; override any of the hooks.</p>
-<p><code>on_fit_begin(node, optimizer)</code> runs once after calibration, before the
+<p><code>on_fit_begin(model, optimizer)</code> runs once after calibration, before the
 first epoch (the shipped <code>EarlyStopping</code> resets its state here, so one
-instance is safe to reuse across fits). <code>on_epoch_end(node, epoch,
+instance is safe to reuse across fits). <code>on_epoch_end(model, epoch,
 optimizer)</code> runs after every epoch, once the epoch's train NLL is in
-<code>node.history["train"]</code>; the fit stops after an epoch in which any
-callback returned <code>True</code>. <code>on_fit_end(node, optimizer)</code> runs once
-after the loop and <strong>before</strong> the VC re-centering, so a hook that swaps
-the weights hands them to the re-centering. Under
-<a class="autorefs autorefs-internal" title="fit_jointly" href="../flow/#tramdag.flow.CausalFlowDAG.fit_jointly"><code>fit_jointly</code></a> each hook gets the
-flow in place of the node; <code>flow.history["val"][-1]</code> is then a dict
-<code>{node: NLL}</code>, not a float.</p>
+<code>model.history["train"]</code>; the fit stops after an epoch in which any
+callback returned <code>True</code>. <code>on_fit_end(model, optimizer)</code> runs once
+after the loop; <a class="autorefs autorefs-internal" title="fit" href="../nodes/#tramdag.nodes.Node.fit"><code>Node.fit</code></a> says what follows it.
+The <code>model</code> argument is a node, or under
+<a class="autorefs autorefs-internal" title="fit_jointly" href="../flow/#tramdag.flow.CausalFlowDAG.fit_jointly"><code>fit_jointly</code></a> the flow;
+<code>flow.history["val"][-1]</code> is then a dict <code>{node: NLL}</code>, not a float.</p>
 
 
 
@@ -1655,7 +1679,11 @@ flow in place of the node; <code>flow.history["val"][-1]</code> is then a dict
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/tramdag/callbacks.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">47</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">43</span>
+<span class="normal">44</span>
+<span class="normal">45</span>
+<span class="normal">46</span>
+<span class="normal">47</span>
 <span class="normal">48</span>
 <span class="normal">49</span>
 <span class="normal">50</span>
@@ -1673,35 +1701,29 @@ flow in place of the node; <code>flow.history["val"][-1]</code> is then a dict
 <span class="normal">62</span>
 <span class="normal">63</span>
 <span class="normal">64</span>
-<span class="normal">65</span>
-<span class="normal">66</span>
-<span class="normal">67</span>
-<span class="normal">68</span>
-<span class="normal">69</span>
-<span class="normal">70</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">Callback</span><span class="p">:</span>
+<span class="normal">65</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">Callback</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Base class of ``fit(callbacks=)`` entries; override any of the hooks.</span>
 
-<span class="sd">    ``on_fit_begin(node, optimizer)`` runs once after calibration, before the</span>
+<span class="sd">    ``on_fit_begin(model, optimizer)`` runs once after calibration, before the</span>
 <span class="sd">    first epoch (the shipped ``EarlyStopping`` resets its state here, so one</span>
-<span class="sd">    instance is safe to reuse across fits). ``on_epoch_end(node, epoch,</span>
+<span class="sd">    instance is safe to reuse across fits). ``on_epoch_end(model, epoch,</span>
 <span class="sd">    optimizer)`` runs after every epoch, once the epoch's train NLL is in</span>
-<span class="sd">    ``node.history["train"]``; the fit stops after an epoch in which any</span>
-<span class="sd">    callback returned ``True``. ``on_fit_end(node, optimizer)`` runs once</span>
-<span class="sd">    after the loop and **before** the VC re-centering, so a hook that swaps</span>
-<span class="sd">    the weights hands them to the re-centering. Under</span>
-<span class="sd">    [`fit_jointly`][tramdag.flow.CausalFlowDAG.fit_jointly] each hook gets the</span>
-<span class="sd">    flow in place of the node; ``flow.history["val"][-1]`` is then a dict</span>
-<span class="sd">    ``{node: NLL}``, not a float.</span>
+<span class="sd">    ``model.history["train"]``; the fit stops after an epoch in which any</span>
+<span class="sd">    callback returned ``True``. ``on_fit_end(model, optimizer)`` runs once</span>
+<span class="sd">    after the loop; [`Node.fit`][tramdag.nodes.Node.fit] says what follows it.</span>
+<span class="sd">    The ``model`` argument is a node, or under</span>
+<span class="sd">    [`fit_jointly`][tramdag.flow.CausalFlowDAG.fit_jointly] the flow;</span>
+<span class="sd">    ``flow.history["val"][-1]`` is then a dict ``{node: NLL}``, not a float.</span>
 <span class="sd">    """</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">on_fit_begin</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">node</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">on_fit_begin</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Run once before the first epoch."""</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">on_epoch_end</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">node</span><span class="p">,</span> <span class="n">epoch</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">on_epoch_end</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">epoch</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""Run after every epoch; return ``True`` to stop the fit."""</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">on_fit_end</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">node</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Run once after the loop, before the VC re-centering."""</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">on_fit_end</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Run once after the loop."""</span>
 </code></pre></div></td></tr></table></div>
               </details>
 
@@ -1726,7 +1748,7 @@ flow in place of the node; <code>flow.history["val"][-1]</code> is then a dict
 
 
 <a href="#tramdag.callbacks.Callback.on_fit_begin" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">on_fit_begin</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">on_fit_begin</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -1736,8 +1758,8 @@ flow in place of the node; <code>flow.history["val"][-1]</code> is then a dict
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/tramdag/callbacks.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">63</span>
-<span class="normal">64</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">on_fit_begin</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">node</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">58</span>
+<span class="normal">59</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">on_fit_begin</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Run once before the first epoch."""</span>
 </code></pre></div></td></tr></table></div>
             </details>
@@ -1753,7 +1775,7 @@ flow in place of the node; <code>flow.history["val"][-1]</code> is then a dict
 
 
 <a href="#tramdag.callbacks.Callback.on_epoch_end" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">on_epoch_end</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">epoch</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">on_epoch_end</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">epoch</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -1763,8 +1785,8 @@ flow in place of the node; <code>flow.history["val"][-1]</code> is then a dict
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/tramdag/callbacks.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">66</span>
-<span class="normal">67</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">on_epoch_end</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">node</span><span class="p">,</span> <span class="n">epoch</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">):</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">61</span>
+<span class="normal">62</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">on_epoch_end</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">epoch</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Run after every epoch; return ``True`` to stop the fit."""</span>
 </code></pre></div></td></tr></table></div>
             </details>
@@ -1780,19 +1802,19 @@ flow in place of the node; <code>flow.history["val"][-1]</code> is then a dict
 
 
 <a href="#tramdag.callbacks.Callback.on_fit_end" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">on_fit_end</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">on_fit_end</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
 
-        <p>Run once after the loop, before the VC re-centering.</p>
+        <p>Run once after the loop.</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/tramdag/callbacks.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">69</span>
-<span class="normal">70</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">on_fit_end</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">node</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Run once after the loop, before the VC re-centering."""</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">64</span>
+<span class="normal">65</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">on_fit_end</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Run once after the loop."""</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -1834,11 +1856,10 @@ one with the best smoothed value, its weights are restored, and
 validation NLL and also runs through the epochs before <code>min_epochs</code>.
 With <code>restore_best</code> (the default)
 the weights of the best epoch are snapshotted and loaded back at fit
-end, before the VC re-centering. With <code>patience</code> the fit also stops
+end. With <code>patience</code> the fit also stops
 once the last improvement is that many epochs old; without it (the
 default) the fit runs its full epoch budget and only the restoration
-happens. Reads <code>node.history["val"]</code>, so the fit needs
-<code>validation_data=</code> or <code>validation_split=</code>.</p>
+happens.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -2011,7 +2032,12 @@ epoch gave a finite validation NLL to restore.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/tramdag/callbacks.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 73</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 68</span>
+<span class="normal"> 69</span>
+<span class="normal"> 70</span>
+<span class="normal"> 71</span>
+<span class="normal"> 72</span>
+<span class="normal"> 73</span>
 <span class="normal"> 74</span>
 <span class="normal"> 75</span>
 <span class="normal"> 76</span>
@@ -2128,13 +2154,7 @@ epoch gave a finite validation NLL to restore.</p>
 <span class="normal">187</span>
 <span class="normal">188</span>
 <span class="normal">189</span>
-<span class="normal">190</span>
-<span class="normal">191</span>
-<span class="normal">192</span>
-<span class="normal">193</span>
-<span class="normal">194</span>
-<span class="normal">195</span>
-<span class="normal">196</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">EarlyStopping</span><span class="p">(</span><span class="n">Callback</span><span class="p">):</span>
+<span class="normal">190</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">EarlyStopping</span><span class="p">(</span><span class="n">Callback</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Keep the best-validation weights; optionally stop once they are old.</span>
 
 <span class="sd">    Tracks the node's validation NLL, or under ``fit_jointly`` the sum over</span>
@@ -2146,11 +2166,10 @@ epoch gave a finite validation NLL to restore.</p>
 <span class="sd">    validation NLL and also runs through the epochs before ``min_epochs``.</span>
 <span class="sd">    With ``restore_best`` (the default)</span>
 <span class="sd">    the weights of the best epoch are snapshotted and loaded back at fit</span>
-<span class="sd">    end, before the VC re-centering. With ``patience`` the fit also stops</span>
+<span class="sd">    end. With ``patience`` the fit also stops</span>
 <span class="sd">    once the last improvement is that many epochs old; without it (the</span>
 <span class="sd">    default) the fit runs its full epoch budget and only the restoration</span>
-<span class="sd">    happens. Reads ``node.history["val"]``, so the fit needs</span>
-<span class="sd">    ``validation_data=`` or ``validation_split=``.</span>
+<span class="sd">    happens.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -2221,13 +2240,13 @@ epoch gave a finite validation NLL to restore.</p>
         <span class="bp">self</span><span class="o">.</span><span class="n">_state</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_average</span> <span class="o">=</span> <span class="kc">None</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">on_fit_begin</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">node</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">on_fit_begin</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Start fresh: neither patience nor the snapshot carries over."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_reset</span><span class="p">()</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">on_epoch_end</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">node</span><span class="p">,</span> <span class="n">epoch</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">on_epoch_end</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">epoch</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Snapshot on improvement; ``True`` once the best is ``patience`` old."""</span>
-        <span class="n">nll</span> <span class="o">=</span> <span class="n">_last_val</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span>
+        <span class="n">nll</span> <span class="o">=</span> <span class="n">_last_val</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">smoothing</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_average</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">nll</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">smoothing</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">_average</span> <span class="o">+</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">smoothing</span><span class="p">)</span> <span class="o">*</span> <span class="n">nll</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_average</span> <span class="o">=</span> <span class="n">nll</span>
@@ -2235,14 +2254,14 @@ epoch gave a finite validation NLL to restore.</p>
             <span class="k">return</span> <span class="kc">False</span>
         <span class="k">if</span> <span class="n">nll</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">best_nll</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">min_delta</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">best_nll</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">best_epoch</span> <span class="o">=</span> <span class="n">nll</span><span class="p">,</span> <span class="n">epoch</span>
-            <span class="k">for</span> <span class="n">nd</span> <span class="ow">in</span> <span class="n">_nodes</span><span class="p">(</span><span class="n">node</span><span class="p">):</span>
+            <span class="k">for</span> <span class="n">nd</span> <span class="ow">in</span> <span class="n">_nodes</span><span class="p">(</span><span class="n">model</span><span class="p">):</span>
                 <span class="n">nd</span><span class="o">.</span><span class="n">history</span><span class="p">[</span><span class="s2">"best_epoch"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">nd</span><span class="o">.</span><span class="n">history</span><span class="p">[</span><span class="s2">"train"</span><span class="p">])</span>
             <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">restore_best</span><span class="p">:</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">_state</span> <span class="o">=</span> <span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">state_dict</span><span class="p">())</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_state</span> <span class="o">=</span> <span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">state_dict</span><span class="p">())</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">patience</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">epoch</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">best_epoch</span> <span class="o">&gt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">patience</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">on_fit_end</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">node</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Load the best weights back into the node (``restore_best`` only).</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">on_fit_end</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Load the best weights back into the model (``restore_best`` only).</span>
 
 <span class="sd">        A first finite NLL always beats inf, so no snapshot means that no epoch</span>
 <span class="sd">        reached a finite validation NLL.</span>
@@ -2257,7 +2276,7 @@ epoch gave a finite validation NLL to restore.</p>
                 <span class="s2">"Lower learning_rate, or check the validation frame for a column "</span>
                 <span class="s2">"the model cannot score."</span>
             <span class="p">)</span>
-        <span class="n">node</span><span class="o">.</span><span class="n">load_state_dict</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_state</span><span class="p">)</span>
+        <span class="n">model</span><span class="o">.</span><span class="n">load_state_dict</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_state</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
               </details>
 
@@ -2282,7 +2301,7 @@ epoch gave a finite validation NLL to restore.</p>
 
 
 <a href="#tramdag.callbacks.EarlyStopping.on_fit_begin" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">on_fit_begin</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">on_fit_begin</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -2292,9 +2311,9 @@ epoch gave a finite validation NLL to restore.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/tramdag/callbacks.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">160</span>
-<span class="normal">161</span>
-<span class="normal">162</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">on_fit_begin</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">node</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">154</span>
+<span class="normal">155</span>
+<span class="normal">156</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">on_fit_begin</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Start fresh: neither patience nor the snapshot carries over."""</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">_reset</span><span class="p">()</span>
 </code></pre></div></td></tr></table></div>
@@ -2311,7 +2330,7 @@ epoch gave a finite validation NLL to restore.</p>
 
 
 <a href="#tramdag.callbacks.EarlyStopping.on_epoch_end" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">on_epoch_end</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">epoch</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">on_epoch_end</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">epoch</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -2321,7 +2340,13 @@ epoch gave a finite validation NLL to restore.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/tramdag/callbacks.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">164</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">158</span>
+<span class="normal">159</span>
+<span class="normal">160</span>
+<span class="normal">161</span>
+<span class="normal">162</span>
+<span class="normal">163</span>
+<span class="normal">164</span>
 <span class="normal">165</span>
 <span class="normal">166</span>
 <span class="normal">167</span>
@@ -2329,15 +2354,9 @@ epoch gave a finite validation NLL to restore.</p>
 <span class="normal">169</span>
 <span class="normal">170</span>
 <span class="normal">171</span>
-<span class="normal">172</span>
-<span class="normal">173</span>
-<span class="normal">174</span>
-<span class="normal">175</span>
-<span class="normal">176</span>
-<span class="normal">177</span>
-<span class="normal">178</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">on_epoch_end</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">node</span><span class="p">,</span> <span class="n">epoch</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="normal">172</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">on_epoch_end</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">epoch</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Snapshot on improvement; ``True`` once the best is ``patience`` old."""</span>
-    <span class="n">nll</span> <span class="o">=</span> <span class="n">_last_val</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span>
+    <span class="n">nll</span> <span class="o">=</span> <span class="n">_last_val</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span>
     <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">smoothing</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_average</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">nll</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">smoothing</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">_average</span> <span class="o">+</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">smoothing</span><span class="p">)</span> <span class="o">*</span> <span class="n">nll</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">_average</span> <span class="o">=</span> <span class="n">nll</span>
@@ -2345,10 +2364,10 @@ epoch gave a finite validation NLL to restore.</p>
         <span class="k">return</span> <span class="kc">False</span>
     <span class="k">if</span> <span class="n">nll</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">best_nll</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">min_delta</span><span class="p">:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">best_nll</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">best_epoch</span> <span class="o">=</span> <span class="n">nll</span><span class="p">,</span> <span class="n">epoch</span>
-        <span class="k">for</span> <span class="n">nd</span> <span class="ow">in</span> <span class="n">_nodes</span><span class="p">(</span><span class="n">node</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">nd</span> <span class="ow">in</span> <span class="n">_nodes</span><span class="p">(</span><span class="n">model</span><span class="p">):</span>
             <span class="n">nd</span><span class="o">.</span><span class="n">history</span><span class="p">[</span><span class="s2">"best_epoch"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">nd</span><span class="o">.</span><span class="n">history</span><span class="p">[</span><span class="s2">"train"</span><span class="p">])</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">restore_best</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_state</span> <span class="o">=</span> <span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">state_dict</span><span class="p">())</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_state</span> <span class="o">=</span> <span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">state_dict</span><span class="p">())</span>
     <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">patience</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">epoch</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">best_epoch</span> <span class="o">&gt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">patience</span>
 </code></pre></div></td></tr></table></div>
             </details>
@@ -2364,19 +2383,25 @@ epoch gave a finite validation NLL to restore.</p>
 
 
 <a href="#tramdag.callbacks.EarlyStopping.on_fit_end" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">on_fit_end</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">on_fit_end</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
 
-        <p>Load the best weights back into the node (<code>restore_best</code> only).</p>
+        <p>Load the best weights back into the model (<code>restore_best</code> only).</p>
 <p>A first finite NLL always beats inf, so no snapshot means that no epoch
 reached a finite validation NLL.</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/tramdag/callbacks.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">180</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">174</span>
+<span class="normal">175</span>
+<span class="normal">176</span>
+<span class="normal">177</span>
+<span class="normal">178</span>
+<span class="normal">179</span>
+<span class="normal">180</span>
 <span class="normal">181</span>
 <span class="normal">182</span>
 <span class="normal">183</span>
@@ -2386,14 +2411,8 @@ reached a finite validation NLL.</p>
 <span class="normal">187</span>
 <span class="normal">188</span>
 <span class="normal">189</span>
-<span class="normal">190</span>
-<span class="normal">191</span>
-<span class="normal">192</span>
-<span class="normal">193</span>
-<span class="normal">194</span>
-<span class="normal">195</span>
-<span class="normal">196</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">on_fit_end</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">node</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Load the best weights back into the node (``restore_best`` only).</span>
+<span class="normal">190</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">on_fit_end</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Load the best weights back into the model (``restore_best`` only).</span>
 
 <span class="sd">    A first finite NLL always beats inf, so no snapshot means that no epoch</span>
 <span class="sd">    reached a finite validation NLL.</span>
@@ -2408,7 +2427,7 @@ reached a finite validation NLL.</p>
             <span class="s2">"Lower learning_rate, or check the validation frame for a column "</span>
             <span class="s2">"the model cannot score."</span>
         <span class="p">)</span>
-    <span class="n">node</span><span class="o">.</span><span class="n">load_state_dict</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_state</span><span class="p">)</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">load_state_dict</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_state</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>

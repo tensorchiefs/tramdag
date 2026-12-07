@@ -690,6 +690,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../style-python/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python style
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../zuko-upstream/" class="md-nav__link">
         
   
@@ -1439,7 +1467,7 @@ framework code.</p>
 <h2 id="module-map">Module map<a class="headerlink" href="#module-map" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>graph TD
     subgraph data["spec"]
-        spec["spec.py&lt;br/&gt;DSL: Term + one subclass per term&lt;br/&gt;(Intercept LinearShift ComplexShift&lt;br/&gt;VaryingCoefficient = I LS CS VC),&lt;br/&gt;each holding its module class;&lt;br/&gt;nodes, normalization, Kahn sort, (de)serialization"]
+        spec["spec.py&lt;br/&gt;DSL: Term + one subclass per term&lt;br/&gt;(Intercept LinearShift ComplexShift&lt;br/&gt;VaryingCoefficient = I LS CS VC),&lt;br/&gt;each holding its module class;&lt;br/&gt;nodes, normalization, topological sort, (de)serialization"]
     end
     subgraph torch["torch modules"]
         modules["modules.py&lt;br/&gt;one nn.Module per term, built from (term, schema):&lt;br/&gt;ShiftModule/InterceptModule hooks,&lt;br/&gt;intercept_module, feat_width, _InputTransform;&lt;br/&gt;LinearShiftModule ComplexShiftModule&lt;br/&gt;VaryingCoefficientModule,&lt;br/&gt;SimpleInterceptModule ComplexInterceptModule&lt;br/&gt;AdditiveInterceptModule"]
@@ -1449,11 +1477,11 @@ framework code.</p>
     end
     subgraph functions["behavior by concern"]
         fitting["fitting.py&lt;br/&gt;NodeFitMixin: fit (Adam loop, callbacks),&lt;br/&gt;fit_classical (L-BFGS), nll;&lt;br/&gt;FitMixin: fit, fit_jointly,&lt;br/&gt;fit_classical for the flow"]
-        readouts["readouts.py&lt;br/&gt;ReadoutsMixin: ls_coefficients,&lt;br/&gt;varying_coef, to_matrix, contributions,&lt;br/&gt;design_matrix, shift_curve"]
+        readouts["readouts.py&lt;br/&gt;ReadoutsMixin: ls_coefficients,&lt;br/&gt;varying_coefficients, to_matrix, contributions,&lt;br/&gt;design_matrix, shift_curve"]
         scores["scores.py&lt;br/&gt;node_scores,&lt;br/&gt;effect_modifier_scan"]
     end
     callbacks["callbacks.py&lt;br/&gt;Callback, EarlyStopping"]
-    plots["plots.py&lt;br/&gt;plot_dag, plot_marginals,&lt;br/&gt;plot_training, plot_varying_coef&lt;br/&gt;(matplotlib optional)"]
+    plots["plots.py&lt;br/&gt;plot_dag, plot_marginals,&lt;br/&gt;plot_training, plot_varying_coefficients&lt;br/&gt;(matplotlib optional)"]
 
     spec --&gt; modules
     nodes --&gt; spec
@@ -1511,7 +1539,6 @@ only, so the import graph is acyclic at module load.</p>
         regularizer() -&gt; Tensor | None
         finalize(node, feats)
         score_columns(node, feats, dlds)
-        side_columns() / check_column() / live_side() / extra_columns()
     }
     class InterceptModule {
         __init__(term, schema, n_params): intercept_module picks the class

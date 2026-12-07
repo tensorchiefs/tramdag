@@ -718,6 +718,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../style-python/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python style
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../zuko-upstream/" class="md-nav__link">
         
   
@@ -1649,6 +1677,12 @@ have no transform to pick.</p>
 network inputs, with statistics frozen at the first fit: <code>"minmax"</code>,
 <code>"standardize"</code>, or a callable <code>fn(x, train)</code>. <code>LS</code> and the <code>VC</code> treatment
 stay raw, so their coefficients keep their units.</p>
+<p>Use <code>input_transform="standardize"</code> when a continuous parent has values far
+from unit scale, because a network that reads raw inputs fits poorly
+(<a href="https://github.com/tensorchiefs/tramdag/issues/115">#115</a>). The default
+stays <code>None</code>. A node warns once, when it calibrates, if a network term reads a
+continuous parent raw. The warning applies when the training values of that
+parent exceed 10 in magnitude.</p>
 <p><strong><code>units=</code>, <code>activation=</code>, <code>batch_norm=</code> on <code>I</code>, <code>CS</code>, <code>VC</code></strong> size the
 term's network. The defaults are in the API pages of the terms.</p>
 <h2 id="ordinal-nodes">Ordinal nodes<a class="headerlink" href="#ordinal-nodes" title="Permanent link">&para;</a></h2>

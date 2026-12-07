@@ -597,6 +597,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../style-python/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python style
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../zuko-upstream/" class="md-nav__link">
         
   
@@ -1165,17 +1193,6 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#tramdag.fitting.NodeFitMixin.side_columns" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        side_columns
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#tramdag.fitting.NodeFitMixin.row_log_prob" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1519,17 +1536,6 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#tramdag.fitting.NodeFitMixin.side_columns" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        side_columns
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#tramdag.fitting.NodeFitMixin.row_log_prob" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1755,7 +1761,14 @@ every node of the flow, in topological order or in processes;
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/tramdag/fitting.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">386</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">379</span>
+<span class="normal">380</span>
+<span class="normal">381</span>
+<span class="normal">382</span>
+<span class="normal">383</span>
+<span class="normal">384</span>
+<span class="normal">385</span>
+<span class="normal">386</span>
 <span class="normal">387</span>
 <span class="normal">388</span>
 <span class="normal">389</span>
@@ -2122,30 +2135,12 @@ every node of the flow, in topological order or in processes;
 <span class="normal">750</span>
 <span class="normal">751</span>
 <span class="normal">752</span>
-<span class="normal">753</span>
-<span class="normal">754</span>
-<span class="normal">755</span>
-<span class="normal">756</span>
-<span class="normal">757</span>
-<span class="normal">758</span>
-<span class="normal">759</span>
-<span class="normal">760</span>
-<span class="normal">761</span>
-<span class="normal">762</span>
-<span class="normal">763</span>
-<span class="normal">764</span>
-<span class="normal">765</span>
-<span class="normal">766</span>
-<span class="normal">767</span>
-<span class="normal">768</span>
-<span class="normal">769</span>
-<span class="normal">770</span>
-<span class="normal">771</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">NodeFitMixin</span><span class="p">:</span>
+<span class="normal">753</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">NodeFitMixin</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""The two fitting paths of one node, mixed into [`Node`][tramdag.nodes.Node]."""</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">side_columns</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_side_columns</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Name the frame columns the node's terms need beyond the parents."""</span>
-        <span class="n">cols</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">shifts</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">m</span><span class="o">.</span><span class="n">side_columns</span><span class="p">()]</span>
+        <span class="n">cols</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">shifts</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">m</span><span class="o">.</span><span class="n">_side_columns</span><span class="p">()]</span>
         <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">cols</span><span class="p">))</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_check_side_columns</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">train_df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
@@ -2157,16 +2152,15 @@ every node of the flow, in topological order or in processes;
 <span class="sd">        the column out of fold.</span>
 <span class="sd">        """</span>
         <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">shifts</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
-            <span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="n">m</span><span class="o">.</span><span class="n">side_columns</span><span class="p">():</span>
+            <span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="n">m</span><span class="o">.</span><span class="n">_side_columns</span><span class="p">():</span>
                 <span class="k">if</span> <span class="n">col</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">train_df</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
                     <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                         <span class="sa">f</span><span class="s2">"the centered VC on node </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">!r}</span><span class="s2"> needs its "</span>
-                        <span class="sa">f</span><span class="s2">"propensity column </span><span class="si">{</span><span class="n">col</span><span class="si">!r}</span><span class="s2"> in the training "</span>
-                        <span class="s2">"frame; compute P(t=1|pa_t) out of fold and "</span>
-                        <span class="s2">"merge it as a column"</span>
+                        <span class="sa">f</span><span class="s2">"propensity column </span><span class="si">{</span><span class="n">col</span><span class="si">!r}</span><span class="s2"> in the training frame; "</span>
+                        <span class="s2">"compute P(t=1|pa_t) out of fold and merge it as a column"</span>
                     <span class="p">)</span>
-                <span class="n">m</span><span class="o">.</span><span class="n">check_column</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">col</span><span class="p">,</span> <span class="n">train_df</span><span class="p">[</span><span class="n">col</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">())</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">side_columns</span><span class="p">()</span>
+                <span class="n">m</span><span class="o">.</span><span class="n">_check_column</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">col</span><span class="p">,</span> <span class="n">train_df</span><span class="p">[</span><span class="n">col</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">())</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_side_columns</span><span class="p">()</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">row_log_prob</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">values</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Tensor</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Tensor</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Give ``log p(x | pa)`` per row of already tensorized columns.</span>
@@ -2175,7 +2169,7 @@ every node of the flow, in topological order or in processes;
 <span class="sd">        columns, each shape ``(n,)``.</span>
 <span class="sd">        """</span>
         <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">values</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">])</span>
-        <span class="n">feats</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">features</span><span class="p">(</span><span class="n">values</span><span class="p">)</span> <span class="o">|</span> <span class="p">{</span><span class="n">c</span><span class="p">:</span> <span class="n">values</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">side_columns</span><span class="p">()}</span>
+        <span class="n">feats</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">features</span><span class="p">(</span><span class="n">values</span><span class="p">)</span> <span class="o">|</span> <span class="p">{</span><span class="n">c</span><span class="p">:</span> <span class="n">values</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_side_columns</span><span class="p">()}</span>
         <span class="n">theta</span><span class="p">,</span> <span class="n">shift</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">theta_shift</span><span class="p">(</span><span class="n">feats</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">log_prob</span><span class="p">(</span><span class="n">theta</span><span class="p">,</span> <span class="n">shift</span><span class="p">,</span> <span class="n">values</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">])</span>
 
@@ -2186,7 +2180,7 @@ every node of the flow, in topological order or in processes;
 <span class="sd">        ``df`` holds the node's column, its parents' columns and its side</span>
 <span class="sd">        columns (a centered VC's propensity).</span>
 <span class="sd">        """</span>
-        <span class="n">values</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">tensorize</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">parents</span><span class="p">,</span> <span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">side_columns</span><span class="p">()))</span>
+        <span class="n">values</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">tensorize</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">parents</span><span class="p">,</span> <span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">_side_columns</span><span class="p">()))</span>
         <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">row_log_prob</span><span class="p">(</span><span class="n">values</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">fit</span><span class="p">(</span>
@@ -2214,8 +2208,7 @@ every node of the flow, in topological order or in processes;
 <span class="sd">        progress; learning-rate schedules, early stopping and best-weight</span>
 <span class="sd">        restoration are the caller's, through ``optimizer`` and</span>
 <span class="sd">        ``callbacks``; [`callbacks`][tramdag.callbacks] ships ``EarlyStopping``.</span>
-<span class="sd">        The ``VC`` penalty never enters ``history["train"]``, and a ``VC``</span>
-<span class="sd">        term is re-centered after the loop.</span>
+<span class="sd">        The ``VC`` penalty never enters ``history["train"]``.</span>
 
 <span class="sd">        ``node.history`` accumulates across fits: ``"train"`` and ``"val"``</span>
 <span class="sd">        hold one mean NLL per epoch, ``"val_epoch"`` the train epoch each</span>
@@ -2271,7 +2264,7 @@ every node of the flow, in topological order or in processes;
 <span class="sd">            One entry or a list, by default None. A</span>
 <span class="sd">            [`Callback`][tramdag.callbacks.Callback]</span>
 <span class="sd">            hooks all three points of the fit; its docstring is the contract.</span>
-<span class="sd">            A bare callable is an ``on_epoch_end`` hook, ``cb(node, epoch,</span>
+<span class="sd">            A bare callable is an ``on_epoch_end`` hook, ``cb(model, epoch,</span>
 <span class="sd">            optimizer)``; a ``True`` return stops the fit. Two callbacks that</span>
 <span class="sd">            restore weights are refused.</span>
 
@@ -2286,16 +2279,11 @@ every node of the flow, in topological order or in processes;
 <span class="sd">        cannot half-mutate the node. A batch of one row is skipped: batch norm</span>
 <span class="sd">        needs two rows and one row gives no gradient.</span>
 
-<span class="sd">        ``history["val_epoch"]`` holds the train epoch of each validation</span>
-<span class="sd">        entry. ``history`` accumulates across ``fit`` calls, so an unvalidated</span>
-<span class="sd">        fit would otherwise shift every later validation entry away from its</span>
-<span class="sd">        own epoch.</span>
-
 <span class="sd">        Every callback runs at each epoch end, so a stop does not skip a</span>
 <span class="sd">        monitoring callback. The learning rate is read after the callbacks, so</span>
 <span class="sd">        a scheduler's decision for this epoch shows. ``on_fit_end`` runs before</span>
-<span class="sd">        the VC re-centering, so weights that a callback restores (such as</span>
-<span class="sd">        ``EarlyStopping``) still take part in it.</span>
+<span class="sd">        the VC re-centering that ends the fit, so weights that a callback</span>
+<span class="sd">        restores (such as ``EarlyStopping``) still take part in it.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
@@ -2321,7 +2309,7 @@ every node of the flow, in topological order or in processes;
             <span class="k">if</span> <span class="n">validation_data</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
             <span class="k">else</span> <span class="kc">None</span>
         <span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">calibrate</span><span class="p">(</span><span class="n">train_df</span><span class="p">,</span> <span class="n">marginal_init</span><span class="o">=</span><span class="n">marginal_init</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_calibrate</span><span class="p">(</span><span class="n">train_df</span><span class="p">,</span> <span class="n">marginal_init</span><span class="o">=</span><span class="n">marginal_init</span><span class="p">,</span> <span class="n">stacklevel</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
         <span class="n">generator</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">seed</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">torch</span><span class="o">.</span><span class="n">Generator</span><span class="p">()</span><span class="o">.</span><span class="n">manual_seed</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
         <span class="n">opt</span> <span class="o">=</span> <span class="n">_make_optimizer</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">,</span> <span class="n">learning_rate</span><span class="p">)</span>
 
@@ -2406,17 +2394,13 @@ every node of the flow, in topological order or in processes;
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        L-BFGS stops when one iteration lowers the NLL by less than 1e-9. On an</span>
-<span class="sd">        ill-conditioned NLL, for example a parent on a large raw scale next to a</span>
-<span class="sd">        rare level, this happens short of the optimum. Newton steps on the exact</span>
-<span class="sd">        Hessian then finish the fit. The coefficients are read while the node</span>
-<span class="sd">        is float64. The cast back to float32 loses about 1e-7 relative.</span>
+<span class="sd">        L-BFGS stops when one iteration lowers the NLL by less than 1e-9.</span>
+<span class="sd">        The coefficients are read while the node is float64.</span>
 
-<span class="sd">        float64 is a transient compute mode. The node is upcast for the fit,</span>
-<span class="sd">        and ``self.double()`` converts the parameters and the range buffers of</span>
-<span class="sd">        the transform in one call. Afterwards the node returns to float32, so</span>
-<span class="sd">        the stored model and ``save``/``load`` stay float32. Double precision</span>
-<span class="sd">        is what lets the line search resolve the optimum cleanly.</span>
+<span class="sd">        float64 is a transient compute mode: ``self.double()`` converts the</span>
+<span class="sd">        parameters and the range buffers of the transform in one call, and the</span>
+<span class="sd">        node returns to float32 afterwards, so the stored model and</span>
+<span class="sd">        ``save``/``load`` stay float32.</span>
 
 <span class="sd">        ``stop_reason`` is what ended the run: ``"tolerance"`` when L-BFGS and</span>
 <span class="sd">        the Newton steps stopped on their own, ``"max_iter"`` when the</span>
@@ -2445,7 +2429,7 @@ every node of the flow, in topological order or in processes;
 <span class="sd">        cutpoints. Compare the contrasts ``w[k] - w[0]`` with other software.</span>
 <span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_check_classical</span><span class="p">()</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">calibrate</span><span class="p">(</span><span class="n">train_df</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_calibrate</span><span class="p">(</span><span class="n">train_df</span><span class="p">,</span> <span class="n">marginal_init</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">stacklevel</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">double</span><span class="p">()</span>
         <span class="n">t0</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
         <span class="k">try</span><span class="p">:</span>
@@ -2545,37 +2529,6 @@ every node of the flow, in topological order or in processes;
 <div class="doc doc-object doc-function">
 
 
-<h4 id="tramdag.fitting.NodeFitMixin.side_columns" class="doc doc-heading">
-            <span class="doc doc-object-name doc-function-name">side_columns</span>
-
-
-<a href="#tramdag.fitting.NodeFitMixin.side_columns" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">side_columns</span><span class="p">()</span>
-</code></pre></div>
-
-    <div class="doc doc-contents ">
-
-        <p>Name the frame columns the node's terms need beyond the parents.</p>
-
-
-            <details class="mkdocstrings-source">
-              <summary>Source code in <code>src/tramdag/fitting.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">389</span>
-<span class="normal">390</span>
-<span class="normal">391</span>
-<span class="normal">392</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">side_columns</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""Name the frame columns the node's terms need beyond the parents."""</span>
-    <span class="n">cols</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">shifts</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">m</span><span class="o">.</span><span class="n">side_columns</span><span class="p">()]</span>
-    <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">cols</span><span class="p">))</span>
-</code></pre></div></td></tr></table></div>
-            </details>
-    </div>
-
-</div>
-
-<div class="doc doc-object doc-function">
-
-
 <h4 id="tramdag.fitting.NodeFitMixin.row_log_prob" class="doc doc-heading">
             <span class="doc doc-object-name doc-function-name">row_log_prob</span>
 
@@ -2593,23 +2546,23 @@ columns, each shape <code>(n,)</code>.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/tramdag/fitting.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">414</span>
-<span class="normal">415</span>
-<span class="normal">416</span>
-<span class="normal">417</span>
-<span class="normal">418</span>
-<span class="normal">419</span>
-<span class="normal">420</span>
-<span class="normal">421</span>
-<span class="normal">422</span>
-<span class="normal">423</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">row_log_prob</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">values</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Tensor</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Tensor</span><span class="p">:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">406</span>
+<span class="normal">407</span>
+<span class="normal">408</span>
+<span class="normal">409</span>
+<span class="normal">410</span>
+<span class="normal">411</span>
+<span class="normal">412</span>
+<span class="normal">413</span>
+<span class="normal">414</span>
+<span class="normal">415</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">row_log_prob</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">values</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Tensor</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Tensor</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Give ``log p(x | pa)`` per row of already tensorized columns.</span>
 
 <span class="sd">    ``values`` holds the node's column, its parents' columns and its side</span>
 <span class="sd">    columns, each shape ``(n,)``.</span>
 <span class="sd">    """</span>
     <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">values</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">])</span>
-    <span class="n">feats</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">features</span><span class="p">(</span><span class="n">values</span><span class="p">)</span> <span class="o">|</span> <span class="p">{</span><span class="n">c</span><span class="p">:</span> <span class="n">values</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">side_columns</span><span class="p">()}</span>
+    <span class="n">feats</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">features</span><span class="p">(</span><span class="n">values</span><span class="p">)</span> <span class="o">|</span> <span class="p">{</span><span class="n">c</span><span class="p">:</span> <span class="n">values</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_side_columns</span><span class="p">()}</span>
     <span class="n">theta</span><span class="p">,</span> <span class="n">shift</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">theta_shift</span><span class="p">(</span><span class="n">feats</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
     <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">log_prob</span><span class="p">(</span><span class="n">theta</span><span class="p">,</span> <span class="n">shift</span><span class="p">,</span> <span class="n">values</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">])</span>
 </code></pre></div></td></tr></table></div>
@@ -2638,22 +2591,22 @@ columns (a centered VC's propensity).</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/tramdag/fitting.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">425</span>
-<span class="normal">426</span>
-<span class="normal">427</span>
-<span class="normal">428</span>
-<span class="normal">429</span>
-<span class="normal">430</span>
-<span class="normal">431</span>
-<span class="normal">432</span>
-<span class="normal">433</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">()</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">417</span>
+<span class="normal">418</span>
+<span class="normal">419</span>
+<span class="normal">420</span>
+<span class="normal">421</span>
+<span class="normal">422</span>
+<span class="normal">423</span>
+<span class="normal">424</span>
+<span class="normal">425</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">()</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">nll</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Give the node's mean negative log-likelihood over the rows of ``df``.</span>
 
 <span class="sd">    ``df`` holds the node's column, its parents' columns and its side</span>
 <span class="sd">    columns (a centered VC's propensity).</span>
 <span class="sd">    """</span>
-    <span class="n">values</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">tensorize</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">parents</span><span class="p">,</span> <span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">side_columns</span><span class="p">()))</span>
+    <span class="n">values</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">tensorize</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">parents</span><span class="p">,</span> <span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">_side_columns</span><span class="p">()))</span>
     <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">row_log_prob</span><span class="p">(</span><span class="n">values</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span>
 </code></pre></div></td></tr></table></div>
             </details>
@@ -2694,8 +2647,7 @@ the training. The loop computes the validation NLL and prints the
 progress; learning-rate schedules, early stopping and best-weight
 restoration are the caller's, through <code>optimizer</code> and
 <code>callbacks</code>; <a class="autorefs autorefs-internal" title="tramdag.callbacks" href="../callbacks/#tramdag.callbacks"><code>callbacks</code></a> ships <code>EarlyStopping</code>.
-The <code>VC</code> penalty never enters <code>history["train"]</code>, and a <code>VC</code>
-term is re-centered after the loop.</p>
+The <code>VC</code> penalty never enters <code>history["train"]</code>.</p>
 <p><code>node.history</code> accumulates across fits: <code>"train"</code> and <code>"val"</code>
 hold one mean NLL per epoch, <code>"val_epoch"</code> the train epoch each
 validation entry belongs to, <code>"lr"</code> the optimizer's rates per epoch
@@ -2908,7 +2860,7 @@ groups). The default (None) is <code>Adam(lr=1e-2)</code>.</p>
                 <p>One entry or a list, by default None. A
 <a class="autorefs autorefs-internal" title="Callback" href="../callbacks/#tramdag.callbacks.Callback"><code>Callback</code></a>
 hooks all three points of the fit; its docstring is the contract.
-A bare callable is an <code>on_epoch_end</code> hook, <code>cb(node, epoch,
+A bare callable is an <code>on_epoch_end</code> hook, <code>cb(model, epoch,
 optimizer)</code>; a <code>True</code> return stops the fit. Two callbacks that
 restore weights are refused.</p>
               </div>
@@ -2949,15 +2901,11 @@ restore weights are refused.</p>
   <p><code>fit</code> validates the frames before it calibrates, so a malformed frame
 cannot half-mutate the node. A batch of one row is skipped: batch norm
 needs two rows and one row gives no gradient.</p>
-<p><code>history["val_epoch"]</code> holds the train epoch of each validation
-entry. <code>history</code> accumulates across <code>fit</code> calls, so an unvalidated
-fit would otherwise shift every later validation entry away from its
-own epoch.</p>
 <p>Every callback runs at each epoch end, so a stop does not skip a
 monitoring callback. The learning rate is read after the callbacks, so
 a scheduler's decision for this epoch shows. <code>on_fit_end</code> runs before
-the VC re-centering, so weights that a callback restores (such as
-<code>EarlyStopping</code>) still take part in it.</p>
+the VC re-centering that ends the fit, so weights that a callback
+restores (such as <code>EarlyStopping</code>) still take part in it.</p>
 </details>
 
 <p><span class="doc-section-title">Raises:</span></p>
@@ -3000,7 +2948,15 @@ a <code>range_q=0</code> Bernstein transform.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/tramdag/fitting.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">435</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">427</span>
+<span class="normal">428</span>
+<span class="normal">429</span>
+<span class="normal">430</span>
+<span class="normal">431</span>
+<span class="normal">432</span>
+<span class="normal">433</span>
+<span class="normal">434</span>
+<span class="normal">435</span>
 <span class="normal">436</span>
 <span class="normal">437</span>
 <span class="normal">438</span>
@@ -3141,21 +3097,7 @@ a <code>range_q=0</code> Bernstein transform.</p>
 <span class="normal">573</span>
 <span class="normal">574</span>
 <span class="normal">575</span>
-<span class="normal">576</span>
-<span class="normal">577</span>
-<span class="normal">578</span>
-<span class="normal">579</span>
-<span class="normal">580</span>
-<span class="normal">581</span>
-<span class="normal">582</span>
-<span class="normal">583</span>
-<span class="normal">584</span>
-<span class="normal">585</span>
-<span class="normal">586</span>
-<span class="normal">587</span>
-<span class="normal">588</span>
-<span class="normal">589</span>
-<span class="normal">590</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">fit</span><span class="p">(</span>
+<span class="normal">576</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">fit</span><span class="p">(</span>
     <span class="bp">self</span><span class="p">,</span>
     <span class="n">train_df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
     <span class="o">*</span><span class="p">,</span>
@@ -3180,8 +3122,7 @@ a <code>range_q=0</code> Bernstein transform.</p>
 <span class="sd">    progress; learning-rate schedules, early stopping and best-weight</span>
 <span class="sd">    restoration are the caller's, through ``optimizer`` and</span>
 <span class="sd">    ``callbacks``; [`callbacks`][tramdag.callbacks] ships ``EarlyStopping``.</span>
-<span class="sd">    The ``VC`` penalty never enters ``history["train"]``, and a ``VC``</span>
-<span class="sd">    term is re-centered after the loop.</span>
+<span class="sd">    The ``VC`` penalty never enters ``history["train"]``.</span>
 
 <span class="sd">    ``node.history`` accumulates across fits: ``"train"`` and ``"val"``</span>
 <span class="sd">    hold one mean NLL per epoch, ``"val_epoch"`` the train epoch each</span>
@@ -3237,7 +3178,7 @@ a <code>range_q=0</code> Bernstein transform.</p>
 <span class="sd">        One entry or a list, by default None. A</span>
 <span class="sd">        [`Callback`][tramdag.callbacks.Callback]</span>
 <span class="sd">        hooks all three points of the fit; its docstring is the contract.</span>
-<span class="sd">        A bare callable is an ``on_epoch_end`` hook, ``cb(node, epoch,</span>
+<span class="sd">        A bare callable is an ``on_epoch_end`` hook, ``cb(model, epoch,</span>
 <span class="sd">        optimizer)``; a ``True`` return stops the fit. Two callbacks that</span>
 <span class="sd">        restore weights are refused.</span>
 
@@ -3252,16 +3193,11 @@ a <code>range_q=0</code> Bernstein transform.</p>
 <span class="sd">    cannot half-mutate the node. A batch of one row is skipped: batch norm</span>
 <span class="sd">    needs two rows and one row gives no gradient.</span>
 
-<span class="sd">    ``history["val_epoch"]`` holds the train epoch of each validation</span>
-<span class="sd">    entry. ``history`` accumulates across ``fit`` calls, so an unvalidated</span>
-<span class="sd">    fit would otherwise shift every later validation entry away from its</span>
-<span class="sd">    own epoch.</span>
-
 <span class="sd">    Every callback runs at each epoch end, so a stop does not skip a</span>
 <span class="sd">    monitoring callback. The learning rate is read after the callbacks, so</span>
 <span class="sd">    a scheduler's decision for this epoch shows. ``on_fit_end`` runs before</span>
-<span class="sd">    the VC re-centering, so weights that a callback restores (such as</span>
-<span class="sd">    ``EarlyStopping``) still take part in it.</span>
+<span class="sd">    the VC re-centering that ends the fit, so weights that a callback</span>
+<span class="sd">    restores (such as ``EarlyStopping``) still take part in it.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
@@ -3287,7 +3223,7 @@ a <code>range_q=0</code> Bernstein transform.</p>
         <span class="k">if</span> <span class="n">validation_data</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
         <span class="k">else</span> <span class="kc">None</span>
     <span class="p">)</span>
-    <span class="bp">self</span><span class="o">.</span><span class="n">calibrate</span><span class="p">(</span><span class="n">train_df</span><span class="p">,</span> <span class="n">marginal_init</span><span class="o">=</span><span class="n">marginal_init</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_calibrate</span><span class="p">(</span><span class="n">train_df</span><span class="p">,</span> <span class="n">marginal_init</span><span class="o">=</span><span class="n">marginal_init</span><span class="p">,</span> <span class="n">stacklevel</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
     <span class="n">generator</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">seed</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">torch</span><span class="o">.</span><span class="n">Generator</span><span class="p">()</span><span class="o">.</span><span class="n">manual_seed</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
     <span class="n">opt</span> <span class="o">=</span> <span class="n">_make_optimizer</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">,</span> <span class="n">learning_rate</span><span class="p">)</span>
 
@@ -3489,16 +3425,12 @@ calibration refuses the frame.</p>
 
 <details class="note" open>
   <summary>Notes</summary>
-  <p>L-BFGS stops when one iteration lowers the NLL by less than 1e-9. On an
-ill-conditioned NLL, for example a parent on a large raw scale next to a
-rare level, this happens short of the optimum. Newton steps on the exact
-Hessian then finish the fit. The coefficients are read while the node
-is float64. The cast back to float32 loses about 1e-7 relative.</p>
-<p>float64 is a transient compute mode. The node is upcast for the fit,
-and <code>self.double()</code> converts the parameters and the range buffers of
-the transform in one call. Afterwards the node returns to float32, so
-the stored model and <code>save</code>/<code>load</code> stay float32. Double precision
-is what lets the line search resolve the optimum cleanly.</p>
+  <p>L-BFGS stops when one iteration lowers the NLL by less than 1e-9.
+The coefficients are read while the node is float64.</p>
+<p>float64 is a transient compute mode: <code>self.double()</code> converts the
+parameters and the range buffers of the transform in one call, and the
+node returns to float32 afterwards, so the stored model and
+<code>save</code>/<code>load</code> stay float32.</p>
 <p><code>stop_reason</code> is what ended the run: <code>"tolerance"</code> when L-BFGS and
 the Newton steps stopped on their own, <code>"max_iter"</code> when the
 iteration budget ran out, and <code>"max_eval"</code> when torch's evaluation
@@ -3525,7 +3457,21 @@ cutpoints. Compare the contrasts <code>w[k] - w[0]</code> with other software.</
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/tramdag/fitting.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">602</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">588</span>
+<span class="normal">589</span>
+<span class="normal">590</span>
+<span class="normal">591</span>
+<span class="normal">592</span>
+<span class="normal">593</span>
+<span class="normal">594</span>
+<span class="normal">595</span>
+<span class="normal">596</span>
+<span class="normal">597</span>
+<span class="normal">598</span>
+<span class="normal">599</span>
+<span class="normal">600</span>
+<span class="normal">601</span>
+<span class="normal">602</span>
 <span class="normal">603</span>
 <span class="normal">604</span>
 <span class="normal">605</span>
@@ -3666,25 +3612,7 @@ cutpoints. Compare the contrasts <code>w[k] - w[0]</code> with other software.</
 <span class="normal">740</span>
 <span class="normal">741</span>
 <span class="normal">742</span>
-<span class="normal">743</span>
-<span class="normal">744</span>
-<span class="normal">745</span>
-<span class="normal">746</span>
-<span class="normal">747</span>
-<span class="normal">748</span>
-<span class="normal">749</span>
-<span class="normal">750</span>
-<span class="normal">751</span>
-<span class="normal">752</span>
-<span class="normal">753</span>
-<span class="normal">754</span>
-<span class="normal">755</span>
-<span class="normal">756</span>
-<span class="normal">757</span>
-<span class="normal">758</span>
-<span class="normal">759</span>
-<span class="normal">760</span>
-<span class="normal">761</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">fit_classical</span><span class="p">(</span>
+<span class="normal">743</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">fit_classical</span><span class="p">(</span>
     <span class="bp">self</span><span class="p">,</span>
     <span class="n">train_df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
     <span class="o">*</span><span class="p">,</span>
@@ -3734,17 +3662,13 @@ cutpoints. Compare the contrasts <code>w[k] - w[0]</code> with other software.</
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    L-BFGS stops when one iteration lowers the NLL by less than 1e-9. On an</span>
-<span class="sd">    ill-conditioned NLL, for example a parent on a large raw scale next to a</span>
-<span class="sd">    rare level, this happens short of the optimum. Newton steps on the exact</span>
-<span class="sd">    Hessian then finish the fit. The coefficients are read while the node</span>
-<span class="sd">    is float64. The cast back to float32 loses about 1e-7 relative.</span>
+<span class="sd">    L-BFGS stops when one iteration lowers the NLL by less than 1e-9.</span>
+<span class="sd">    The coefficients are read while the node is float64.</span>
 
-<span class="sd">    float64 is a transient compute mode. The node is upcast for the fit,</span>
-<span class="sd">    and ``self.double()`` converts the parameters and the range buffers of</span>
-<span class="sd">    the transform in one call. Afterwards the node returns to float32, so</span>
-<span class="sd">    the stored model and ``save``/``load`` stay float32. Double precision</span>
-<span class="sd">    is what lets the line search resolve the optimum cleanly.</span>
+<span class="sd">    float64 is a transient compute mode: ``self.double()`` converts the</span>
+<span class="sd">    parameters and the range buffers of the transform in one call, and the</span>
+<span class="sd">    node returns to float32 afterwards, so the stored model and</span>
+<span class="sd">    ``save``/``load`` stay float32.</span>
 
 <span class="sd">    ``stop_reason`` is what ended the run: ``"tolerance"`` when L-BFGS and</span>
 <span class="sd">    the Newton steps stopped on their own, ``"max_iter"`` when the</span>
@@ -3773,7 +3697,7 @@ cutpoints. Compare the contrasts <code>w[k] - w[0]</code> with other software.</
 <span class="sd">    cutpoints. Compare the contrasts ``w[k] - w[0]`` with other software.</span>
 <span class="sd">    """</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">_check_classical</span><span class="p">()</span>
-    <span class="bp">self</span><span class="o">.</span><span class="n">calibrate</span><span class="p">(</span><span class="n">train_df</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_calibrate</span><span class="p">(</span><span class="n">train_df</span><span class="p">,</span> <span class="n">marginal_init</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">stacklevel</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">double</span><span class="p">()</span>
     <span class="n">t0</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
     <span class="k">try</span><span class="p">:</span>
@@ -3886,7 +3810,25 @@ in one loop. Each node fits itself (<a class="autorefs autorefs-internal" title=
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/tramdag/fitting.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 774</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 756</span>
+<span class="normal"> 757</span>
+<span class="normal"> 758</span>
+<span class="normal"> 759</span>
+<span class="normal"> 760</span>
+<span class="normal"> 761</span>
+<span class="normal"> 762</span>
+<span class="normal"> 763</span>
+<span class="normal"> 764</span>
+<span class="normal"> 765</span>
+<span class="normal"> 766</span>
+<span class="normal"> 767</span>
+<span class="normal"> 768</span>
+<span class="normal"> 769</span>
+<span class="normal"> 770</span>
+<span class="normal"> 771</span>
+<span class="normal"> 772</span>
+<span class="normal"> 773</span>
+<span class="normal"> 774</span>
 <span class="normal"> 775</span>
 <span class="normal"> 776</span>
 <span class="normal"> 777</span>
@@ -4313,34 +4255,7 @@ in one loop. Each node fits itself (<a class="autorefs autorefs-internal" title=
 <span class="normal">1198</span>
 <span class="normal">1199</span>
 <span class="normal">1200</span>
-<span class="normal">1201</span>
-<span class="normal">1202</span>
-<span class="normal">1203</span>
-<span class="normal">1204</span>
-<span class="normal">1205</span>
-<span class="normal">1206</span>
-<span class="normal">1207</span>
-<span class="normal">1208</span>
-<span class="normal">1209</span>
-<span class="normal">1210</span>
-<span class="normal">1211</span>
-<span class="normal">1212</span>
-<span class="normal">1213</span>
-<span class="normal">1214</span>
-<span class="normal">1215</span>
-<span class="normal">1216</span>
-<span class="normal">1217</span>
-<span class="normal">1218</span>
-<span class="normal">1219</span>
-<span class="normal">1220</span>
-<span class="normal">1221</span>
-<span class="normal">1222</span>
-<span class="normal">1223</span>
-<span class="normal">1224</span>
-<span class="normal">1225</span>
-<span class="normal">1226</span>
-<span class="normal">1227</span>
-<span class="normal">1228</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">FitMixin</span><span class="p">:</span>
+<span class="normal">1201</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">FitMixin</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""The flow's fitting paths, mixed into [`CausalFlowDAG`][tramdag.CausalFlowDAG].</span>
 
 <span class="sd">    `fit` and `fit_classical` loop over the nodes; `fit_jointly` trains them</span>
@@ -4378,10 +4293,11 @@ in one loop. Each node fits itself (<a class="autorefs autorefs-internal" title=
 <span class="sd">            Columns ``node``, ``epoch`` (from 1), ``train``, ``val`` (NaN in an</span>
 <span class="sd">            epoch without validation) and one ``lr[k]`` per optimizer group</span>
 <span class="sd">            ``k`` (NaN in a node without that group), and the boolean</span>
-<span class="sd">            ``best``, true in the epoch that ``EarlyStopping`` restored</span>
-<span class="sd">            (``node.history["best_epoch"]``) and false everywhere for a node</span>
-<span class="sd">            without one. The minimum of ``val`` is not the restored epoch</span>
-<span class="sd">            when ``min_delta`` is above 0. A node that no ``fit`` trained has</span>
+<span class="sd">            ``best``, true in one epoch: the best epoch of ``EarlyStopping``</span>
+<span class="sd">            (``node.history["best_epoch"]``), else the last epoch. The node</span>
+<span class="sd">            holds the weights of that epoch unless ``restore_best`` is False.</span>
+<span class="sd">            The minimum of ``val`` need not be the best epoch (``min_delta``,</span>
+<span class="sd">            ``smoothing``, ``min_epochs``). A node that no ``fit`` trained has</span>
 <span class="sd">            no rows, and a node that stopped early does not repeat its last</span>
 <span class="sd">            entry.</span>
 <span class="sd">        """</span>
@@ -4389,6 +4305,7 @@ in one loop. Each node fits itself (<a class="autorefs autorefs-internal" title=
         <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">nd</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">nodes</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
             <span class="n">h</span> <span class="o">=</span> <span class="n">nd</span><span class="o">.</span><span class="n">history</span>
             <span class="n">epochs</span> <span class="o">=</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">h</span><span class="p">[</span><span class="s2">"train"</span><span class="p">])</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+            <span class="n">best</span> <span class="o">=</span> <span class="n">h</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"best_epoch"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">epochs</span><span class="p">))</span>
             <span class="n">val</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">h</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"val_epoch"</span><span class="p">,</span> <span class="p">[]),</span> <span class="n">h</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"val"</span><span class="p">,</span> <span class="p">[]),</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
             <span class="n">frame</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
                 <span class="p">{</span>
@@ -4396,7 +4313,7 @@ in one loop. Each node fits itself (<a class="autorefs autorefs-internal" title=
                     <span class="s2">"epoch"</span><span class="p">:</span> <span class="n">epochs</span><span class="p">,</span>
                     <span class="s2">"train"</span><span class="p">:</span> <span class="n">h</span><span class="p">[</span><span class="s2">"train"</span><span class="p">],</span>
                     <span class="s2">"val"</span><span class="p">:</span> <span class="p">[</span><span class="n">val</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">e</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">nan</span><span class="p">)</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">epochs</span><span class="p">],</span>
-                    <span class="s2">"best"</span><span class="p">:</span> <span class="p">[</span><span class="n">e</span> <span class="o">==</span> <span class="n">h</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"best_epoch"</span><span class="p">)</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">epochs</span><span class="p">],</span>
+                    <span class="s2">"best"</span><span class="p">:</span> <span class="p">[</span><span class="n">e</span> <span class="o">==</span> <span class="n">best</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">epochs</span><span class="p">],</span>
                 <span class="p">}</span>
             <span class="p">)</span>
             <span class="n">lr</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">h</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"lr"</span><span class="p">,</span> <span class="p">[]))</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="s2">"lr[</span><span class="si">{}</span><span class="s2">]"</span><span class="o">.</span><span class="n">format</span><span class="p">)</span>
@@ -4418,13 +4335,20 @@ in one loop. Each node fits itself (<a class="autorefs autorefs-internal" title=
 <span class="sd">        -------</span>
 <span class="sd">        dict[str, dict]</span>
 <span class="sd">            The reports of the nodes with a ``VC`` term, keyed by node name.</span>
-<span class="sd">            The dict is empty when no node has one.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        ValueError</span>
+<span class="sd">            If no node has a ``VC`` term.</span>
 <span class="sd">        """</span>
-        <span class="k">return</span> <span class="p">{</span>
-            <span class="n">name</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">nodes</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">warm_start</span><span class="p">(</span><span class="n">train_df</span><span class="p">)</span>
+        <span class="n">names</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="n">name</span>
             <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">node_spec</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">spec</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
             <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">VaryingCoefficient</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">node_spec</span><span class="o">.</span><span class="n">terms</span><span class="p">)</span>
-        <span class="p">}</span>
+        <span class="p">]</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">names</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"the flow has no VC term to warm-start"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">nodes</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">warm_start</span><span class="p">(</span><span class="n">train_df</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">names</span><span class="p">}</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">fit</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
@@ -4477,10 +4401,7 @@ in one loop. Each node fits itself (<a class="autorefs autorefs-internal" title=
 <span class="sd">            Validation rows, with the same columns as ``train_df``, by</span>
 <span class="sd">            default None.</span>
 <span class="sd">        validation_split : float | None, optional</span>
-<span class="sd">            Keras' rule: the LAST fraction of ``train_df`` becomes the</span>
-<span class="sd">            validation set, without shuffling, and only the remaining rows</span>
-<span class="sd">            train and calibrate. Shuffle the frame first if its row order</span>
-<span class="sd">            means anything. Mutually exclusive with ``validation_data``.</span>
+<span class="sd">            As in [`Node.fit`][tramdag.nodes.Node.fit].</span>
 <span class="sd">        verbose : int, optional</span>
 <span class="sd">            0 (default) is silent; ``N &gt;= 1`` prints every ``N`` epochs.</span>
 <span class="sd">        seed : int | None, optional</span>
@@ -4491,9 +4412,7 @@ in one loop. Each node fits itself (<a class="autorefs autorefs-internal" title=
 <span class="sd">            Unseeded with ``n_jobs &gt; 1``, one seed is drawn from torch's</span>
 <span class="sd">            global RNG; see the Notes.</span>
 <span class="sd">        marginal_init : bool, optional</span>
-<span class="sd">            Start every simple intercept at its column's marginal, by default</span>
-<span class="sd">            ``False``. Applied only by the fit that calibrates a node. See</span>
-<span class="sd">            [`Node.fit`][tramdag.nodes.Node.fit].</span>
+<span class="sd">            As in [`Node.fit`][tramdag.nodes.Node.fit], for every node.</span>
 <span class="sd">        optimizer : callable | dict | None, optional</span>
 <span class="sd">            A factory ``f(node) -&gt; Optimizer``, called once per node fit, for</span>
 <span class="sd">            example ``lambda node: torch.optim.AdamW(node.parameters())``, or</span>
@@ -4523,10 +4442,8 @@ in one loop. Each node fits itself (<a class="autorefs autorefs-internal" title=
 <span class="sd">        -----</span>
 <span class="sd">        Without a ``seed``, ``n_jobs &gt; 1`` draws one from torch's RNG, because</span>
 <span class="sd">        forked workers would otherwise replay one RNG state. Every worker</span>
-<span class="sd">        gets this one seed. A centered VC</span>
-<span class="sd">        validates against the live propensity of its fitted treatment node, as</span>
-<span class="sd">        every query does. Those nodes therefore fit second. The callbacks</span>
-<span class="sd">        normalize once here, so an iterator of callbacks survives a single pass.</span>
+<span class="sd">        gets this one seed. The callbacks normalize once here, so an iterator</span>
+<span class="sd">        of callbacks survives a single pass.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
@@ -4543,9 +4460,9 @@ in one loop. Each node fits itself (<a class="autorefs autorefs-internal" title=
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">optimizer</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">optim</span><span class="o">.</span><span class="n">Optimizer</span><span class="p">):</span>
             <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
-                <span class="s2">"optimizer= of CausalFlowDAG.fit is a factory f(node) -&gt; "</span>
-                <span class="s2">"Optimizer or a dict of optimizers by node name; got one "</span>
-                <span class="s2">"optimizer instance for every node"</span>
+                <span class="s2">"optimizer= of CausalFlowDAG.fit is a factory f(node) -&gt; Optimizer "</span>
+                <span class="s2">"or a dict of optimizers by node name; got one optimizer instance "</span>
+                <span class="s2">"for every node"</span>
             <span class="p">)</span>
         <span class="n">train_df</span><span class="p">,</span> <span class="n">validation_data</span> <span class="o">=</span> <span class="n">_split_validation</span><span class="p">(</span>
             <span class="n">train_df</span><span class="p">,</span> <span class="n">validation_data</span><span class="p">,</span> <span class="n">validation_split</span>
@@ -4571,8 +4488,8 @@ in one loop. Each node fits itself (<a class="autorefs autorefs-internal" title=
                 <span class="n">marginal_init</span><span class="o">=</span><span class="n">marginal_init</span><span class="p">,</span>
             <span class="p">),</span>
         <span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_calibrate</span><span class="p">(</span><span class="n">train_df</span><span class="p">,</span> <span class="n">marginal_init</span><span class="o">=</span><span class="n">marginal_init</span><span class="p">)</span>
-        <span class="n">later</span> <span class="o">=</span> <span class="p">[</span><span class="n">n</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">order</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">nodes</span><span class="p">[</span><span class="n">n</span><span class="p">]</span><span class="o">.</span><span class="n">side_columns</span><span class="p">()]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_calibrate</span><span class="p">(</span><span class="n">train_df</span><span class="p">,</span> <span class="n">marginal_init</span><span class="o">=</span><span class="n">marginal_init</span><span class="p">,</span> <span class="n">stacklevel</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+        <span class="n">later</span> <span class="o">=</span> <span class="p">[</span><span class="n">n</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">order</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">nodes</span><span class="p">[</span><span class="n">n</span><span class="p">]</span><span class="o">.</span><span class="n">_side_columns</span><span class="p">()]</span>
         <span class="k">if</span> <span class="n">validation_data</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">later</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_fit_nodes</span><span class="p">(</span><span class="n">train_df</span><span class="p">,</span> <span class="p">{</span><span class="n">n</span><span class="p">:</span> <span class="n">jobs</span><span class="p">[</span><span class="n">n</span><span class="p">]</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">jobs</span> <span class="k">if</span> <span class="n">n</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">later</span><span class="p">},</span> <span class="n">n_jobs</span><span class="p">)</span>
@@ -4618,7 +4535,7 @@ in one loop. Each node fits itself (<a class="autorefs autorefs-internal" title=
         <span class="n">nd</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">nodes</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
         <span class="n">cols</span> <span class="o">=</span> <span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">([</span><span class="o">*</span><span class="n">nd</span><span class="o">.</span><span class="n">parents</span><span class="p">,</span> <span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">_query_side_columns</span><span class="p">(</span><span class="n">nd</span><span class="p">)])</span>
         <span class="n">live</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_side_feats</span><span class="p">(</span><span class="n">nd</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_tensorize</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="n">cols</span><span class="p">)),</span> <span class="nb">len</span><span class="p">(</span><span class="n">df</span><span class="p">))</span>
-        <span class="k">return</span> <span class="n">df</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="o">**</span><span class="p">{</span><span class="n">c</span><span class="p">:</span> <span class="n">live</span><span class="p">[</span><span class="n">c</span><span class="p">]</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">()</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">nd</span><span class="o">.</span><span class="n">side_columns</span><span class="p">()})</span>
+        <span class="k">return</span> <span class="n">df</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="o">**</span><span class="p">{</span><span class="n">c</span><span class="p">:</span> <span class="n">live</span><span class="p">[</span><span class="n">c</span><span class="p">]</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">()</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">nd</span><span class="o">.</span><span class="n">_side_columns</span><span class="p">()})</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">fit_jointly</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
@@ -4654,8 +4571,7 @@ in one loop. Each node fits itself (<a class="autorefs autorefs-internal" title=
 <span class="sd">        epochs : int</span>
 <span class="sd">            Passes over the data. Required; there is no default.</span>
 <span class="sd">        learning_rate : float, optional</span>
-<span class="sd">            Adam step size of the default optimizer. The default (None) is</span>
-<span class="sd">            1e-2. Exclusive with ``optimizer``.</span>
+<span class="sd">            As in [`Node.fit`][tramdag.nodes.Node.fit].</span>
 <span class="sd">        batch_size : int, optional</span>
 <span class="sd">            Rows per gradient step, by default 512.</span>
 <span class="sd">        validation_data : pd.DataFrame | None, optional</span>
@@ -4663,8 +4579,7 @@ in one loop. Each node fits itself (<a class="autorefs autorefs-internal" title=
 <span class="sd">            ``VC`` validates against the live propensity of its treatment</span>
 <span class="sd">            node.</span>
 <span class="sd">        validation_split : float | None, optional</span>
-<span class="sd">            Keras' rule, as in ``fit``. Mutually exclusive with</span>
-<span class="sd">            ``validation_data``.</span>
+<span class="sd">            As in [`Node.fit`][tramdag.nodes.Node.fit].</span>
 <span class="sd">        verbose : int, optional</span>
 <span class="sd">            0 (default) is silent; ``N &gt;= 1`` prints the summed NLLs every</span>
 <span class="sd">            ``N`` epochs and on the final epoch.</span>
@@ -4672,9 +4587,7 @@ in one loop. Each node fits itself (<a class="autorefs autorefs-internal" title=
 <span class="sd">            Seeds the minibatch shuffling, by default None. The row order of</span>
 <span class="sd">            every epoch is that of ``fit`` with the same ``seed``.</span>
 <span class="sd">        marginal_init : bool, optional</span>
-<span class="sd">            Start every simple intercept at its column's marginal, by default</span>
-<span class="sd">            ``False``. Applied only by the fit that calibrates a node. See</span>
-<span class="sd">            [`Node.fit`][tramdag.nodes.Node.fit].</span>
+<span class="sd">            As in [`Node.fit`][tramdag.nodes.Node.fit], for every node.</span>
 <span class="sd">        optimizer : torch.optim.Optimizer | callable | None, optional</span>
 <span class="sd">            A torch optimizer over ``flow.parameters()``, or a factory</span>
 <span class="sd">            ``f(flow) -&gt; Optimizer``. The default (None) is</span>
@@ -4702,9 +4615,9 @@ in one loop. Each node fits itself (<a class="autorefs autorefs-internal" title=
             <span class="n">train_df</span><span class="p">,</span> <span class="n">validation_data</span><span class="p">,</span> <span class="n">validation_split</span>
         <span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_check_frames</span><span class="p">(</span><span class="n">train_df</span><span class="p">,</span> <span class="n">validation_data</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_calibrate</span><span class="p">(</span><span class="n">train_df</span><span class="p">,</span> <span class="n">marginal_init</span><span class="o">=</span><span class="n">marginal_init</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_calibrate</span><span class="p">(</span><span class="n">train_df</span><span class="p">,</span> <span class="n">marginal_init</span><span class="o">=</span><span class="n">marginal_init</span><span class="p">,</span> <span class="n">stacklevel</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
         <span class="n">nodes</span> <span class="o">=</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">nodes</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">order</span><span class="p">]</span>
-        <span class="n">side</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span> <span class="k">for</span> <span class="n">nd</span> <span class="ow">in</span> <span class="n">nodes</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">nd</span><span class="o">.</span><span class="n">side_columns</span><span class="p">()]</span>
+        <span class="n">side</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span> <span class="k">for</span> <span class="n">nd</span> <span class="ow">in</span> <span class="n">nodes</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">nd</span><span class="o">.</span><span class="n">_side_columns</span><span class="p">()]</span>
         <span class="n">values</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_tensorize</span><span class="p">(</span><span class="n">train_df</span><span class="p">,</span> <span class="p">[</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">order</span><span class="p">,</span> <span class="o">*</span><span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">side</span><span class="p">)])</span>
         <span class="n">generator</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">seed</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">torch</span><span class="o">.</span><span class="n">Generator</span><span class="p">()</span><span class="o">.</span><span class="n">manual_seed</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
         <span class="n">opt</span> <span class="o">=</span> <span class="n">_make_optimizer</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">,</span> <span class="n">learning_rate</span><span class="p">)</span>
@@ -4756,13 +4669,6 @@ in one loop. Each node fits itself (<a class="autorefs autorefs-internal" title=
 <span class="sd">            as ``{node: {parent: array}}`` (a node without ``LS`` terms is</span>
 <span class="sd">            absent), and ``nodes``, the per-node reports.</span>
 
-<span class="sd">        Notes</span>
-<span class="sd">        -----</span>
-<span class="sd">        The report holds the float64 values of the fit. The flow keeps float32</span>
-<span class="sd">        parameters, so ``ls_coefficients``, ``pmf`` and ``log_prob`` use these</span>
-<span class="sd">        values rounded to float32, about 1e-7 relative. Compare the report with</span>
-<span class="sd">        other software.</span>
-
 <span class="sd">        Warns</span>
 <span class="sd">        -----</span>
 <span class="sd">        UserWarning</span>
@@ -4779,7 +4685,7 @@ in one loop. Each node fits itself (<a class="autorefs autorefs-internal" title=
         <span class="k">for</span> <span class="n">nd</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">nodes</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
             <span class="n">nd</span><span class="o">.</span><span class="n">_check_classical</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_tensorize</span><span class="p">(</span><span class="n">train_df</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_calibrate</span><span class="p">(</span><span class="n">train_df</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_calibrate</span><span class="p">(</span><span class="n">train_df</span><span class="p">,</span> <span class="n">stacklevel</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
         <span class="n">reports</span> <span class="o">=</span> <span class="p">{</span>
             <span class="n">name</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">nodes</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">fit_classical</span><span class="p">(</span>
                 <span class="n">train_df</span><span class="p">,</span> <span class="n">max_iter</span><span class="o">=</span><span class="n">max_iter</span><span class="p">,</span> <span class="n">history_size</span><span class="o">=</span><span class="n">history_size</span>
@@ -4874,10 +4780,11 @@ epoch is in <code>node.history["best_epoch"]</code>.</p>
                 <p>Columns <code>node</code>, <code>epoch</code> (from 1), <code>train</code>, <code>val</code> (NaN in an
 epoch without validation) and one <code>lr[k]</code> per optimizer group
 <code>k</code> (NaN in a node without that group), and the boolean
-<code>best</code>, true in the epoch that <code>EarlyStopping</code> restored
-(<code>node.history["best_epoch"]</code>) and false everywhere for a node
-without one. The minimum of <code>val</code> is not the restored epoch
-when <code>min_delta</code> is above 0. A node that no <code>fit</code> trained has
+<code>best</code>, true in one epoch: the best epoch of <code>EarlyStopping</code>
+(<code>node.history["best_epoch"]</code>), else the last epoch. The node
+holds the weights of that epoch unless <code>restore_best</code> is False.
+The minimum of <code>val</code> need not be the best epoch (<code>min_delta</code>,
+<code>smoothing</code>, <code>min_epochs</code>). A node that no <code>fit</code> trained has
 no rows, and a node that stopped early does not repeat its last
 entry.</p>
               </div>
@@ -4889,7 +4796,25 @@ entry.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/tramdag/fitting.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">803</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">785</span>
+<span class="normal">786</span>
+<span class="normal">787</span>
+<span class="normal">788</span>
+<span class="normal">789</span>
+<span class="normal">790</span>
+<span class="normal">791</span>
+<span class="normal">792</span>
+<span class="normal">793</span>
+<span class="normal">794</span>
+<span class="normal">795</span>
+<span class="normal">796</span>
+<span class="normal">797</span>
+<span class="normal">798</span>
+<span class="normal">799</span>
+<span class="normal">800</span>
+<span class="normal">801</span>
+<span class="normal">802</span>
+<span class="normal">803</span>
 <span class="normal">804</span>
 <span class="normal">805</span>
 <span class="normal">806</span>
@@ -4905,23 +4830,7 @@ entry.</p>
 <span class="normal">816</span>
 <span class="normal">817</span>
 <span class="normal">818</span>
-<span class="normal">819</span>
-<span class="normal">820</span>
-<span class="normal">821</span>
-<span class="normal">822</span>
-<span class="normal">823</span>
-<span class="normal">824</span>
-<span class="normal">825</span>
-<span class="normal">826</span>
-<span class="normal">827</span>
-<span class="normal">828</span>
-<span class="normal">829</span>
-<span class="normal">830</span>
-<span class="normal">831</span>
-<span class="normal">832</span>
-<span class="normal">833</span>
-<span class="normal">834</span>
-<span class="normal">835</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">history_frame</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="normal">819</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">history_frame</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Give the nodes' histories as one row per node and train epoch.</span>
 
 <span class="sd">    Returns</span>
@@ -4930,10 +4839,11 @@ entry.</p>
 <span class="sd">        Columns ``node``, ``epoch`` (from 1), ``train``, ``val`` (NaN in an</span>
 <span class="sd">        epoch without validation) and one ``lr[k]`` per optimizer group</span>
 <span class="sd">        ``k`` (NaN in a node without that group), and the boolean</span>
-<span class="sd">        ``best``, true in the epoch that ``EarlyStopping`` restored</span>
-<span class="sd">        (``node.history["best_epoch"]``) and false everywhere for a node</span>
-<span class="sd">        without one. The minimum of ``val`` is not the restored epoch</span>
-<span class="sd">        when ``min_delta`` is above 0. A node that no ``fit`` trained has</span>
+<span class="sd">        ``best``, true in one epoch: the best epoch of ``EarlyStopping``</span>
+<span class="sd">        (``node.history["best_epoch"]``), else the last epoch. The node</span>
+<span class="sd">        holds the weights of that epoch unless ``restore_best`` is False.</span>
+<span class="sd">        The minimum of ``val`` need not be the best epoch (``min_delta``,</span>
+<span class="sd">        ``smoothing``, ``min_epochs``). A node that no ``fit`` trained has</span>
 <span class="sd">        no rows, and a node that stopped early does not repeat its last</span>
 <span class="sd">        entry.</span>
 <span class="sd">    """</span>
@@ -4941,6 +4851,7 @@ entry.</p>
     <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">nd</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">nodes</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
         <span class="n">h</span> <span class="o">=</span> <span class="n">nd</span><span class="o">.</span><span class="n">history</span>
         <span class="n">epochs</span> <span class="o">=</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">h</span><span class="p">[</span><span class="s2">"train"</span><span class="p">])</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="n">best</span> <span class="o">=</span> <span class="n">h</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"best_epoch"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">epochs</span><span class="p">))</span>
         <span class="n">val</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">h</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"val_epoch"</span><span class="p">,</span> <span class="p">[]),</span> <span class="n">h</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"val"</span><span class="p">,</span> <span class="p">[]),</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
         <span class="n">frame</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
             <span class="p">{</span>
@@ -4948,7 +4859,7 @@ entry.</p>
                 <span class="s2">"epoch"</span><span class="p">:</span> <span class="n">epochs</span><span class="p">,</span>
                 <span class="s2">"train"</span><span class="p">:</span> <span class="n">h</span><span class="p">[</span><span class="s2">"train"</span><span class="p">],</span>
                 <span class="s2">"val"</span><span class="p">:</span> <span class="p">[</span><span class="n">val</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">e</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">nan</span><span class="p">)</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">epochs</span><span class="p">],</span>
-                <span class="s2">"best"</span><span class="p">:</span> <span class="p">[</span><span class="n">e</span> <span class="o">==</span> <span class="n">h</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"best_epoch"</span><span class="p">)</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">epochs</span><span class="p">],</span>
+                <span class="s2">"best"</span><span class="p">:</span> <span class="p">[</span><span class="n">e</span> <span class="o">==</span> <span class="n">best</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">epochs</span><span class="p">],</span>
             <span class="p">}</span>
         <span class="p">)</span>
         <span class="n">lr</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">h</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"lr"</span><span class="p">,</span> <span class="p">[]))</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="s2">"lr[</span><span class="si">{}</span><span class="s2">]"</span><span class="o">.</span><span class="n">format</span><span class="p">)</span>
@@ -5024,8 +4935,30 @@ Call it before <code>fit</code>.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The reports of the nodes with a <code>VC</code> term, keyed by node name.
-The dict is empty when no node has one.</p>
+                <p>The reports of the nodes with a <code>VC</code> term, keyed by node name.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If no node has a <code>VC</code> term.</p>
               </div>
             </td>
           </tr>
@@ -5035,7 +4968,23 @@ The dict is empty when no node has one.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/tramdag/fitting.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">837</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">821</span>
+<span class="normal">822</span>
+<span class="normal">823</span>
+<span class="normal">824</span>
+<span class="normal">825</span>
+<span class="normal">826</span>
+<span class="normal">827</span>
+<span class="normal">828</span>
+<span class="normal">829</span>
+<span class="normal">830</span>
+<span class="normal">831</span>
+<span class="normal">832</span>
+<span class="normal">833</span>
+<span class="normal">834</span>
+<span class="normal">835</span>
+<span class="normal">836</span>
+<span class="normal">837</span>
 <span class="normal">838</span>
 <span class="normal">839</span>
 <span class="normal">840</span>
@@ -5047,16 +4996,7 @@ The dict is empty when no node has one.</p>
 <span class="normal">846</span>
 <span class="normal">847</span>
 <span class="normal">848</span>
-<span class="normal">849</span>
-<span class="normal">850</span>
-<span class="normal">851</span>
-<span class="normal">852</span>
-<span class="normal">853</span>
-<span class="normal">854</span>
-<span class="normal">855</span>
-<span class="normal">856</span>
-<span class="normal">857</span>
-<span class="normal">858</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">warm_start</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">train_df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">dict</span><span class="p">]:</span>
+<span class="normal">849</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">warm_start</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">train_df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">dict</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Warm-start every node that has a ``VC`` term.</span>
 
 <span class="sd">    Each such node runs [`Node.warm_start`][tramdag.nodes.Node.warm_start].</span>
@@ -5071,13 +5011,20 @@ The dict is empty when no node has one.</p>
 <span class="sd">    -------</span>
 <span class="sd">    dict[str, dict]</span>
 <span class="sd">        The reports of the nodes with a ``VC`` term, keyed by node name.</span>
-<span class="sd">        The dict is empty when no node has one.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If no node has a ``VC`` term.</span>
 <span class="sd">    """</span>
-    <span class="k">return</span> <span class="p">{</span>
-        <span class="n">name</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">nodes</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">warm_start</span><span class="p">(</span><span class="n">train_df</span><span class="p">)</span>
+    <span class="n">names</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="n">name</span>
         <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">node_spec</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">spec</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
         <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">VaryingCoefficient</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">node_spec</span><span class="o">.</span><span class="n">terms</span><span class="p">)</span>
-    <span class="p">}</span>
+    <span class="p">]</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">names</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"the flow has no VC term to warm-start"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">nodes</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">warm_start</span><span class="p">(</span><span class="n">train_df</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">names</span><span class="p">}</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -5232,10 +5179,7 @@ default None.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Keras' rule: the LAST fraction of <code>train_df</code> becomes the
-validation set, without shuffling, and only the remaining rows
-train and calibrate. Shuffle the frame first if its row order
-means anything. Mutually exclusive with <code>validation_data</code>.</p>
+                <p>As in <a class="autorefs autorefs-internal" title="fit" href="../nodes/#tramdag.nodes.Node.fit"><code>Node.fit</code></a>.</p>
               </div>
             </td>
             <td>
@@ -5288,9 +5232,7 @@ global RNG; see the Notes.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Start every simple intercept at its column's marginal, by default
-<code>False</code>. Applied only by the fit that calibrates a node. See
-<a class="autorefs autorefs-internal" title="fit" href="../nodes/#tramdag.nodes.Node.fit"><code>Node.fit</code></a>.</p>
+                <p>As in <a class="autorefs autorefs-internal" title="fit" href="../nodes/#tramdag.nodes.Node.fit"><code>Node.fit</code></a>, for every node.</p>
               </div>
             </td>
             <td>
@@ -5389,10 +5331,8 @@ read <code>node.history</code> instead.</p>
   <summary>Notes</summary>
   <p>Without a <code>seed</code>, <code>n_jobs &gt; 1</code> draws one from torch's RNG, because
 forked workers would otherwise replay one RNG state. Every worker
-gets this one seed. A centered VC
-validates against the live propensity of its fitted treatment node, as
-every query does. Those nodes therefore fit second. The callbacks
-normalize once here, so an iterator of callbacks survives a single pass.</p>
+gets this one seed. The callbacks normalize once here, so an iterator
+of callbacks survives a single pass.</p>
 </details>
 
 <p><span class="doc-section-title">Raises:</span></p>
@@ -5444,160 +5384,153 @@ a node gets both a <code>learning_rate</code> and an <code>optimizer</code>.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/tramdag/fitting.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 860</span>
-<span class="normal"> 861</span>
-<span class="normal"> 862</span>
-<span class="normal"> 863</span>
-<span class="normal"> 864</span>
-<span class="normal"> 865</span>
-<span class="normal"> 866</span>
-<span class="normal"> 867</span>
-<span class="normal"> 868</span>
-<span class="normal"> 869</span>
-<span class="normal"> 870</span>
-<span class="normal"> 871</span>
-<span class="normal"> 872</span>
-<span class="normal"> 873</span>
-<span class="normal"> 874</span>
-<span class="normal"> 875</span>
-<span class="normal"> 876</span>
-<span class="normal"> 877</span>
-<span class="normal"> 878</span>
-<span class="normal"> 879</span>
-<span class="normal"> 880</span>
-<span class="normal"> 881</span>
-<span class="normal"> 882</span>
-<span class="normal"> 883</span>
-<span class="normal"> 884</span>
-<span class="normal"> 885</span>
-<span class="normal"> 886</span>
-<span class="normal"> 887</span>
-<span class="normal"> 888</span>
-<span class="normal"> 889</span>
-<span class="normal"> 890</span>
-<span class="normal"> 891</span>
-<span class="normal"> 892</span>
-<span class="normal"> 893</span>
-<span class="normal"> 894</span>
-<span class="normal"> 895</span>
-<span class="normal"> 896</span>
-<span class="normal"> 897</span>
-<span class="normal"> 898</span>
-<span class="normal"> 899</span>
-<span class="normal"> 900</span>
-<span class="normal"> 901</span>
-<span class="normal"> 902</span>
-<span class="normal"> 903</span>
-<span class="normal"> 904</span>
-<span class="normal"> 905</span>
-<span class="normal"> 906</span>
-<span class="normal"> 907</span>
-<span class="normal"> 908</span>
-<span class="normal"> 909</span>
-<span class="normal"> 910</span>
-<span class="normal"> 911</span>
-<span class="normal"> 912</span>
-<span class="normal"> 913</span>
-<span class="normal"> 914</span>
-<span class="normal"> 915</span>
-<span class="normal"> 916</span>
-<span class="normal"> 917</span>
-<span class="normal"> 918</span>
-<span class="normal"> 919</span>
-<span class="normal"> 920</span>
-<span class="normal"> 921</span>
-<span class="normal"> 922</span>
-<span class="normal"> 923</span>
-<span class="normal"> 924</span>
-<span class="normal"> 925</span>
-<span class="normal"> 926</span>
-<span class="normal"> 927</span>
-<span class="normal"> 928</span>
-<span class="normal"> 929</span>
-<span class="normal"> 930</span>
-<span class="normal"> 931</span>
-<span class="normal"> 932</span>
-<span class="normal"> 933</span>
-<span class="normal"> 934</span>
-<span class="normal"> 935</span>
-<span class="normal"> 936</span>
-<span class="normal"> 937</span>
-<span class="normal"> 938</span>
-<span class="normal"> 939</span>
-<span class="normal"> 940</span>
-<span class="normal"> 941</span>
-<span class="normal"> 942</span>
-<span class="normal"> 943</span>
-<span class="normal"> 944</span>
-<span class="normal"> 945</span>
-<span class="normal"> 946</span>
-<span class="normal"> 947</span>
-<span class="normal"> 948</span>
-<span class="normal"> 949</span>
-<span class="normal"> 950</span>
-<span class="normal"> 951</span>
-<span class="normal"> 952</span>
-<span class="normal"> 953</span>
-<span class="normal"> 954</span>
-<span class="normal"> 955</span>
-<span class="normal"> 956</span>
-<span class="normal"> 957</span>
-<span class="normal"> 958</span>
-<span class="normal"> 959</span>
-<span class="normal"> 960</span>
-<span class="normal"> 961</span>
-<span class="normal"> 962</span>
-<span class="normal"> 963</span>
-<span class="normal"> 964</span>
-<span class="normal"> 965</span>
-<span class="normal"> 966</span>
-<span class="normal"> 967</span>
-<span class="normal"> 968</span>
-<span class="normal"> 969</span>
-<span class="normal"> 970</span>
-<span class="normal"> 971</span>
-<span class="normal"> 972</span>
-<span class="normal"> 973</span>
-<span class="normal"> 974</span>
-<span class="normal"> 975</span>
-<span class="normal"> 976</span>
-<span class="normal"> 977</span>
-<span class="normal"> 978</span>
-<span class="normal"> 979</span>
-<span class="normal"> 980</span>
-<span class="normal"> 981</span>
-<span class="normal"> 982</span>
-<span class="normal"> 983</span>
-<span class="normal"> 984</span>
-<span class="normal"> 985</span>
-<span class="normal"> 986</span>
-<span class="normal"> 987</span>
-<span class="normal"> 988</span>
-<span class="normal"> 989</span>
-<span class="normal"> 990</span>
-<span class="normal"> 991</span>
-<span class="normal"> 992</span>
-<span class="normal"> 993</span>
-<span class="normal"> 994</span>
-<span class="normal"> 995</span>
-<span class="normal"> 996</span>
-<span class="normal"> 997</span>
-<span class="normal"> 998</span>
-<span class="normal"> 999</span>
-<span class="normal">1000</span>
-<span class="normal">1001</span>
-<span class="normal">1002</span>
-<span class="normal">1003</span>
-<span class="normal">1004</span>
-<span class="normal">1005</span>
-<span class="normal">1006</span>
-<span class="normal">1007</span>
-<span class="normal">1008</span>
-<span class="normal">1009</span>
-<span class="normal">1010</span>
-<span class="normal">1011</span>
-<span class="normal">1012</span>
-<span class="normal">1013</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">fit</span><span class="p">(</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">851</span>
+<span class="normal">852</span>
+<span class="normal">853</span>
+<span class="normal">854</span>
+<span class="normal">855</span>
+<span class="normal">856</span>
+<span class="normal">857</span>
+<span class="normal">858</span>
+<span class="normal">859</span>
+<span class="normal">860</span>
+<span class="normal">861</span>
+<span class="normal">862</span>
+<span class="normal">863</span>
+<span class="normal">864</span>
+<span class="normal">865</span>
+<span class="normal">866</span>
+<span class="normal">867</span>
+<span class="normal">868</span>
+<span class="normal">869</span>
+<span class="normal">870</span>
+<span class="normal">871</span>
+<span class="normal">872</span>
+<span class="normal">873</span>
+<span class="normal">874</span>
+<span class="normal">875</span>
+<span class="normal">876</span>
+<span class="normal">877</span>
+<span class="normal">878</span>
+<span class="normal">879</span>
+<span class="normal">880</span>
+<span class="normal">881</span>
+<span class="normal">882</span>
+<span class="normal">883</span>
+<span class="normal">884</span>
+<span class="normal">885</span>
+<span class="normal">886</span>
+<span class="normal">887</span>
+<span class="normal">888</span>
+<span class="normal">889</span>
+<span class="normal">890</span>
+<span class="normal">891</span>
+<span class="normal">892</span>
+<span class="normal">893</span>
+<span class="normal">894</span>
+<span class="normal">895</span>
+<span class="normal">896</span>
+<span class="normal">897</span>
+<span class="normal">898</span>
+<span class="normal">899</span>
+<span class="normal">900</span>
+<span class="normal">901</span>
+<span class="normal">902</span>
+<span class="normal">903</span>
+<span class="normal">904</span>
+<span class="normal">905</span>
+<span class="normal">906</span>
+<span class="normal">907</span>
+<span class="normal">908</span>
+<span class="normal">909</span>
+<span class="normal">910</span>
+<span class="normal">911</span>
+<span class="normal">912</span>
+<span class="normal">913</span>
+<span class="normal">914</span>
+<span class="normal">915</span>
+<span class="normal">916</span>
+<span class="normal">917</span>
+<span class="normal">918</span>
+<span class="normal">919</span>
+<span class="normal">920</span>
+<span class="normal">921</span>
+<span class="normal">922</span>
+<span class="normal">923</span>
+<span class="normal">924</span>
+<span class="normal">925</span>
+<span class="normal">926</span>
+<span class="normal">927</span>
+<span class="normal">928</span>
+<span class="normal">929</span>
+<span class="normal">930</span>
+<span class="normal">931</span>
+<span class="normal">932</span>
+<span class="normal">933</span>
+<span class="normal">934</span>
+<span class="normal">935</span>
+<span class="normal">936</span>
+<span class="normal">937</span>
+<span class="normal">938</span>
+<span class="normal">939</span>
+<span class="normal">940</span>
+<span class="normal">941</span>
+<span class="normal">942</span>
+<span class="normal">943</span>
+<span class="normal">944</span>
+<span class="normal">945</span>
+<span class="normal">946</span>
+<span class="normal">947</span>
+<span class="normal">948</span>
+<span class="normal">949</span>
+<span class="normal">950</span>
+<span class="normal">951</span>
+<span class="normal">952</span>
+<span class="normal">953</span>
+<span class="normal">954</span>
+<span class="normal">955</span>
+<span class="normal">956</span>
+<span class="normal">957</span>
+<span class="normal">958</span>
+<span class="normal">959</span>
+<span class="normal">960</span>
+<span class="normal">961</span>
+<span class="normal">962</span>
+<span class="normal">963</span>
+<span class="normal">964</span>
+<span class="normal">965</span>
+<span class="normal">966</span>
+<span class="normal">967</span>
+<span class="normal">968</span>
+<span class="normal">969</span>
+<span class="normal">970</span>
+<span class="normal">971</span>
+<span class="normal">972</span>
+<span class="normal">973</span>
+<span class="normal">974</span>
+<span class="normal">975</span>
+<span class="normal">976</span>
+<span class="normal">977</span>
+<span class="normal">978</span>
+<span class="normal">979</span>
+<span class="normal">980</span>
+<span class="normal">981</span>
+<span class="normal">982</span>
+<span class="normal">983</span>
+<span class="normal">984</span>
+<span class="normal">985</span>
+<span class="normal">986</span>
+<span class="normal">987</span>
+<span class="normal">988</span>
+<span class="normal">989</span>
+<span class="normal">990</span>
+<span class="normal">991</span>
+<span class="normal">992</span>
+<span class="normal">993</span>
+<span class="normal">994</span>
+<span class="normal">995</span>
+<span class="normal">996</span>
+<span class="normal">997</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">fit</span><span class="p">(</span>
     <span class="bp">self</span><span class="p">,</span>
     <span class="n">train_df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
     <span class="o">*</span><span class="p">,</span>
@@ -5648,10 +5581,7 @@ a node gets both a <code>learning_rate</code> and an <code>optimizer</code>.</p>
 <span class="sd">        Validation rows, with the same columns as ``train_df``, by</span>
 <span class="sd">        default None.</span>
 <span class="sd">    validation_split : float | None, optional</span>
-<span class="sd">        Keras' rule: the LAST fraction of ``train_df`` becomes the</span>
-<span class="sd">        validation set, without shuffling, and only the remaining rows</span>
-<span class="sd">        train and calibrate. Shuffle the frame first if its row order</span>
-<span class="sd">        means anything. Mutually exclusive with ``validation_data``.</span>
+<span class="sd">        As in [`Node.fit`][tramdag.nodes.Node.fit].</span>
 <span class="sd">    verbose : int, optional</span>
 <span class="sd">        0 (default) is silent; ``N &gt;= 1`` prints every ``N`` epochs.</span>
 <span class="sd">    seed : int | None, optional</span>
@@ -5662,9 +5592,7 @@ a node gets both a <code>learning_rate</code> and an <code>optimizer</code>.</p>
 <span class="sd">        Unseeded with ``n_jobs &gt; 1``, one seed is drawn from torch's</span>
 <span class="sd">        global RNG; see the Notes.</span>
 <span class="sd">    marginal_init : bool, optional</span>
-<span class="sd">        Start every simple intercept at its column's marginal, by default</span>
-<span class="sd">        ``False``. Applied only by the fit that calibrates a node. See</span>
-<span class="sd">        [`Node.fit`][tramdag.nodes.Node.fit].</span>
+<span class="sd">        As in [`Node.fit`][tramdag.nodes.Node.fit], for every node.</span>
 <span class="sd">    optimizer : callable | dict | None, optional</span>
 <span class="sd">        A factory ``f(node) -&gt; Optimizer``, called once per node fit, for</span>
 <span class="sd">        example ``lambda node: torch.optim.AdamW(node.parameters())``, or</span>
@@ -5694,10 +5622,8 @@ a node gets both a <code>learning_rate</code> and an <code>optimizer</code>.</p>
 <span class="sd">    -----</span>
 <span class="sd">    Without a ``seed``, ``n_jobs &gt; 1`` draws one from torch's RNG, because</span>
 <span class="sd">    forked workers would otherwise replay one RNG state. Every worker</span>
-<span class="sd">    gets this one seed. A centered VC</span>
-<span class="sd">    validates against the live propensity of its fitted treatment node, as</span>
-<span class="sd">    every query does. Those nodes therefore fit second. The callbacks</span>
-<span class="sd">    normalize once here, so an iterator of callbacks survives a single pass.</span>
+<span class="sd">    gets this one seed. The callbacks normalize once here, so an iterator</span>
+<span class="sd">    of callbacks survives a single pass.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
@@ -5714,9 +5640,9 @@ a node gets both a <code>learning_rate</code> and an <code>optimizer</code>.</p>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">optimizer</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">optim</span><span class="o">.</span><span class="n">Optimizer</span><span class="p">):</span>
         <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
-            <span class="s2">"optimizer= of CausalFlowDAG.fit is a factory f(node) -&gt; "</span>
-            <span class="s2">"Optimizer or a dict of optimizers by node name; got one "</span>
-            <span class="s2">"optimizer instance for every node"</span>
+            <span class="s2">"optimizer= of CausalFlowDAG.fit is a factory f(node) -&gt; Optimizer "</span>
+            <span class="s2">"or a dict of optimizers by node name; got one optimizer instance "</span>
+            <span class="s2">"for every node"</span>
         <span class="p">)</span>
     <span class="n">train_df</span><span class="p">,</span> <span class="n">validation_data</span> <span class="o">=</span> <span class="n">_split_validation</span><span class="p">(</span>
         <span class="n">train_df</span><span class="p">,</span> <span class="n">validation_data</span><span class="p">,</span> <span class="n">validation_split</span>
@@ -5742,8 +5668,8 @@ a node gets both a <code>learning_rate</code> and an <code>optimizer</code>.</p>
             <span class="n">marginal_init</span><span class="o">=</span><span class="n">marginal_init</span><span class="p">,</span>
         <span class="p">),</span>
     <span class="p">)</span>
-    <span class="bp">self</span><span class="o">.</span><span class="n">_calibrate</span><span class="p">(</span><span class="n">train_df</span><span class="p">,</span> <span class="n">marginal_init</span><span class="o">=</span><span class="n">marginal_init</span><span class="p">)</span>
-    <span class="n">later</span> <span class="o">=</span> <span class="p">[</span><span class="n">n</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">order</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">nodes</span><span class="p">[</span><span class="n">n</span><span class="p">]</span><span class="o">.</span><span class="n">side_columns</span><span class="p">()]</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_calibrate</span><span class="p">(</span><span class="n">train_df</span><span class="p">,</span> <span class="n">marginal_init</span><span class="o">=</span><span class="n">marginal_init</span><span class="p">,</span> <span class="n">stacklevel</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+    <span class="n">later</span> <span class="o">=</span> <span class="p">[</span><span class="n">n</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">order</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">nodes</span><span class="p">[</span><span class="n">n</span><span class="p">]</span><span class="o">.</span><span class="n">_side_columns</span><span class="p">()]</span>
     <span class="k">if</span> <span class="n">validation_data</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">later</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">_fit_nodes</span><span class="p">(</span><span class="n">train_df</span><span class="p">,</span> <span class="p">{</span><span class="n">n</span><span class="p">:</span> <span class="n">jobs</span><span class="p">[</span><span class="n">n</span><span class="p">]</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">jobs</span> <span class="k">if</span> <span class="n">n</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">later</span><span class="p">},</span> <span class="n">n_jobs</span><span class="p">)</span>
@@ -5845,8 +5771,7 @@ NLL per epoch, so <code>flow.history</code>, <code>history_frame</code> and
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Adam step size of the default optimizer. The default (None) is
-1e-2. Exclusive with <code>optimizer</code>.</p>
+                <p>As in <a class="autorefs autorefs-internal" title="fit" href="../nodes/#tramdag.nodes.Node.fit"><code>Node.fit</code></a>.</p>
               </div>
             </td>
             <td>
@@ -5896,8 +5821,7 @@ node.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Keras' rule, as in <code>fit</code>. Mutually exclusive with
-<code>validation_data</code>.</p>
+                <p>As in <a class="autorefs autorefs-internal" title="fit" href="../nodes/#tramdag.nodes.Node.fit"><code>Node.fit</code></a>.</p>
               </div>
             </td>
             <td>
@@ -5947,9 +5871,7 @@ every epoch is that of <code>fit</code> with the same <code>seed</code>.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Start every simple intercept at its column's marginal, by default
-<code>False</code>. Applied only by the fit that calibrates a node. See
-<a class="autorefs autorefs-internal" title="fit" href="../nodes/#tramdag.nodes.Node.fit"><code>Node.fit</code></a>.</p>
+                <p>As in <a class="autorefs autorefs-internal" title="fit" href="../nodes/#tramdag.nodes.Node.fit"><code>Node.fit</code></a>, for every node.</p>
               </div>
             </td>
             <td>
@@ -6054,7 +5976,23 @@ summed validation NLL and restores the whole flow.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/tramdag/fitting.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1054</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1038</span>
+<span class="normal">1039</span>
+<span class="normal">1040</span>
+<span class="normal">1041</span>
+<span class="normal">1042</span>
+<span class="normal">1043</span>
+<span class="normal">1044</span>
+<span class="normal">1045</span>
+<span class="normal">1046</span>
+<span class="normal">1047</span>
+<span class="normal">1048</span>
+<span class="normal">1049</span>
+<span class="normal">1050</span>
+<span class="normal">1051</span>
+<span class="normal">1052</span>
+<span class="normal">1053</span>
+<span class="normal">1054</span>
 <span class="normal">1055</span>
 <span class="normal">1056</span>
 <span class="normal">1057</span>
@@ -6135,27 +6073,7 @@ summed validation NLL and restores the whole flow.</p>
 <span class="normal">1132</span>
 <span class="normal">1133</span>
 <span class="normal">1134</span>
-<span class="normal">1135</span>
-<span class="normal">1136</span>
-<span class="normal">1137</span>
-<span class="normal">1138</span>
-<span class="normal">1139</span>
-<span class="normal">1140</span>
-<span class="normal">1141</span>
-<span class="normal">1142</span>
-<span class="normal">1143</span>
-<span class="normal">1144</span>
-<span class="normal">1145</span>
-<span class="normal">1146</span>
-<span class="normal">1147</span>
-<span class="normal">1148</span>
-<span class="normal">1149</span>
-<span class="normal">1150</span>
-<span class="normal">1151</span>
-<span class="normal">1152</span>
-<span class="normal">1153</span>
-<span class="normal">1154</span>
-<span class="normal">1155</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">fit_jointly</span><span class="p">(</span>
+<span class="normal">1135</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">fit_jointly</span><span class="p">(</span>
     <span class="bp">self</span><span class="p">,</span>
     <span class="n">train_df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
     <span class="o">*</span><span class="p">,</span>
@@ -6189,8 +6107,7 @@ summed validation NLL and restores the whole flow.</p>
 <span class="sd">    epochs : int</span>
 <span class="sd">        Passes over the data. Required; there is no default.</span>
 <span class="sd">    learning_rate : float, optional</span>
-<span class="sd">        Adam step size of the default optimizer. The default (None) is</span>
-<span class="sd">        1e-2. Exclusive with ``optimizer``.</span>
+<span class="sd">        As in [`Node.fit`][tramdag.nodes.Node.fit].</span>
 <span class="sd">    batch_size : int, optional</span>
 <span class="sd">        Rows per gradient step, by default 512.</span>
 <span class="sd">    validation_data : pd.DataFrame | None, optional</span>
@@ -6198,8 +6115,7 @@ summed validation NLL and restores the whole flow.</p>
 <span class="sd">        ``VC`` validates against the live propensity of its treatment</span>
 <span class="sd">        node.</span>
 <span class="sd">    validation_split : float | None, optional</span>
-<span class="sd">        Keras' rule, as in ``fit``. Mutually exclusive with</span>
-<span class="sd">        ``validation_data``.</span>
+<span class="sd">        As in [`Node.fit`][tramdag.nodes.Node.fit].</span>
 <span class="sd">    verbose : int, optional</span>
 <span class="sd">        0 (default) is silent; ``N &gt;= 1`` prints the summed NLLs every</span>
 <span class="sd">        ``N`` epochs and on the final epoch.</span>
@@ -6207,9 +6123,7 @@ summed validation NLL and restores the whole flow.</p>
 <span class="sd">        Seeds the minibatch shuffling, by default None. The row order of</span>
 <span class="sd">        every epoch is that of ``fit`` with the same ``seed``.</span>
 <span class="sd">    marginal_init : bool, optional</span>
-<span class="sd">        Start every simple intercept at its column's marginal, by default</span>
-<span class="sd">        ``False``. Applied only by the fit that calibrates a node. See</span>
-<span class="sd">        [`Node.fit`][tramdag.nodes.Node.fit].</span>
+<span class="sd">        As in [`Node.fit`][tramdag.nodes.Node.fit], for every node.</span>
 <span class="sd">    optimizer : torch.optim.Optimizer | callable | None, optional</span>
 <span class="sd">        A torch optimizer over ``flow.parameters()``, or a factory</span>
 <span class="sd">        ``f(flow) -&gt; Optimizer``. The default (None) is</span>
@@ -6237,9 +6151,9 @@ summed validation NLL and restores the whole flow.</p>
         <span class="n">train_df</span><span class="p">,</span> <span class="n">validation_data</span><span class="p">,</span> <span class="n">validation_split</span>
     <span class="p">)</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">_check_frames</span><span class="p">(</span><span class="n">train_df</span><span class="p">,</span> <span class="n">validation_data</span><span class="p">)</span>
-    <span class="bp">self</span><span class="o">.</span><span class="n">_calibrate</span><span class="p">(</span><span class="n">train_df</span><span class="p">,</span> <span class="n">marginal_init</span><span class="o">=</span><span class="n">marginal_init</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_calibrate</span><span class="p">(</span><span class="n">train_df</span><span class="p">,</span> <span class="n">marginal_init</span><span class="o">=</span><span class="n">marginal_init</span><span class="p">,</span> <span class="n">stacklevel</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
     <span class="n">nodes</span> <span class="o">=</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">nodes</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">order</span><span class="p">]</span>
-    <span class="n">side</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span> <span class="k">for</span> <span class="n">nd</span> <span class="ow">in</span> <span class="n">nodes</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">nd</span><span class="o">.</span><span class="n">side_columns</span><span class="p">()]</span>
+    <span class="n">side</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span> <span class="k">for</span> <span class="n">nd</span> <span class="ow">in</span> <span class="n">nodes</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">nd</span><span class="o">.</span><span class="n">_side_columns</span><span class="p">()]</span>
     <span class="n">values</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_tensorize</span><span class="p">(</span><span class="n">train_df</span><span class="p">,</span> <span class="p">[</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">order</span><span class="p">,</span> <span class="o">*</span><span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">side</span><span class="p">)])</span>
     <span class="n">generator</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">seed</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">torch</span><span class="o">.</span><span class="n">Generator</span><span class="p">()</span><span class="o">.</span><span class="n">manual_seed</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
     <span class="n">opt</span> <span class="o">=</span> <span class="n">_make_optimizer</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">,</span> <span class="n">learning_rate</span><span class="p">)</span>
@@ -6374,14 +6288,6 @@ absent), and <code>nodes</code>, the per-node reports.</p>
     </table>
 
 
-<details class="note" open>
-  <summary>Notes</summary>
-  <p>The report holds the float64 values of the fit. The flow keeps float32
-parameters, so <code>ls_coefficients</code>, <code>pmf</code> and <code>log_prob</code> use these
-values rounded to float32, about 1e-7 relative. Compare the report with
-other software.</p>
-</details>
-
 <p><span class="doc-section-title">Warns:</span></p>
     <table>
       <thead>
@@ -6441,7 +6347,27 @@ or a node's calibration refuses the frame.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/tramdag/fitting.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1157</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1137</span>
+<span class="normal">1138</span>
+<span class="normal">1139</span>
+<span class="normal">1140</span>
+<span class="normal">1141</span>
+<span class="normal">1142</span>
+<span class="normal">1143</span>
+<span class="normal">1144</span>
+<span class="normal">1145</span>
+<span class="normal">1146</span>
+<span class="normal">1147</span>
+<span class="normal">1148</span>
+<span class="normal">1149</span>
+<span class="normal">1150</span>
+<span class="normal">1151</span>
+<span class="normal">1152</span>
+<span class="normal">1153</span>
+<span class="normal">1154</span>
+<span class="normal">1155</span>
+<span class="normal">1156</span>
+<span class="normal">1157</span>
 <span class="normal">1158</span>
 <span class="normal">1159</span>
 <span class="normal">1160</span>
@@ -6485,34 +6411,7 @@ or a node's calibration refuses the frame.</p>
 <span class="normal">1198</span>
 <span class="normal">1199</span>
 <span class="normal">1200</span>
-<span class="normal">1201</span>
-<span class="normal">1202</span>
-<span class="normal">1203</span>
-<span class="normal">1204</span>
-<span class="normal">1205</span>
-<span class="normal">1206</span>
-<span class="normal">1207</span>
-<span class="normal">1208</span>
-<span class="normal">1209</span>
-<span class="normal">1210</span>
-<span class="normal">1211</span>
-<span class="normal">1212</span>
-<span class="normal">1213</span>
-<span class="normal">1214</span>
-<span class="normal">1215</span>
-<span class="normal">1216</span>
-<span class="normal">1217</span>
-<span class="normal">1218</span>
-<span class="normal">1219</span>
-<span class="normal">1220</span>
-<span class="normal">1221</span>
-<span class="normal">1222</span>
-<span class="normal">1223</span>
-<span class="normal">1224</span>
-<span class="normal">1225</span>
-<span class="normal">1226</span>
-<span class="normal">1227</span>
-<span class="normal">1228</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">fit_classical</span><span class="p">(</span>
+<span class="normal">1201</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">fit_classical</span><span class="p">(</span>
     <span class="bp">self</span><span class="p">,</span>
     <span class="n">train_df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
     <span class="o">*</span><span class="p">,</span>
@@ -6545,13 +6444,6 @@ or a node's calibration refuses the frame.</p>
 <span class="sd">        as ``{node: {parent: array}}`` (a node without ``LS`` terms is</span>
 <span class="sd">        absent), and ``nodes``, the per-node reports.</span>
 
-<span class="sd">    Notes</span>
-<span class="sd">    -----</span>
-<span class="sd">    The report holds the float64 values of the fit. The flow keeps float32</span>
-<span class="sd">    parameters, so ``ls_coefficients``, ``pmf`` and ``log_prob`` use these</span>
-<span class="sd">    values rounded to float32, about 1e-7 relative. Compare the report with</span>
-<span class="sd">    other software.</span>
-
 <span class="sd">    Warns</span>
 <span class="sd">    -----</span>
 <span class="sd">    UserWarning</span>
@@ -6568,7 +6460,7 @@ or a node's calibration refuses the frame.</p>
     <span class="k">for</span> <span class="n">nd</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">nodes</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
         <span class="n">nd</span><span class="o">.</span><span class="n">_check_classical</span><span class="p">()</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">_tensorize</span><span class="p">(</span><span class="n">train_df</span><span class="p">)</span>
-    <span class="bp">self</span><span class="o">.</span><span class="n">_calibrate</span><span class="p">(</span><span class="n">train_df</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_calibrate</span><span class="p">(</span><span class="n">train_df</span><span class="p">,</span> <span class="n">stacklevel</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
     <span class="n">reports</span> <span class="o">=</span> <span class="p">{</span>
         <span class="n">name</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">nodes</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">fit_classical</span><span class="p">(</span>
             <span class="n">train_df</span><span class="p">,</span> <span class="n">max_iter</span><span class="o">=</span><span class="n">max_iter</span><span class="p">,</span> <span class="n">history_size</span><span class="o">=</span><span class="n">history_size</span>

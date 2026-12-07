@@ -595,6 +595,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../style-python/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python style
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../zuko-upstream/" class="md-nav__link">
         
   
@@ -1324,10 +1352,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#tramdag.plots.plot_varying_coef" class="md-nav__link">
+  <a href="#tramdag.plots.plot_varying_coefficients" class="md-nav__link">
     <span class="md-ellipsis">
       
-        plot_varying_coef
+        plot_varying_coefficients
       
     </span>
   </a>
@@ -1427,10 +1455,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#tramdag.plots.plot_varying_coef" class="md-nav__link">
+  <a href="#tramdag.plots.plot_varying_coefficients" class="md-nav__link">
     <span class="md-ellipsis">
       
-        plot_varying_coef
+        plot_varying_coefficients
       
     </span>
   </a>
@@ -1537,9 +1565,10 @@ red arrow onto the treatment edge it modifies. A term without an entry in
 <p>The layout units are <code>NODE_H</code> for the node height and <code>ROW_DY</code> for the
 distance between rows. A new figure measures <code>INCH_PER_UNIT</code> inches per
 unit, and the fonts fit it. An edge that skips a layer bends out by
-<code>BULGE</code> per skipped layer. Given axes shrink the fonts with the space
-they have per layout unit. A modifier points at the midpoint of its
-treatment edge, a position of its own.</p>
+<code>BULGE</code> per skipped layer; between nodes of the middle row, it bends up
+from an even layer and down from an odd one. Given axes shrink the fonts
+with the space they have per layout unit. A modifier points at the
+midpoint of its treatment edge, a position of its own.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -1754,24 +1783,7 @@ saved).</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/tramdag/plots.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">454</span>
-<span class="normal">455</span>
-<span class="normal">456</span>
-<span class="normal">457</span>
-<span class="normal">458</span>
-<span class="normal">459</span>
-<span class="normal">460</span>
-<span class="normal">461</span>
-<span class="normal">462</span>
-<span class="normal">463</span>
-<span class="normal">464</span>
-<span class="normal">465</span>
-<span class="normal">466</span>
-<span class="normal">467</span>
-<span class="normal">468</span>
-<span class="normal">469</span>
-<span class="normal">470</span>
-<span class="normal">471</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">471</span>
 <span class="normal">472</span>
 <span class="normal">473</span>
 <span class="normal">474</span>
@@ -1868,7 +1880,26 @@ saved).</p>
 <span class="normal">565</span>
 <span class="normal">566</span>
 <span class="normal">567</span>
-<span class="normal">568</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">plot_dag</span><span class="p">(</span>
+<span class="normal">568</span>
+<span class="normal">569</span>
+<span class="normal">570</span>
+<span class="normal">571</span>
+<span class="normal">572</span>
+<span class="normal">573</span>
+<span class="normal">574</span>
+<span class="normal">575</span>
+<span class="normal">576</span>
+<span class="normal">577</span>
+<span class="normal">578</span>
+<span class="normal">579</span>
+<span class="normal">580</span>
+<span class="normal">581</span>
+<span class="normal">582</span>
+<span class="normal">583</span>
+<span class="normal">584</span>
+<span class="normal">585</span>
+<span class="normal">586</span>
+<span class="normal">587</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">plot_dag</span><span class="p">(</span>
     <span class="n">spec_or_flow</span><span class="p">,</span>
     <span class="o">*</span><span class="p">,</span>
     <span class="n">labels</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
@@ -1894,9 +1925,10 @@ saved).</p>
 <span class="sd">    The layout units are ``NODE_H`` for the node height and ``ROW_DY`` for the</span>
 <span class="sd">    distance between rows. A new figure measures ``INCH_PER_UNIT`` inches per</span>
 <span class="sd">    unit, and the fonts fit it. An edge that skips a layer bends out by</span>
-<span class="sd">    ``BULGE`` per skipped layer. Given axes shrink the fonts with the space</span>
-<span class="sd">    they have per layout unit. A modifier points at the midpoint of its</span>
-<span class="sd">    treatment edge, a position of its own.</span>
+<span class="sd">    ``BULGE`` per skipped layer; between nodes of the middle row, it bends up</span>
+<span class="sd">    from an even layer and down from an odd one. Given axes shrink the fonts</span>
+<span class="sd">    with the space they have per layout unit. A modifier points at the</span>
+<span class="sd">    midpoint of its treatment edge, a position of its own.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -1939,18 +1971,19 @@ saved).</p>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">spec</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"plot_dag needs a spec with at least one node"</span><span class="p">)</span>
     <span class="n">st</span> <span class="o">=</span> <span class="n">_style</span><span class="p">(</span><span class="n">style</span><span class="p">)</span>
-    <span class="n">pos</span><span class="p">,</span> <span class="n">layer_dx</span> <span class="o">=</span> <span class="n">_layout</span><span class="p">(</span><span class="n">spec</span><span class="p">)</span>
+    <span class="n">scale</span> <span class="o">=</span> <span class="n">st</span><span class="p">[</span><span class="s2">"font_scale"</span><span class="p">]</span>
+    <span class="n">pos</span><span class="p">,</span> <span class="n">layer_dx</span> <span class="o">=</span> <span class="n">_layout</span><span class="p">(</span><span class="n">spec</span><span class="p">,</span> <span class="n">scale</span><span class="p">)</span>
     <span class="n">edges</span><span class="p">,</span> <span class="n">mods</span> <span class="o">=</span> <span class="n">_dag_edges</span><span class="p">(</span><span class="n">spec</span><span class="p">,</span> <span class="n">modifiers</span><span class="p">)</span>
-    <span class="n">bulges</span> <span class="o">=</span> <span class="n">_bulges</span><span class="p">(</span><span class="n">spec</span><span class="p">,</span> <span class="n">pos</span><span class="p">,</span> <span class="n">layer_dx</span><span class="p">,</span> <span class="n">edges</span><span class="p">)</span>
+    <span class="n">bulges</span> <span class="o">=</span> <span class="n">_bulges</span><span class="p">(</span><span class="n">spec</span><span class="p">,</span> <span class="n">pos</span><span class="p">,</span> <span class="n">layer_dx</span><span class="p">,</span> <span class="n">edges</span><span class="p">,</span> <span class="n">scale</span><span class="p">)</span>
     <span class="n">pos_all</span> <span class="o">=</span> <span class="n">pos</span> <span class="o">|</span> <span class="p">{</span>
         <span class="p">(</span><span class="n">mod</span><span class="p">,</span> <span class="n">t_edge</span><span class="p">):</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">_arc</span><span class="p">(</span><span class="n">pos</span><span class="p">,</span> <span class="n">t_edge</span><span class="p">,</span> <span class="n">bulges</span><span class="p">[</span><span class="n">t_edge</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">])[</span><span class="mi">0</span><span class="p">])</span>
         <span class="k">for</span> <span class="n">mod</span><span class="p">,</span> <span class="n">t_edge</span> <span class="ow">in</span> <span class="n">mods</span>
     <span class="p">}</span>
     <span class="n">mod_bulges</span> <span class="o">=</span> <span class="p">{</span>
-        <span class="p">(</span><span class="n">mod</span><span class="p">,</span> <span class="p">(</span><span class="n">mod</span><span class="p">,</span> <span class="n">t_edge</span><span class="p">)):</span> <span class="n">_clear</span><span class="p">(</span><span class="n">spec</span><span class="p">,</span> <span class="n">pos_all</span><span class="p">,</span> <span class="p">(</span><span class="n">mod</span><span class="p">,</span> <span class="p">(</span><span class="n">mod</span><span class="p">,</span> <span class="n">t_edge</span><span class="p">)),</span> <span class="mf">0.0</span><span class="p">)</span>
+        <span class="p">(</span><span class="n">mod</span><span class="p">,</span> <span class="p">(</span><span class="n">mod</span><span class="p">,</span> <span class="n">t_edge</span><span class="p">)):</span> <span class="n">_clear</span><span class="p">(</span><span class="n">spec</span><span class="p">,</span> <span class="n">pos_all</span><span class="p">,</span> <span class="p">(</span><span class="n">mod</span><span class="p">,</span> <span class="p">(</span><span class="n">mod</span><span class="p">,</span> <span class="n">t_edge</span><span class="p">)),</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">scale</span><span class="p">)</span>
         <span class="k">for</span> <span class="n">mod</span><span class="p">,</span> <span class="n">t_edge</span> <span class="ow">in</span> <span class="n">mods</span>
     <span class="p">}</span>
-    <span class="n">x_lo</span><span class="p">,</span> <span class="n">x_hi</span><span class="p">,</span> <span class="n">y_lo</span><span class="p">,</span> <span class="n">y_hi</span> <span class="o">=</span> <span class="n">_limits</span><span class="p">(</span><span class="n">spec</span><span class="p">,</span> <span class="n">pos_all</span><span class="p">,</span> <span class="n">bulges</span> <span class="o">|</span> <span class="n">mod_bulges</span><span class="p">)</span>
+    <span class="n">x_lo</span><span class="p">,</span> <span class="n">x_hi</span><span class="p">,</span> <span class="n">y_lo</span><span class="p">,</span> <span class="n">y_hi</span> <span class="o">=</span> <span class="n">_limits</span><span class="p">(</span><span class="n">spec</span><span class="p">,</span> <span class="n">pos_all</span><span class="p">,</span> <span class="n">bulges</span> <span class="o">|</span> <span class="n">mod_bulges</span><span class="p">,</span> <span class="n">scale</span><span class="p">)</span>
     <span class="n">created</span> <span class="o">=</span> <span class="n">ax</span> <span class="ow">is</span> <span class="kc">None</span>
     <span class="k">if</span> <span class="n">created</span><span class="p">:</span>
         <span class="n">_</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span>
@@ -1965,11 +1998,11 @@ saved).</p>
         <span class="n">per_unit</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">box</span><span class="o">.</span><span class="n">width</span> <span class="o">*</span> <span class="n">w</span> <span class="o">/</span> <span class="p">(</span><span class="n">x_hi</span> <span class="o">-</span> <span class="n">x_lo</span><span class="p">),</span> <span class="n">box</span><span class="o">.</span><span class="n">height</span> <span class="o">*</span> <span class="n">h</span> <span class="o">/</span> <span class="p">(</span><span class="n">y_hi</span> <span class="o">-</span> <span class="n">y_lo</span><span class="p">))</span>
         <span class="n">st</span> <span class="o">=</span> <span class="n">st</span> <span class="o">|</span> <span class="nb">dict</span><span class="p">(</span><span class="n">font_scale</span><span class="o">=</span><span class="n">st</span><span class="p">[</span><span class="s2">"font_scale"</span><span class="p">]</span> <span class="o">*</span> <span class="n">per_unit</span> <span class="o">/</span> <span class="n">INCH_PER_UNIT</span><span class="p">)</span>
     <span class="n">patches</span> <span class="o">=</span> <span class="p">{</span>
-        <span class="n">name</span><span class="p">:</span> <span class="n">_draw_node</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">spec</span><span class="p">[</span><span class="n">name</span><span class="p">],</span> <span class="n">xy</span><span class="p">,</span> <span class="n">st</span><span class="p">,</span> <span class="n">node_kind</span><span class="p">)</span>
+        <span class="n">name</span><span class="p">:</span> <span class="n">_draw_node</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">spec</span><span class="p">[</span><span class="n">name</span><span class="p">],</span> <span class="n">xy</span><span class="p">,</span> <span class="n">st</span><span class="p">,</span> <span class="n">node_kind</span><span class="p">,</span> <span class="n">scale</span><span class="p">)</span>
         <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">xy</span> <span class="ow">in</span> <span class="n">pos</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
     <span class="p">}</span>
     <span class="k">for</span> <span class="n">edge</span><span class="p">,</span> <span class="n">bulge</span> <span class="ow">in</span> <span class="n">bulges</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-        <span class="n">_draw_edge</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">patches</span><span class="p">,</span> <span class="n">spec</span><span class="p">,</span> <span class="n">pos</span><span class="p">,</span> <span class="n">edge</span><span class="p">,</span> <span class="n">labels</span><span class="p">,</span> <span class="n">bulge</span><span class="p">,</span> <span class="n">st</span><span class="p">)</span>
+        <span class="n">_draw_edge</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">patches</span><span class="p">,</span> <span class="n">spec</span><span class="p">,</span> <span class="n">pos</span><span class="p">,</span> <span class="n">edge</span><span class="p">,</span> <span class="n">labels</span><span class="p">,</span> <span class="n">bulge</span><span class="p">,</span> <span class="n">st</span><span class="p">,</span> <span class="n">scale</span><span class="p">)</span>
     <span class="k">for</span> <span class="n">edge</span><span class="p">,</span> <span class="n">bulge</span> <span class="ow">in</span> <span class="n">mod_bulges</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
         <span class="n">_draw_modifier</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">patches</span><span class="p">,</span> <span class="n">pos_all</span><span class="p">,</span> <span class="n">edge</span><span class="p">,</span> <span class="n">bulge</span><span class="p">,</span> <span class="n">st</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">legend</span><span class="p">:</span>
@@ -2210,26 +2243,7 @@ are switched off).</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/tramdag/plots.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">571</span>
-<span class="normal">572</span>
-<span class="normal">573</span>
-<span class="normal">574</span>
-<span class="normal">575</span>
-<span class="normal">576</span>
-<span class="normal">577</span>
-<span class="normal">578</span>
-<span class="normal">579</span>
-<span class="normal">580</span>
-<span class="normal">581</span>
-<span class="normal">582</span>
-<span class="normal">583</span>
-<span class="normal">584</span>
-<span class="normal">585</span>
-<span class="normal">586</span>
-<span class="normal">587</span>
-<span class="normal">588</span>
-<span class="normal">589</span>
-<span class="normal">590</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">590</span>
 <span class="normal">591</span>
 <span class="normal">592</span>
 <span class="normal">593</span>
@@ -2290,7 +2304,26 @@ are switched off).</p>
 <span class="normal">648</span>
 <span class="normal">649</span>
 <span class="normal">650</span>
-<span class="normal">651</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">plot_marginals</span><span class="p">(</span>
+<span class="normal">651</span>
+<span class="normal">652</span>
+<span class="normal">653</span>
+<span class="normal">654</span>
+<span class="normal">655</span>
+<span class="normal">656</span>
+<span class="normal">657</span>
+<span class="normal">658</span>
+<span class="normal">659</span>
+<span class="normal">660</span>
+<span class="normal">661</span>
+<span class="normal">662</span>
+<span class="normal">663</span>
+<span class="normal">664</span>
+<span class="normal">665</span>
+<span class="normal">666</span>
+<span class="normal">667</span>
+<span class="normal">668</span>
+<span class="normal">669</span>
+<span class="normal">670</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">plot_marginals</span><span class="p">(</span>
     <span class="n">flow</span><span class="p">,</span>
     <span class="n">df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
     <span class="o">*</span><span class="p">,</span>
@@ -2565,26 +2598,7 @@ saved).</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/tramdag/plots.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">654</span>
-<span class="normal">655</span>
-<span class="normal">656</span>
-<span class="normal">657</span>
-<span class="normal">658</span>
-<span class="normal">659</span>
-<span class="normal">660</span>
-<span class="normal">661</span>
-<span class="normal">662</span>
-<span class="normal">663</span>
-<span class="normal">664</span>
-<span class="normal">665</span>
-<span class="normal">666</span>
-<span class="normal">667</span>
-<span class="normal">668</span>
-<span class="normal">669</span>
-<span class="normal">670</span>
-<span class="normal">671</span>
-<span class="normal">672</span>
-<span class="normal">673</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">673</span>
 <span class="normal">674</span>
 <span class="normal">675</span>
 <span class="normal">676</span>
@@ -2642,7 +2656,26 @@ saved).</p>
 <span class="normal">728</span>
 <span class="normal">729</span>
 <span class="normal">730</span>
-<span class="normal">731</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">plot_training</span><span class="p">(</span><span class="n">flow</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">stops</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">path</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="normal">731</span>
+<span class="normal">732</span>
+<span class="normal">733</span>
+<span class="normal">734</span>
+<span class="normal">735</span>
+<span class="normal">736</span>
+<span class="normal">737</span>
+<span class="normal">738</span>
+<span class="normal">739</span>
+<span class="normal">740</span>
+<span class="normal">741</span>
+<span class="normal">742</span>
+<span class="normal">743</span>
+<span class="normal">744</span>
+<span class="normal">745</span>
+<span class="normal">746</span>
+<span class="normal">747</span>
+<span class="normal">748</span>
+<span class="normal">749</span>
+<span class="normal">750</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">plot_training</span><span class="p">(</span><span class="n">flow</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">stops</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">path</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Draw the summed train and validation NLL per epoch.</span>
 
 <span class="sd">    ``flow.history`` accumulates across ``fit`` calls, so the curves cover</span>
@@ -2729,12 +2762,12 @@ saved).</p>
 <div class="doc doc-object doc-function">
 
 
-<h3 id="tramdag.plots.plot_varying_coef" class="doc doc-heading">
-            <span class="doc doc-object-name doc-function-name">plot_varying_coef</span>
+<h3 id="tramdag.plots.plot_varying_coefficients" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">plot_varying_coefficients</span>
 
 
-<a href="#tramdag.plots.plot_varying_coef" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">plot_varying_coef</span><span class="p">(</span>
+<a href="#tramdag.plots.plot_varying_coefficients" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">plot_varying_coefficients</span><span class="p">(</span>
     <span class="n">flow</span><span class="p">,</span> <span class="n">df</span><span class="p">,</span> <span class="n">node</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">by</span><span class="p">,</span> <span class="n">t</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">path</span><span class="o">=</span><span class="kc">None</span>
 <span class="p">)</span>
 </code></pre></div>
@@ -2745,8 +2778,8 @@ saved).</p>
 <p>The grid spans <code>by</code> over its range in <code>df</code>, or its levels for an
 ordinal <code>by</code>; every other node column is held at an observed median
 in <code>df</code>, so an ordinal value stays a level. The values come from
-<a class="autorefs autorefs-internal" title="varying_coef" href="../flow/#tramdag.flow.CausalFlowDAG.varying_coef"><code>varying_coef</code></a>, on the node's
-latent scale. A dotted line marks <span class="arithmatex">\(\beta = 0\)</span>.</p>
+<a class="autorefs autorefs-internal" title="varying_coefficients" href="../flow/#tramdag.flow.CausalFlowDAG.varying_coefficients"><code>varying_coefficients</code></a>,
+on the node's latent scale. A dotted line marks <span class="arithmatex">\(\beta = 0\)</span>.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -2926,26 +2959,7 @@ saved).</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/tramdag/plots.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">734</span>
-<span class="normal">735</span>
-<span class="normal">736</span>
-<span class="normal">737</span>
-<span class="normal">738</span>
-<span class="normal">739</span>
-<span class="normal">740</span>
-<span class="normal">741</span>
-<span class="normal">742</span>
-<span class="normal">743</span>
-<span class="normal">744</span>
-<span class="normal">745</span>
-<span class="normal">746</span>
-<span class="normal">747</span>
-<span class="normal">748</span>
-<span class="normal">749</span>
-<span class="normal">750</span>
-<span class="normal">751</span>
-<span class="normal">752</span>
-<span class="normal">753</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">753</span>
 <span class="normal">754</span>
 <span class="normal">755</span>
 <span class="normal">756</span>
@@ -2990,7 +3004,26 @@ saved).</p>
 <span class="normal">795</span>
 <span class="normal">796</span>
 <span class="normal">797</span>
-<span class="normal">798</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">plot_varying_coef</span><span class="p">(</span>
+<span class="normal">798</span>
+<span class="normal">799</span>
+<span class="normal">800</span>
+<span class="normal">801</span>
+<span class="normal">802</span>
+<span class="normal">803</span>
+<span class="normal">804</span>
+<span class="normal">805</span>
+<span class="normal">806</span>
+<span class="normal">807</span>
+<span class="normal">808</span>
+<span class="normal">809</span>
+<span class="normal">810</span>
+<span class="normal">811</span>
+<span class="normal">812</span>
+<span class="normal">813</span>
+<span class="normal">814</span>
+<span class="normal">815</span>
+<span class="normal">816</span>
+<span class="normal">817</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">plot_varying_coefficients</span><span class="p">(</span>
     <span class="n">flow</span><span class="p">,</span> <span class="n">df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">node</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">by</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">t</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">path</span><span class="o">=</span><span class="kc">None</span>
 <span class="p">):</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""Draw a VC term's effect $\beta(x)$ along one modifier.</span>
@@ -2998,8 +3031,8 @@ saved).</p>
 <span class="sd">    The grid spans ``by`` over its range in ``df``, or its levels for an</span>
 <span class="sd">    ordinal ``by``; every other node column is held at an observed median</span>
 <span class="sd">    in ``df``, so an ordinal value stays a level. The values come from</span>
-<span class="sd">    [`varying_coef`][tramdag.flow.CausalFlowDAG.varying_coef], on the node's</span>
-<span class="sd">    latent scale. A dotted line marks $\beta = 0$.</span>
+<span class="sd">    [`varying_coefficients`][tramdag.flow.CausalFlowDAG.varying_coefficients],</span>
+<span class="sd">    on the node's latent scale. A dotted line marks $\beta = 0$.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -3045,7 +3078,7 @@ saved).</p>
     <span class="n">medians</span> <span class="o">=</span> <span class="p">{</span><span class="n">c</span><span class="p">:</span> <span class="n">df</span><span class="p">[</span><span class="n">c</span><span class="p">]</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">interpolation</span><span class="o">=</span><span class="s2">"nearest"</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">nodes</span><span class="p">}</span>
     <span class="n">rows</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="n">c</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">grid</span><span class="p">),</span> <span class="n">m</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span><span class="p">,</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">medians</span><span class="o">.</span><span class="n">items</span><span class="p">()})</span>
     <span class="n">rows</span><span class="p">[</span><span class="n">by</span><span class="p">]</span> <span class="o">=</span> <span class="n">grid</span>
-    <span class="n">beta</span> <span class="o">=</span> <span class="n">flow</span><span class="o">.</span><span class="n">varying_coef</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">node</span><span class="p">,</span> <span class="n">t</span><span class="o">=</span><span class="n">t</span><span class="p">)</span>
+    <span class="n">beta</span> <span class="o">=</span> <span class="n">flow</span><span class="o">.</span><span class="n">varying_coefficients</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">node</span><span class="p">,</span> <span class="n">t</span><span class="o">=</span><span class="n">t</span><span class="p">)</span>
     <span class="n">created</span> <span class="o">=</span> <span class="n">ax</span> <span class="ow">is</span> <span class="kc">None</span>
     <span class="k">if</span> <span class="n">created</span><span class="p">:</span>
         <span class="n">_</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mf">3.4</span><span class="p">))</span>

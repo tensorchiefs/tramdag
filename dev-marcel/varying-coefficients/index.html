@@ -690,6 +690,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../style-python/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python style
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../zuko-upstream/" class="md-nav__link">
         
   
@@ -1483,10 +1511,10 @@ ingredient into the TRAM framework.</p>
 <li><strong>Treatments.</strong> Continuous or binary ordinal, entering as its 0/1 level so
   that <span class="arithmatex">\(\beta\)</span> is the identified level-1-against-0 contrast. The term is
   linear in the treatment.</li>
-<li><strong>Read-out.</strong> <code>flow.varying_coef(df, node)</code> evaluates <span class="arithmatex">\(\beta(x)\)</span> in closed
-  form, deterministic and free of the outcome.
-  <code>tramdag.plots.plot_varying_coef(flow, df, node, by=)</code> draws it along one
-  modifier. For a continuous outcome,
+<li><strong>Read-out.</strong> <code>flow.varying_coefficients(df, node)</code> evaluates <span class="arithmatex">\(\beta(x)\)</span> in
+  closed form, deterministic and free of the outcome.
+  <code>tramdag.plots.plot_varying_coefficients(flow, df, node, by=)</code> draws it along
+  one modifier. For a continuous outcome,
   <span class="arithmatex">\(\beta(x) = \operatorname{logit} P(Y \le y \mid x, do(T=1)) -
   \operatorname{logit} P(Y \le y \mid x, do(T=0))\)</span> at every <span class="arithmatex">\(y\)</span>. This is an
   interventional quantity and needs no counterfactual. Because <code>abduct</code>
@@ -1530,8 +1558,8 @@ with or without centering.</p>
   <span class="arithmatex">\(t - \hat e(x)\)</span>. The flow caches nothing.</li>
 <li><strong>Interpretation.</strong> <span class="arithmatex">\(\beta_0\)</span> is the mean of <span class="arithmatex">\(\beta(x)\)</span> over the training
   rows, with or without centering, because <code>fit</code> re-centers the head in both
-  cases. <code>varying_coef</code> stays the same, because centering moves the regressor
-  and not <span class="arithmatex">\(\beta\)</span>. Centering requires a binary ordinal treatment.</li>
+  cases. <code>varying_coefficients</code> stays the same, because centering moves the
+  regressor and not <span class="arithmatex">\(\beta\)</span>. Centering requires a binary ordinal treatment.</li>
 </ul>
 <h2 id="validation">Validation<a class="headerlink" href="#validation" title="Permanent link">&para;</a></h2>
 <p>The <code>vc_hetero</code> process in <a href="https://github.com/tensorchiefs/tramdag/blob/dev-marcel/tests/conftest.py"><code>tests/conftest.py</code></a> is a

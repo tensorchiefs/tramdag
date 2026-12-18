@@ -322,6 +322,11 @@ def map_chunks(
     return _join_chunks(parts)
 
 
+def validation_chunk(target, batch_size: int) -> int | None:
+    """Give the rows per validation chunk: ``batch_size`` with sources, else all."""
+    return batch_size if target.sources else None
+
+
 def check_learning_rate(learning_rate, optimizer) -> None:
     """Refuse ``learning_rate=`` together with ``optimizer=``."""
     if learning_rate is not None and optimizer is not None:
@@ -784,7 +789,7 @@ class FitMixin:
         self._fit_nodes(train_df, {n: jobs[n] for n in jobs if n not in later}, n_jobs)
         for name in later:
             jobs[name]["validation_data"] = self._replace_side_columns(
-                name, validation_data, batch_size if self.sources else None
+                name, validation_data, validation_chunk(self, batch_size)
             )
         self._fit_nodes(train_df, {n: jobs[n] for n in later}, n_jobs)
         return self.eval()
@@ -931,7 +936,7 @@ class FitMixin:
                 None
                 if validation_data is None
                 else self.nll(
-                    validation_data, batch_size=batch_size if self.sources else None
+                    validation_data, batch_size=validation_chunk(self, batch_size)
                 )
             ),
             opt,

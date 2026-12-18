@@ -36,6 +36,7 @@ from .fitting import (
     seeded,
     split_validation,
     train_loop,
+    validation_chunk,
 )
 from .modules import LinearShiftModule, NetInput, TermModule, VaryingCoefficientModule
 from .spec import (
@@ -656,7 +657,7 @@ class Node(nn.Module):
             if val_values is None:
                 return None
             with torch.no_grad():
-                chunk = batch_size if self.sources else None
+                chunk = validation_chunk(self, batch_size)
                 return {self.name: self._mean_nll(val_values, chunk)}
 
         train_loop(

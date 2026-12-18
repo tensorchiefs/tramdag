@@ -21,9 +21,11 @@ __all__ = ["CNN", "MLP"]
 class MLP(nn.Sequential):
     """A stack of hidden layers and a bias-free output layer.
 
-    Each hidden layer of ``units`` is followed by ``activation``. With
-    ``batch_norm`` a ``BatchNorm1d`` sits between each hidden layer and its
-    activation. The output layer has no bias.
+    The network joins the parents ``x`` and each source, flat after its row
+    axis, into one row of width ``n_in + n_source``. Each hidden layer of
+    ``units`` is followed by ``activation``. With ``batch_norm`` a
+    ``BatchNorm1d`` sits between each hidden layer and its activation. The
+    output layer has no bias.
 
     Parameters
     ----------
@@ -43,6 +45,8 @@ class MLP(nn.Sequential):
         one row per batch, and the fitted function depends on the training
         batch statistics, so inference runs in ``eval()`` mode. Off by
         default.
+    n_source : int, optional
+        Width of all sources together, flat after the row axis, by default 0.
     """
 
     def __init__(
@@ -52,10 +56,11 @@ class MLP(nn.Sequential):
         units: tuple[int, ...] = (64, 128, 64),
         activation: type | str = nn.ReLU,
         batch_norm: bool = False,
+        n_source: int = 0,
     ):
         act = resolve_name(activation, "torch.nn")
         layers: list[nn.Module] = []
-        width = n_in
+        width = n_in + n_source
         for u in units:
             layers.append(nn.Linear(width, u))
             if batch_norm:
@@ -63,6 +68,10 @@ class MLP(nn.Sequential):
             layers.append(act())
             width = u
         super().__init__(*layers, nn.Linear(width, n_out, bias=False))
+
+    def forward(self, x: Tensor, *sources: Tensor) -> Tensor:
+        """Give ``(n, n_out)`` from the parents ``(n, n_in)`` and the sources."""
+        return super().forward(torch.cat([x, *(s.flatten(1) for s in sources)], 1))
 
     def zero_output(self) -> None:
         """Zero the output layer, so the network starts at 0 for every input."""

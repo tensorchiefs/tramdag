@@ -98,6 +98,30 @@ def test_mlp_builds_the_pinned_layer_order():
     assert [type(m) for m in MLP(3, 1, (), "ReLU", False)] == [nn.Linear]
 
 
+def test_mlp_fits_a_planted_signal_in_a_source():
+    """``y = x - 2 s[0, 1] + s[1, 2]`` over a source of shape ``(2, 3)``
+    comes back from an MLP with ``n_source=6``.
+    """
+    torch.manual_seed(0)
+    x, s = torch.randn(512, 1), torch.randn(512, 2, 3)
+    y = x - 2 * s[:, 0, 1:2] + s[:, 1, 2:3]
+    net = MLP(1, 1, (), n_source=6)
+    opt = torch.optim.Adam(net.parameters(), lr=0.05)
+    for _ in range(300):
+        opt.zero_grad()
+        loss = ((net(x, s) - y) ** 2).mean()
+        loss.backward()
+        opt.step()
+    want = torch.tensor([[1.0, 0.0, -2.0, 0.0, 0.0, 0.0, 1.0]])
+    torch.testing.assert_close(net[0].weight, want, atol=1e-3, rtol=0)
+
+
+def test_mlp_with_a_wrong_source_width_raises_the_torch_shape_error():
+    net = MLP(1, 1, (4,), n_source=5)
+    with pytest.raises(RuntimeError, match="cannot be multiplied"):
+        net(torch.zeros(3, 1), torch.zeros(3, 2, 3))
+
+
 def test_mlp_zero_output_zeroes_the_last_layer_only():
     net = MLP(2, 1, (4,), "ReLU", False)
     first = net[0].weight.clone()

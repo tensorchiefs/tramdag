@@ -174,6 +174,7 @@ or `nn.ModuleList`.
 
 ### Fix
 
+- **docs**: keep the module template out of notebook execution
 - skip input_transform in strict loading over ordinal parents
 - leave the one-hot columns of an ordinal parent raw
 - restore the node dtype after fit_classical

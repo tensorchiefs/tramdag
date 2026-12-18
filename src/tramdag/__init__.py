@@ -5,8 +5,10 @@ from importlib.metadata import version as _version
 
 from .callbacks import Callback, EarlyStopping
 from .flow import CausalFlowDAG
+from .networks import CNN, MLP
 from .nodes import Node
 from .plots import plot_dag, plot_marginals, plot_training, plot_varying_coefficients
+from .sources import load_npy
 from .spec import (
     CI,
     CS,
@@ -19,6 +21,7 @@ from .spec import (
     Intercept,
     LinearShift,
     OrdinalNode,
+    SourceNode,
     Term,
     VaryingCoefficient,
     spec_from_dict,
@@ -28,8 +31,10 @@ from .spec import (
 # %% global variables ------------------------------------------------------------------
 __all__ = [
     "CI",
+    "CNN",
     "CS",
     "LS",
+    "MLP",
     "SI",
     "VC",
     "Callback",
@@ -42,8 +47,10 @@ __all__ = [
     "LinearShift",
     "Node",
     "OrdinalNode",
+    "SourceNode",
     "Term",
     "VaryingCoefficient",
+    "load_npy",
     "plot_dag",
     "plot_marginals",
     "plot_training",

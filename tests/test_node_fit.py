@@ -11,6 +11,7 @@ import torch
 
 from tramdag import CI, CS, LS, VC, CausalFlowDAG, ContinuousNode, Node, OrdinalNode
 from tramdag.callbacks import Callback
+from tramdag.transforms import Standardize
 
 # %% global variables ------------------------------------------------------------------
 _LINUX = pytest.mark.skipif(sys.platform != "linux", reason="n_jobs forks: Linux only")
@@ -31,8 +32,9 @@ def _same_weights(a, b) -> bool:
     return sa.keys() == sb.keys() and all(torch.equal(sa[k], sb[k]) for k in sa)
 
 
-def _scale(x, train):
-    return x / train.std()
+# %% private classes -------------------------------------------------------------------
+class _Scale(Standardize):
+    """A module-level transform, so a forked worker can unpickle it."""
 
 
 # %% public functions ------------------------------------------------------------------
@@ -44,7 +46,7 @@ def test_a_node_fitted_alone_equals_the_node_in_a_flow(ls_chain):
     """
     df = ls_chain["draw"](600, 0)
     flow = CausalFlowDAG(_ls_spec(), seed=0)
-    schema = {"x1": "continuous", "x2": "continuous", "t": 2}
+    schema = {"x1": ContinuousNode(), "x2": ContinuousNode(), "t": OrdinalNode(2)}
     alone = Node("y", flow.spec["y"], schema, seed=0)
     flow.fit(df, epochs=5, batch_size=128, seed=3)
     alone.fit(df[["y", "x1", "x2", "t"]], epochs=5, batch_size=128, seed=3)
@@ -89,7 +91,7 @@ def test_processes_give_the_serial_result(ls_chain):
 
 def test_a_node_round_trips_through_save_and_load(ls_chain, tmp_path):
     df = ls_chain["draw"](400, 2)
-    node = Node("x2", ContinuousNode(LS("x1")), {"x1": "continuous"})
+    node = Node("x2", ContinuousNode(LS("x1")), {"x1": ContinuousNode()})
     node.fit(df, epochs=3, batch_size=128)
     node.save(tmp_path / "x2.pt")
     loaded = Node.load(tmp_path / "x2.pt")
@@ -112,12 +114,12 @@ def test_the_flow_history_repeats_a_stopped_nodes_last_entry(ls_chain):
 
 
 @_LINUX
-def test_a_forked_fit_loads_a_callable_transform_and_leaves_eval_mode(ls_chain):
-    """The parent takes the workers' state, train columns of any shape included."""
+def test_a_forked_fit_loads_a_custom_transform_and_leaves_eval_mode(ls_chain):
+    """The parent takes the workers' state, a custom transform's included."""
     df = ls_chain["draw"](300, 5)[["x1", "x2"]]
     spec = {
         "x1": ContinuousNode(),
-        "x2": ContinuousNode(CI("x1", units=[4], input_transform=_scale)),
+        "x2": ContinuousNode(CI("x1", units=[4], input_transform=_Scale)),
     }
     flow = CausalFlowDAG(spec, seed=0).fit(
         df, epochs=2, batch_size=128, n_jobs=2, seed=0
@@ -184,3 +186,23 @@ def test_parameter_groups_give_every_parameter_once_by_role():
     x2 = flow.nodes["x2"].parameter_groups()
     assert x2["networks"] == list(flow.nodes["x2"].parameters())
     assert x2["intercept"] == x2["linear"] == []
+
+
+def test_a_node_checkpoint_holds_its_parents_as_classes_and_encodings(tmp_path):
+    """The child of a parent with a local network still saves: the checkpoint
+    keeps each parent's class and encoding options, not its terms.
+    """
+
+    class Local(torch.nn.Linear):
+        pass
+
+    spec = {
+        "x": ContinuousNode(),
+        "t": OrdinalNode(3, CS("x", net=Local)),
+        "y": ContinuousNode(LS("t")),
+    }
+    flow = CausalFlowDAG(spec, seed=0)
+    flow.nodes["y"].save(tmp_path / "y.pt")
+    ckpt = torch.load(tmp_path / "y.pt", weights_only=False)
+    assert ckpt["kinds"] == {"t": {"node": "OrdinalNode", "levels": 3}}
+    assert Node.load(tmp_path / "y.pt").kinds == {"t": OrdinalNode(3)}

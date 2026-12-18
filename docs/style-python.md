@@ -26,6 +26,9 @@ holds the setup and the reasons behind the tooling.
 
   Notebooks keep their narrative cell structure instead. Guard: the
   `section-markers` hook for the names, review for the order and the width.
+- [`module-template.py`](module-template.py) shows a module in this layout:
+  the sections, the docstrings, a spec class and its runtime class. A new
+  module starts from it. Guard: review.
 - Formatting, import order and line length follow ruff. Guard: the `ruff-check`
   and `ruff-format` hooks.
 
@@ -34,8 +37,13 @@ holds the setup and the reasons behind the tooling.
 - Use the most obvious name, the same in code, docs, plot labels and the
   paper's notation (`docs/notation.md`). Invent no terms. Guard: review.
 - One concept has one spelling across the public API. Guard: review.
-- A private name starts with an underscore. Everything else in a module's
-  `__all__` or the API pages is public and keeps its name. Guard: review.
+- A private name starts with an underscore. A module's `__all__` is its
+  public API and keeps its names. A helper that another module imports has
+  a plain name outside `__all__`. Guard: `filters: public` in `mkdocs.yml`
+  for the API pages, review for the rest.
+- A function name says what it does: a verb and its object, for example
+  `resolve_name` or `_convert_sequences`, not `_wire_class` or `_network`. No
+  abbreviations, no names that only say "helper". Guard: review.
 
 ## Design
 
@@ -43,12 +51,19 @@ holds the setup and the reasons behind the tooling.
   Its options are the keyword arguments of `__init__`, assigned to `self`.
   Guard: `Term.__init_subclass__` for the class attributes, review for the
   options.
-- No registries, no shared base classes between terms, no compatibility shims.
-  Prefer built-in Python mechanics and explicit repeated signatures. Guard:
+- A source is `SourceNode(load=fn)` with a loader function, not a
+  subclass. A loader binds its options with `functools.partial`. Guard:
   review.
-- Node-kind maths lives in the `Node` methods `encode`, `log_prob`, `sample`,
-  `abduct` and `marginal_theta`, in `nodes.encode` and in `scores._dl_ds`
-  ([architecture.md](architecture.md)). Guard: review.
+- Shared behaviour lives once, in the base class: `Term` for the terms,
+  `TermModule` and its subclasses for the modules
+  ([architecture.md](architecture.md#the-term-contract)). It is a class
+  attribute or a default method, and a subclass overrides only what differs.
+  Two subclasses with the same override are a defect: move it to the base.
+  Guard: review.
+- No registries, no compatibility shims. Guard: review.
+- Node-kind behavior lives on the node's spec class: its `encode` and its
+  `make_likelihood` ([architecture.md](architecture.md#node-kinds)). `Node`
+  holds no kind branch. Guard: review.
 - No mechanism for a rare case. Discuss it first. Guard: review.
 - Queries take a data frame and give numpy or pandas back. Guard: review.
 
@@ -61,6 +76,11 @@ holds the setup and the reasons behind the tooling.
   `error-message-style` hook for the case and the period of a one-line
   message, review for the rest.
 - A message says what is wrong and what to do instead. Guard: review.
+- A class or function option that names nothing raises the error of
+  [`resolve_name()`][tramdag.utils.resolve_name]. It is an `AttributeError`
+  when the module has no such attribute and a `ModuleNotFoundError` when
+  there is no such module. No wrapper names the option or lists the
+  choices. Guard: review.
 - A condition that the caller can recover from warns with `warnings.warn`.
   The `stacklevel` points at the user's call. Guard: review.
 
@@ -110,3 +130,7 @@ call. A new runtime dependency needs a discussion first. Guard: review of
   `experiments/` and `tools/`, and no module there passes 1250 lines. Factor
   a shared helper instead. Guard: the `pylint-size` hook (pylint
   `duplicate-code` and `too-many-lines`).
+- Inside one module, one mechanism has one function. Write the same steps
+  (an import by path, a type check, a validation) once and call them; do not
+  copy them with small changes. The hook above compares modules only.
+  Guard: review.

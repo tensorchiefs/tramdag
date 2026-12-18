@@ -35,7 +35,7 @@ def _terms_spec():
 def test_terms_spec_builds_and_scores():
     """A term spec builds a flow whose per-node log-likelihood is finite."""
     flow = CausalFlowDAG(_terms_spec(), seed=0)
-    per_node = flow._node_log_prob(flow._tensorize(_toy_df()))
+    per_node = flow._compute_node_log_prob(flow._tensorize(_toy_df()))
     assert set(per_node) == {"X1", "X2", "X3", "Y"}
     for v in per_node.values():
         assert torch.isfinite(v).all()
@@ -85,10 +85,19 @@ def test_serialization_roundtrip_terms():
     spec2 = spec_from_dict(spec_to_dict(flow.spec))
     flow2 = CausalFlowDAG(spec2, seed=0)
     df = _toy_df()
-    a = flow._node_log_prob(flow._tensorize(df))
-    b = flow2._node_log_prob(flow2._tensorize(df))
+    a = flow._compute_node_log_prob(flow._tensorize(df))
+    b = flow2._compute_node_log_prob(flow2._tensorize(df))
     for k in a:
         assert torch.allclose(a[k], b[k]), k
+
+
+def test_node_equality_compares_the_class_and_everything_the_node_carries():
+    class Subclass(OrdinalNode):
+        pass
+
+    assert OrdinalNode(3, LS("x")) == OrdinalNode(3, LS("x"))
+    assert OrdinalNode(3, LS("x")) != OrdinalNode(4, LS("x"))
+    assert OrdinalNode(3, LS("x")) != Subclass(3, LS("x"))
 
 
 def test_to_matrix_labels_every_term_and_leaves_non_edges_empty():
@@ -139,63 +148,78 @@ def test_ls_coefficients_shape_and_agreement_with_the_modules():
 def test_ordinal_node_refuses_a_transform():
     """An ordinal intercept is the cutpoint vector; I(transform=) has no meaning."""
     with pytest.raises(ValueError, match="cutpoint vector"):
-        OrdinalNode(3, I(transform="spline"))
+        OrdinalNode(3, I(transform="Spline"))
     with pytest.raises(ValueError, match="cutpoint vector"):
         OrdinalNode(3, I(transform_kwargs={"n_coeffs": 5}))
 
 
 def test_a_misspelt_intercept_option_is_a_type_error():
+    spec = {"a": ContinuousNode(), "y": ContinuousNode(CI("a", activaton="tanh"))}
     with pytest.raises(TypeError, match="activaton"):
-        CI("a", activaton="tanh")
+        CausalFlowDAG(spec, seed=0)
 
 
 def test_strict_spec_loading_names_the_omitted_option():
     """``strict=True`` refuses an entry that omits an option that shapes its term."""
     d = spec_to_dict(_terms_spec())
     assert spec_from_dict(d, strict=True) == _terms_spec()
-    del d["X3"]["terms"][1]["options"]["units"]
+    del d["X3"]["terms"][1]["options"]["net_kwargs"]
     assert spec_from_dict(d) == spec_from_dict(d, strict=False)
-    with pytest.raises(ValueError, match=r"node 'X3'.*'CS'.*'units'"):
+    with pytest.raises(ValueError, match=r"node 'X3'.*'CS'.*'net_kwargs'"):
         spec_from_dict(d, strict=True)
 
 
 def test_strict_spec_loading_skips_options_that_cannot_act():
     """A parentless or ordinal intercept needs no network or transform options."""
     d = spec_to_dict({"A": ContinuousNode(), "Y": OrdinalNode(3, [CI("A")])})
-    del d["A"]["terms"][0]["options"]["units"]
+    assert "net_kwargs" not in d["A"]["terms"][0]["options"]
     del d["Y"]["terms"][0]["options"]["transform"]
     spec_from_dict(d, strict=True)
 
 
-def test_strict_spec_loading_requires_the_switches():
-    """An off-by-default switch that acts on the term must be written too."""
-    d = spec_to_dict(_terms_spec())
-    del d["X3"]["terms"][1]["options"]["batch_norm"]
-    with pytest.raises(ValueError, match=r"'CS'.*'batch_norm'"):
-        spec_from_dict(d, strict=True)
+def test_strict_spec_loading_skips_the_input_transform_over_ordinal_parents():
+    """A transform leaves one-hot columns raw, so over ordinal parents only it
+    cannot act and strict loading does not need it.
+    """
+    spec = {
+        "sex": OrdinalNode(2, [I()]),
+        "y": ContinuousNode([I(), CS("sex", units=(4,))]),
+    }
+    d = spec_to_dict(spec)
+    del d["y"]["terms"][1]["options"]["input_transform"]
+    assert spec_from_dict(d, strict=True) == spec
 
 
-def test_strict_spec_loading_skips_input_transform_without_continuous_parent():
-    """``input_transform`` acts on continuous parents only."""
+def test_spec_to_dict_writes_the_network_keywords_inside_net_kwargs():
+    """``spec_to_dict`` writes the given network keywords inside
+    ``net_kwargs``, next to the path of ``net``.
+    """
+    d = spec_to_dict({"a": ContinuousNode(), "y": ContinuousNode(CS("a", units=(8,)))})
+    options = d["y"]["terms"][1]["options"]
+    assert options["net"] == "tramdag.networks.MLP"
+    assert options["net_kwargs"] == {"units": [8]}
+
+
+def test_strict_spec_loading_needs_the_input_transform_of_a_network_term():
+    """``input_transform`` acts on a term with a network only."""
     spec = {
         "sex": OrdinalNode(2, [I()]),
         "age": ContinuousNode([I()]),
         "t": OrdinalNode(2, [I()]),
-        "y": OrdinalNode(3, [I(), CS("sex", units=(4,)), VC("sex", t="t", units=(4,))]),
+        "y": OrdinalNode(
+            3,
+            [
+                I(),
+                CS("age", units=(4,)),
+                VC("sex", t="t", units=(4,)),
+            ],
+        ),
     }
     d = spec_to_dict(spec)
-    for term in d["y"]["terms"][1:]:
-        del term["options"]["input_transform"]
+    assert "input_transform" not in d["y"]["terms"][0]["options"]
     assert spec_from_dict(d, strict=True)["y"].terms[1] == spec["y"].terms[1]
-    d["y"]["terms"][1]["parents"] = ["age"]
-    with pytest.raises(ValueError, match=r"'CS'.*'input_transform'"):
+    del d["y"]["terms"][1]["options"]["input_transform"]
+    with pytest.raises(
+        ValueError, match=r"node 'y': .* omits option 'input_transform'"
+    ):
         spec_from_dict(d, strict=True)
-
-
-def test_strict_spec_loading_skips_network_options_without_units():
-    """An intercept with parents and ``units=()`` has no network."""
-    spec = {"x": ContinuousNode([I()]), "y": OrdinalNode(2, [I("x", units=())])}
-    d = spec_to_dict(spec)
-    for k in ("activation", "batch_norm", "input_transform"):
-        del d["y"]["terms"][0]["options"][k]
-    assert spec_from_dict(d, strict=True) == spec

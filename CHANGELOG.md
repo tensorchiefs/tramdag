@@ -1,3 +1,329 @@
+## v1.0.0rc5 (2026-12-18)
+
+### BREAKING CHANGE
+
+- CS or CI over a source with the default net passes
+the spec check; a missing n_source fails at the first forward pass.
+- the YAML form of a spec writes input_transform in the
+options of a network term, not on the node.
+- Node takes kinds in place of schema, and node_spec is
+now spec. theta_shift(values, reps, n) is now forward(x, n). A
+checkpoint of Node.save holds spec and kinds in place of node_spec and
+schema. Node.save no longer refuses a node that reads a source.
+- a custom term module subclasses TermModule, builds
+from (term, kinds) and defines forward(x, n). ShiftModule and
+InterceptModule are gone.
+- ContinuousNode(input_transform=) is gone; write
+CI("x", input_transform="MinMax"), CS(...) or VC(...) instead.
+Term.context and Term.network_parents are gone.
+- an InputTransform subclass takes the width of the
+network input in __init__ and calibrates on the whole tabular input of
+one network.
+- the wire form writes node: ContinuousNode instead of
+kind: continuous; the experiment YAMLs follow. NodeSpec.kind and
+Node.kind are gone. pmf, density, shift_curve and the VC propensity
+check raise TypeError for a node of the wrong class.
+- input_transform takes "MinMax", "Standardize" or an
+InputTransform subclass. The callable form fn(x, train) is gone. The
+experiment YAMLs follow. ContinuousNode raises AttributeError on an
+unknown name.
+- transform names are class names: "Bernstein", "Spline",
+"Affine". The classes lose their UT suffix, and make_univariate_transform
+is gone. The experiment YAMLs follow.
+- activation names are torch.nn class names: "ReLU",
+"Tanh", "Sigmoid". The experiment YAMLs follow. ACTIVATIONS is gone.
+- a wrong net, term or node class fails with Python's
+own error when the flow builds it. It no longer raises a TypeError at
+construction.
+- an unknown kind raises KeyError, not ValueError.
+SourceNode("x.y") imports x.y instead of refusing a string.
+- ContinuousNode(input_scale=) is input_transform=, also
+in the wire form and the experiment YAMLs. Node.represent is
+Node.encode_transform. State-dict keys move from
+nodes.<n>.input_scale.* to nodes.<n>.input_transform.*.
+- Node(name, spec, schema) takes {parent: NodeSpec}.
+SourceNode moves to tramdag.spec. nodes.encode, nodes.schema_entry,
+Node.entry and sources.load_source are gone. assemble_inputs takes one
+dict of readers. A load error does not name the source.
+- Node.ut is Node.likelihood, state-dict keys move from
+nodes.<n>.ut.* to nodes.<n>.likelihood.*, and Node.marginal_theta is
+gone.
+- a load that raises gives its own exception, not a
+ValueError.
+- SourceNode takes no style, and its wire entry holds
+kind and load only.
+- fit(n_jobs>1, num_workers>0) raises the AssertionError
+of multiprocessing instead of a ValueError.
+- Node.fit, fit and fit_jointly take no prefetch_factor.
+- the footers of the earlier commits miss these changes.
+scores.compute_dl_ds takes (nd, values, reps, x). fitting.train_loop
+takes readers, sources, num_workers and prefetch_factor. The function
+modules.column_transforms goes.
+- Node.features goes; encode the parents with
+tramdag.nodes.encode.
+- ImageSourceNode and SourceNode subclasses go; write
+SourceNode(load=load_npy(path)) or SourceNode(load=fn). load gets its
+IDs on the CPU. A source wire entry is {"kind": "source", "load": ...,
+"style": ...}. plot_dag labels a source "given".
+- the terms take no input_transform. Pass
+ContinuousNode(input_scale=) to the parent node instead; one node has
+one scale for all its network readers. A continuous wire entry carries
+input_scale. Term.acting_options takes no schema, and TermModule loses
+input_transform, calibrate and _attach_inputs.
+- Node.theta_shift takes (values, reps, n) and
+TermModule._compute_live_side takes (flow, values, reps, n). The feats
+of a term hook hold the representation of each parent and the loaded
+sources; only the raw_parents arrive raw.
+- an unknown term, source or net name raises Python's
+AttributeError or ImportError instead of a ValueError.
+- `VaryingCoefficientModule.recenter` is gone; the
+post-fit `finalize(feats)` re-centers the head.
+- `plot_dag` takes a spec, not a flow, and
+`modifiers="node"` is `modifiers_on_edge=False`. `plot_training`
+no longer raises a TypeError for a `stops` that is not a bool.
+- `intercept_contributions` no longer gives the key
+`parents`; split a contribution label at "+" instead.
+- `fit(callbacks=)`, `fit_jointly(callbacks=)` and the
+values of a per-node dict take a list of Callback instances. A single
+Callback, a bare callable or an iterator is no longer accepted.
+- `tramdag.scores.node_scores` and
+`tramdag.scores.effect_modifier_scan` are gone; call the flow methods
+`scores` and `effect_modifier_scan`.
+- `tramdag.fitting.NodeFitMixin` is gone; `Node` defines
+`fit`, `fit_classical`, `nll` and `row_log_prob` itself.
+`tramdag.nodes.seeded` is `tramdag.fitting.seeded`.
+- under `init="glorot"` or `init="normal"`, a term
+network that is an `nn.Linear` or a subclass of it keeps torch's init.
+- `ShiftModule.scored` is gone.
+- `Node.theta_shift` without the propensity column of a
+centered VC raises a KeyError instead of a RuntimeError. A custom term
+module checks its side columns in `_check_side_columns(node_name, df)`.
+- `InterceptModule.calibrate_intercept` is gone; an
+intercept module calibrates through `calibrate(train_df)` as every
+other term module does.
+- a custom shift module defines `forward(feats)` instead
+of `shift_value(node, feats)`, and a custom intercept module defines
+`forward(feats, n)` instead of `theta_value(node, feats, n)`. The hooks
+`split_theta`, `finalize` and `score_columns` take no `node`.
+- the state dict of a term that reads a source has no
+`_input_transform.train_cols` entry for the source column. A term that
+transforms no node parent has no `_input_transform` at all. A
+checkpoint of a flow with sources from before this change does not
+load; re-save it. `Term.context` is a mapping `{name: SourceNode}`.
+- a custom InterceptModule no longer assigns
+ci_parents; it sets groups when it has parents.
+- a custom ShiftModule calls super().__init__(term)
+and no longer assigns key or parents.
+- VaryingCoefficientModule.l2 is gone; regularizer()
+gives the penalty.
+- Node.encode is gone; call
+tramdag.nodes.encode(values, node.entry).
+- Node.levels and Node.encoding are gone; read
+Node.entry, "continuous" or the level count.
+- tramdag.spec.INPUT_TRANSFORMS is now private.
+- a source entry whose options do not fit its class
+raises TypeError instead of ValueError.
+- Term.options() is gone; use vars(term).
+- `I()` has no net, net_kwargs or input_transform
+attribute values in its repr and wire form. SI(input_transform=...)
+raises TypeError instead of ValueError.
+- tramdag.transforms.StandardLogistic is gone. Use
+logistic_log_prob(z), sample_logistic(shape, device, generator) and
+logistic_icdf(u) instead.
+- SourceNode.label is gone. The plot label of a source
+still comes from its class name.
+- the default networks of CI and VC use MLP(64, 128,
+64). Term.assign_network and net_preset go. The flow build raises for
+a wrong network keyword.
+- Node.net_input is removed; the term module maps its
+own inputs.
+- `I`, `CI` and `CS` take no `context=` option. Write
+the column as a `SourceNode` entry of the spec and name it as a
+parent. `sample(context=)` is now `sample(sources=)`, and
+`flow.context` is now `flow.sources`, a mapping from name to source.
+- `I` and `CS` carry `context` on the wire; strict
+loading needs it. Every `I` entry carries `context: []` by the wire
+rule.
+- `I`, `CI`, `CS`, `VC`: `units`, `activation`,
+`batch_norm` move into `net_kwargs`; specs and checkpoints carry `net`
+and `net_kwargs`. An rc4 checkpoint loads after this move in its `spec`
+entry (a flow) or its `node_spec` entry (a node). `init=` keeps torch's
+init for the layers that a custom term holds in its own `nn.Sequential`
+or `nn.ModuleList`.
+- `modules.ACTIVATIONS` moved to `networks.ACTIVATIONS`.
+
+### Feat
+
+- add a max pool after each CNN block with pool
+- let MLP read sources through n_source
+- write any node class to the wire form by kind or import path
+- load sources in DataLoader workers during a fit
+- run validation and queries in chunks of batch_size
+- give a source its loader as SourceNode(load=)
+- scale network inputs on the node with input_scale
+- give MLP its defaults and build term networks in Term
+- **spec**: resolve a bare net name in tramdag.networks
+- **spec**: make assign_network the public network contract
+- pass network options to the network terms as keywords
+- **networks**: add CNN for one image source
+- **plots**: draw a source as a dashed box with its label
+- read sources as parents of CI and CS
+- read context columns in intercepts and complex shifts
+- give input transforms per input
+- take any network class through net= and net_kwargs=
+
+### Fix
+
+- **docs**: keep the module template out of notebook execution
+- skip input_transform in strict loading over ordinal parents
+- leave the one-hot columns of an ordinal parent raw
+- restore the node dtype after fit_classical
+- load in a query only the sources that its nodes read
+- **transforms**: let the ordinal marginal start read any array
+- **flow**: pass the row count to a map that reads no column
+- **readouts**: name design columns by the width of each encoding
+- **nodes**: keep only the class and encoding of each parent in a checkpoint
+- **fitting**: start loading workers only for a fit that reads a source
+- **spec**: export SourceNode in the public names of spec
+- **nodes**: stage a checkpoint on disk and follow a link at its path
+- **fitting**: load the sources of a fit through one seeded DataLoader
+- apply the scale guards to network parents and save atomically
+- keep a checkpoint on a failed save and finalize on the view
+- represent only network parents and name a source load
+- run every callback of a generator passed as callbacks
+- **notebooks**: call the free intercept with its features
+- calibrate parents against the frame order, load in the model dtype
+- complete a loaded history with the keys a node starts with
+- freeze the input-transform statistics in the model dtype
+- **notebooks**: keep the demo CI networks at units=(8, 8)
+- let the intercept use the base rule of acting options
+- **spec**: name the valid keywords when a net keyword fails
+- refuse the base class itself in _import_class
+- import terms, sources and nets through one _import_class
+- name the source in load, ID and strict-loading errors
+- check what a source's load returns
+- check the options of a source in strict loading
+- keep tuple options of a source through save and load
+- refuse a negative or fractional source ID
+- **plots**: measure the legend on every matplotlib backend
+- refuse a source checkpoint or transform that cannot work
+- **plots**: keep the source legend inside a small DAG figure
+- sharpen the errors of SI, net paths, net shape and do keys
+- check context columns in the intercept and CS only
+- serialize a custom term's own net option unchanged
+- **readouts**: name the term when shift_curve cannot read it
+- **fit**: seed torch's global stream during a seeded fit
+
+### Refactor
+
+- let a default MLP read a source through n_source
+- derive the loop label and build the batch view once
+- name the validation chunk rule in one helper
+- move the read-outs to the (x, n) contract and go green
+- give each flow node its inputs with live side columns
+- encode each training batch through the kinds it reads
+- read a node's inputs through the kinds it reads
+- run every term module on (x, n) with NetInput
+- move input_transform from the node to the network term
+- size the input transforms by the width of a network input
+- rewrite utils.py along the module template
+- **nodes**: rename _list_readers to _map_parent_encode_transforms
+- **nodes**: build the input transform with an explicit if
+- **spec**: declare encode on NodeSpec
+- **spec**: let _format_option format nested options itself
+- **spec**: apply the round 2 review of the node kinds
+- **nodes**: make Node.context the mapping of its sources
+- **nodes**: call the likelihood module directly
+- **transforms**: fold the ordinal functions into OrdinalCutpoints
+- **fitting**: let train_loop read the readers and sources of its nodes
+- **flow**: run every query chunk through one helper, _map_rows
+- **modules**: name side columns in an attribute and call their hooks only
+- **nodes**: let tensorize read the levels and sources from the specs
+- read the callback nodes by duck typing and the plot label by family
+- **nodes**: fit the input transform on the frame the calibration checked
+- **spec**: give terms and nodes one plain-data base, PlainData
+- write a node entry by its class, as a term entry is
+- make each input transform a class with fit and forward
+- name a monotone transform by its class
+- take an MLP activation as a torch.nn class or its name
+- resolve every string option with one helper, resolve_name
+- name the network input of a node encode_transform
+- encode node values through the node specs
+- **nodes**: give each node kind its likelihood module
+- drop a no-op array copy and split the import-path test
+- name the chunk helpers of the queries by their verb
+- **nodes**: refuse a node save in one check
+- **sources**: let the error of a failing load through
+- **sources**: drop the plot style option of a source
+- **fitting**: let a forked fit refuse loading workers itself
+- **fitting**: drop the prefetch_factor keyword of the fits
+- **nodes**: assemble each batch's inputs once
+- resolve term, source and net classes in _resolve_class
+- **spec**: refuse network keywords of a term without a net in one branch
+- **modules**: keep the sources of a term module in one mapping
+- fold the VC recentering into finalize, tidy the docs
+- name the query inputs and tidy the review findings
+- plainer arguments of plot_dag and plot_training
+- draw the DAG arcs from points
+- simplify the effect-modifier scan
+- simplify the VC lookup and the read-outs
+- run the L-BFGS stage of the classical fit in a helper
+- drop the special cases of the epoch loop and the jobs
+- take callbacks as a list of Callback instances
+- make the scores and the scan read-out methods
+- start every node history with all its keys
+- move the node fit methods into Node
+- re-draw the layers of every MLP and the LS weight
+- reach the shift modules through node.shifts
+- drop the scored flag of the shift modules
+- keep the side-column hooks for the propensity only
+- set the transform domain in the node calibration
+- make the term hooks the module forward
+- load a checkpoint with load_state_dict
+- index the input-transform columns once
+- let the term module load its sources
+- derive ci_parents from the intercept groups
+- set the parents and the key of a shift in its base
+- inline VaryingCoefficientModule.l2 into its regularizer
+- drop the one-line Node.encode wrapper
+- keep the level count of a node in one attribute
+- give only theta and shift from the conditional helper
+- drop the levels flag of the flow tensorize helper
+- tell a node from a flow by type in the callbacks
+- simplify the checks and helpers of spec
+- declare the public names of spec
+- read the transform of a continuous node from its intercept
+- drop the refusal of a source with terms
+- let the TypeError of a source rebuild through
+- drop Term.options, which was dict(vars(self))
+- give a parentless intercept no network
+- simplify the transform classes
+- turn StandardLogistic into three functions
+- move the source plot label into plots
+- name five more private helpers by verb and object
+- name the private functions and methods by verb and object
+- **flow**: build the loaded flow in a named function
+- **spec**: place _deserialize_source with the private functions
+- **modules**: map the network inputs in the term module
+- share the checkpoint steps of Node.load and the flow load
+- **modules**: give the VC modifier input from one method
+- share node equality and hash in a NodeSpec base class
+- make classical a class attribute of Term and LS
+- **modules**: build, feed and zero the term networks once
+- keep the shared term behaviour in Term
+- name the spec, flow, modules and nodes helpers by action
+- reword the sources-only transform message, name two tests
+- drop the dead no-transform branch for sources
+- run the source-reader rules from _check_node
+- call a modelled node without parents a root node
+- drop the dead context test in shift_curve
+- seed the fit inside the train loop
+- build networks through networks.MLP
+
+### Perf
+
+- **fitting**: validate in chunks only when a fit reads a source
+
 ## v1.0.0rc4 (2026-12-07)
 
 ### Feat

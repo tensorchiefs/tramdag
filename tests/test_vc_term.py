@@ -22,13 +22,13 @@ from tramdag.spec import spec_from_dict, spec_to_dict, validate_and_sort
 
 # %% private functions -----------------------------------------------------------------
 def _vc_spec(penalty: float = 1.0) -> dict:
-    """The DGP's in-class spec (affine sources: their marginals are
+    """The DGP's in-class spec (affine root nodes: their marginals are
     irrelevant to Y's conditional because the joint NLL decomposes per node).
     """
     return {
-        "X1": ContinuousNode(I(transform="affine")),
-        "X2": ContinuousNode(I(transform="affine")),
-        "X3": ContinuousNode(I(transform="affine")),
+        "X1": ContinuousNode(I(transform="Affine")),
+        "X2": ContinuousNode(I(transform="Affine")),
+        "X3": ContinuousNode(I(transform="Affine")),
         "T": OrdinalNode(2, LS("X1") + LS("X2")),
         "Y": ContinuousNode(
             CS("X1", "X2", "X3") + VC("X2", "X3", penalty=penalty, t="T")
@@ -144,6 +144,21 @@ def test_varying_coef_deterministic_and_y_free(small_fitted):
     assert b1.std() > 0
 
 
+def test_varying_coefficients_of_a_vc_without_modifiers_is_constant():
+    """The no-modifier case reads no column and gives beta0 on every row."""
+    rng = np.random.default_rng(3)
+    df = pd.DataFrame({"T": rng.integers(0, 2, 30).astype(float)})
+    df["Y"] = rng.logistic(size=30)
+    flow = CausalFlowDAG(
+        {"T": OrdinalNode(levels=2), "Y": ContinuousNode(VC(t="T"))}, seed=0
+    )
+    with torch.no_grad():
+        flow.nodes["Y"].shifts["T"].beta0.fill_(0.4)
+    beta = flow.varying_coefficients(df, "Y")
+    assert beta.shape == (30,)
+    np.testing.assert_allclose(beta, np.full(30, 0.4), atol=1e-6)
+
+
 def test_varying_coef_equals_abduct_difference(small_fitted):
     """For a binary treatment, beta(x) must equal the abduct-difference
     u(x, T=1, y) - u(x, T=0, y) identically (the VC identity check).
@@ -198,7 +213,7 @@ def test_nesting_large_penalty_matches_classical_ls(vc_hetero):
     """
     df = vc_hetero["draw"](4000, 100)
     spec = {
-        **{k: ContinuousNode(I(transform="affine")) for k in ("X1", "X2", "X3")},
+        **{k: ContinuousNode(I(transform="Affine")) for k in ("X1", "X2", "X3")},
         "T": OrdinalNode(2, LS("X1") + LS("X2")),
         "Y": ContinuousNode(
             LS("X1") + LS("X2") + LS("X3") + VC("X2", "X3", penalty=1e7, t="T")
@@ -279,8 +294,8 @@ def test_vc_continuous_treatment():
     y = 0.5 * m + (0.3 + 0.2 * m) * d + rng.logistic(size=n)
     df = pd.DataFrame({"M": m, "D": d, "Y": y})
     spec = {
-        "M": ContinuousNode(I(transform="affine")),
-        "D": ContinuousNode(I(transform="affine")),
+        "M": ContinuousNode(I(transform="Affine")),
+        "D": ContinuousNode(I(transform="Affine")),
         "Y": ContinuousNode(CS("M") + VC("M", t="D")),
     }
     flow = CausalFlowDAG(spec, seed=0)
@@ -316,8 +331,8 @@ def test_warm_start_sets_beta0_to_the_classical_treatment_effect(ls_chain):
     df = ls_chain["draw"](4000, 3)
     truth = ls_chain["truth"]
     spec = {
-        "x1": ContinuousNode(I(transform="affine")),
-        "x2": ContinuousNode(I(transform="affine") + LS("x1")),
+        "x1": ContinuousNode(I(transform="Affine")),
+        "x2": ContinuousNode(I(transform="Affine") + LS("x1")),
         "t": OrdinalNode(2, LS("x1") + LS("x2")),
         "y": OrdinalNode(4, VC("x1", t="t") + VC(t="x2")),
     }
@@ -340,7 +355,7 @@ def test_flow_warm_start_covers_the_vc_nodes_only(ls_chain):
     """One call warm-starts each VC node; a flow without one raises."""
     df = ls_chain["draw"](1000, 3)
     spec = {
-        "x1": ContinuousNode(I(transform="affine")),
+        "x1": ContinuousNode(I(transform="Affine")),
         "t": OrdinalNode(2, LS("x1")),
         "y": OrdinalNode(4, VC("x1", t="t")),
     }

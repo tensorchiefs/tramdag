@@ -67,7 +67,9 @@ syntax variant that its property needs. A shared spec can couple unrelated
 acceptance bars.
 
 Each test file opens with a docstring that says what it covers.
-`tests/tools/` holds the state-dict smoke script and its baseline.
+`tests/tools/` holds the state-dict smoke script and its baseline. It also
+holds `fingerprint.py`, which pins the fits, log-likelihoods and samples of
+two small flows bit for bit against `fingerprint_baseline.txt`.
 
 Note: the additive-CI and joint-CS *known-truth* acceptance tests carry the
 slow marker. The fast lane (`-m "not slow"`) therefore covers those features
@@ -79,6 +81,6 @@ the pmf only where the pmf is accurate. Below about 1e-4 the naive
 sigmoid-difference pmf hits float32 quantization (eps about 1.2e-7 near
 sigmoid = 1). The log-space form stays accurate there.
 
-Note: `_halve` in `test_input_transform.py` sits at module level. `save()`
-accepts only a picklable input transform, and a local function is not
+Note: `_Halve` in `test_input_transform.py` sits at module level. `save()`
+accepts only a picklable input transform, and a local class is not
 picklable.

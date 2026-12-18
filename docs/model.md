@@ -109,8 +109,8 @@ Three rules follow from the model.
 
 - **Exactly one intercept, first.** A formula written without one gets `I()`
   prepended. `I()` without parents is the simple intercept, `I(...)` with
-  parents the complex one; `SI()` and `CI(...)` spell that out with the arity
-  checked.
+  parents the complex one; `SI()` and `CI(...)` spell that out with the
+  arity checked.
 - **Joint versus additive is argument grouping.** Several parents in one term
   form one network over all of them, an interaction. The same parents in
   separate terms act additively. A node takes at most one intercept with
@@ -120,39 +120,43 @@ Three rules follow from the model.
   intended pattern. There $x_2$ acts prognostically through the shift and
   also modifies the treatment effect.
 
-### The three knobs on a term
+### The three knobs
 
 **`transform=` on `I`** picks the class of $h_{\boldsymbol{\vartheta}}$ for a
 continuous node:
 
-- `"bernstein"`, the default: a Bernstein polynomial whose tails extrapolate
+- `"Bernstein"`, the default: a Bernstein polynomial whose tails extrapolate
   along the boundary slope;
-- `"spline"`: a monotone rational-quadratic spline, whose tail slope has a
+- `"Spline"`: a monotone rational-quadratic spline, whose tail slope has a
   fixed value ([zuko-upstream.md](zuko-upstream.md) explains the
   consequence);
-- `"affine"`: location and scale only, so the node-conditional is a logistic
+- `"Affine"`: location and scale only, so the node-conditional is a logistic
   GLM.
 
 The keyword arguments of the transform class go in `transform_kwargs`,
-`I(transform="spline", transform_kwargs={"bins": 16})`. Each transform
+`I(transform="Spline", transform_kwargs={"bins": 16})`. Each transform
 pre-scales the data from the training `range_q` and $1 - $`range_q` quantiles
 onto a fixed domain; `range_q=0` uses the minimum and maximum. Ordinal nodes
 have no transform to pick.
 
-**`input_transform=` on `I`, `CS`, `VC`** transforms that term's continuous
-network inputs, with statistics frozen at the first fit: `"minmax"`,
-`"standardize"`, or a callable `fn(x, train)`. `LS` and the `VC` treatment
-stay raw, so their coefficients keep their units.
+**`input_transform=` on `I`, `CS`, `VC`** sets how the term's network reads
+its parents: `"MinMax"`, `"Standardize"`, or a subclass of `InputTransform`.
+One transform acts on the whole tabular input of the network, column by
+column. The first fit freezes its statistics from the training rows. `LS` and
+the `VC` treatment read the raw column, so their coefficients keep their
+units. The density and the transform of a node stay on the data scale
+([networks.md](networks.md#input-transforms)).
 
-Use `input_transform="standardize"` when a continuous parent has values far
-from unit scale, because a network that reads raw inputs fits poorly
-([#115](https://github.com/tensorchiefs/tramdag/issues/115)). The default
-stays `None`. A node warns once, when it calibrates, if a network term reads a
-continuous parent raw. The warning applies when the training values of that
-parent exceed 10 in magnitude.
+Use `input_transform="Standardize"` on a network that reads a continuous
+parent with values far from unit scale, because a network that reads raw
+inputs fits poorly ([#115](https://github.com/tensorchiefs/tramdag/issues/115)).
+The default stays `None`. A node warns once, when it calibrates, if a network
+reads a continuous parent raw. The warning applies when the training values of
+that parent exceed 10 in magnitude.
 
-**`units=`, `activation=`, `batch_norm=` on `I`, `CS`, `VC`** size the
-term's network. The defaults are in the API pages of the terms.
+**`net=` and the network keywords on `I`, `CS`, `VC`** choose the term's
+network class and its options. [networks.md](networks.md#network-keywords)
+holds the contract and the defaults.
 
 ## Ordinal nodes
 
@@ -171,15 +175,19 @@ the sign of a coefficient.
 
 The probability of an observed level is the difference of two sigmoids. The
 code evaluates it in log space, which keeps a gradient where both sigmoids
-saturate ([`ordinal_log_prob`][tramdag.transforms.ordinal_log_prob]).
+saturate ([`OrdinalCutpoints.log_prob`][tramdag.transforms.OrdinalCutpoints.log_prob]).
 
-Parents enter every network as features: a continuous parent raw, in one
-column; an ordinal parent one-hot, in one column per level. Abduction is exact
+Parents enter every network as features. A continuous parent fills one
+column, raw or through the `input_transform` of the term. An ordinal parent
+enters one-hot, in one column per level. Abduction is exact
 for continuous nodes and truncated-logistic for ordinal ones, so
 `flow.sample(u=flow.abduct(df))` reproduces `df` exactly, level-exactly for
 ordinal nodes. A counterfactual takes three steps: abduction, action and
 prediction [@pearl2009causality]. `abduct` gives the latents, `do=` sets the
-intervention, and `sample(u=..., do=...)` predicts.
+intervention, and `sample(u=..., do=...)` predicts. A flow with sources
+abducts from the factual rows and passes them again as
+`sample(u=..., do=..., sources=...)`. A counterfactual image takes a
+changed `sources` frame ([what the model cannot do](#what-the-model-cannot-do)).
 
 ## What the model cannot do
 
@@ -192,3 +200,19 @@ intervention, and `sample(u=..., do=...)` predicts.
   does not discover the graph.
 - Identification is the usual causal one. No hidden confounding, and the graph
   has to be right.
+- The spec takes a source ([networks.md](networks.md#sources)) as given. It
+  does not model the causes of a source and its links to the other nodes, so
+  the DAG is incomplete. Every query reads the sources from the frame and
+  holds them fixed.
+- A `do` on a parent gives its effect with the sources held fixed. For a
+  source downstream of the parent, a mediator, that is the direct effect, not
+  the total effect through the source. For a source upstream of the parent,
+  such as a site, a `do` with fixed sources loses nothing. A source must not
+  be a descendant of the node that reads it. Otherwise a `do` or a
+  counterfactual on that node is not causal.
+- `do` cannot set a source. To change one, change its column in the
+  `sources` frame.
+- `sample` draws the nodes without a model of how nodes and sources depend
+  on each other. When they depend on each other in the data, the drawn
+  marginals differ from the data. [`plot_marginals`][tramdag.plots.plot_marginals]
+  is then no fit check.

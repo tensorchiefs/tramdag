@@ -40,7 +40,7 @@ design, so the change must stay backward-compatible.
 
 ## 3. Public inverse of `_constrain_theta`
 
-`BernsteinUT.marginal_init_theta` inverts zuko's *private* `_constrain_theta`
+`Bernstein.marginal_init_theta` inverts zuko's *private* `_constrain_theta`
 (cumsum-of-softplus) in closed form. It hard-codes two internal details of
 that function:
 
@@ -62,8 +62,8 @@ zuko's docstring says that θ has shape `(*, M-2)` for a degree-M polynomial.
 ## 5. `Logistic` in `zuko.distributions`
 
 Neither zuko nor torch ships a Logistic distribution. tramdag therefore
-hand-rolls `StandardLogistic`, with `log_prob`, `sample` and
-`icdf`. Logistic latents are standard in TRAM-DAGs and in discrete
+hand-rolls it as the functions `logistic_log_prob`, `sample_logistic` and
+`logistic_icdf`. Logistic latents are standard in TRAM-DAGs and in discrete
 flows, and zuko has a precedent in `GeneralizedNormal`. But zuko can point at
 `TransformedUniform(SigmoidTransform().inv)` instead. tramdag keeps its
 `_U_EPS` clamp locally in both cases. This candidate has the lowest value of
@@ -73,7 +73,7 @@ the five.
 
 - **Quantile pre-scaling and `_ScaledUT`**: this is a modeling choice. zuko's
   `ComposedTransform` with `MonotonicAffineTransform` already composes it.
-- **The ordinal ordered-logit transform and log-space `ordinal_log_prob`**:
+- **The ordinal ordered-logit transform and log-space `OrdinalCutpoints.log_prob`**:
   this transform is not a bijection. It stays outside zuko's flow scope. It is
   torch.distributions material, if anywhere.
 - **LS, CS, CI and VC terms, the marginal-start policy, propensity centering

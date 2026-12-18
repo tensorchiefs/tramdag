@@ -7,18 +7,29 @@ import numpy as np
 import pandas as pd
 import pytest
 import torch
+from torch import nn
 
-from tramdag import CI, CS, LS, VC, CausalFlowDAG, ContinuousNode, I, Node, OrdinalNode
+from tramdag import (
+    CI,
+    CS,
+    LS,
+    MLP,
+    VC,
+    CausalFlowDAG,
+    ContinuousNode,
+    I,
+    Node,
+    OrdinalNode,
+)
 from tramdag.spec import spec_from_dict, spec_to_dict, validate_and_sort
 from tramdag.transforms import (
     BOUND,
-    AffineUT,
-    BernsteinUT,
-    SplineUT,
-    StandardLogistic,
+    Affine,
+    Bernstein,
+    OrdinalCutpoints,
+    Spline,
+    logistic_log_prob,
     ordinal_cutpoints,
-    ordinal_log_prob,
-    ordinal_pmf,
 )
 
 # %% global variables ------------------------------------------------------------------
@@ -51,7 +62,7 @@ def fitted_flow():
     return flow, df
 
 
-@pytest.mark.parametrize("ut", [BernsteinUT(n_coeffs=12), SplineUT(bins=6), AffineUT()])
+@pytest.mark.parametrize("ut", [Bernstein(n_coeffs=12), Spline(bins=6), Affine()])
 def test_univariate_roundtrip(ut):
     ut.set_range(-3.0, 7.0)
     n = 200
@@ -70,8 +81,8 @@ def test_ordinal_log_prob_matches_pmf():
     theta = torch.randn(128, 6)
     shift = torch.randn(128)
     y = torch.randint(0, 7, (128,)).float()
-    lp = ordinal_log_prob(theta, shift, y)
-    p = ordinal_pmf(theta, shift)[torch.arange(128), y.long()]
+    lp = OrdinalCutpoints(7).log_prob(theta, shift, y)
+    p = OrdinalCutpoints(7).pmf(theta, shift)[torch.arange(128), y.long()]
     ok = p > 1e-4
     assert ok.sum() > 100
     assert torch.allclose(lp[ok], torch.log(p[ok]), atol=2e-3)
@@ -85,7 +96,7 @@ def test_ordinal_log_prob_gradient_survives_saturation():
     theta = torch.zeros(8, 1, requires_grad=True)
     shift = torch.full((8,), -60.0, requires_grad=True)
     y = torch.ones(8)
-    lp = ordinal_log_prob(theta, shift, y)
+    lp = OrdinalCutpoints(2).log_prob(theta, shift, y)
     assert torch.isfinite(lp).all()
     lp.sum().backward()
     assert torch.isfinite(theta.grad).all()
@@ -98,7 +109,7 @@ def test_ordinal_cutpoints_increasing_and_pmf_sums_to_one():
     theta = torch.randn(64, 6)
     cuts = ordinal_cutpoints(theta)
     assert (cuts[:, 1:] >= cuts[:, :-1]).all()
-    pmf = ordinal_pmf(theta, torch.randn(64))
+    pmf = OrdinalCutpoints(7).pmf(theta, torch.randn(64))
     assert pmf.shape == (64, 7)
     assert (pmf >= 0).all()
     assert torch.allclose(pmf.sum(dim=1), torch.ones(64), atol=1e-5)
@@ -184,8 +195,8 @@ def test_ls_node_equals_proportional_odds():
     df = pd.DataFrame({"X1": x1, "X2": x2, "Y": y})
 
     spec = {
-        "X1": ContinuousNode(I(transform="affine")),
-        "X2": ContinuousNode(I(transform="affine")),
+        "X1": ContinuousNode(I(transform="Affine")),
+        "X2": ContinuousNode(I(transform="Affine")),
         "Y": OrdinalNode(4, LS("X1") + LS("X2")),
     }
     flow = CausalFlowDAG(spec)
@@ -213,13 +224,16 @@ def test_affine_zero_theta_is_the_logistic_density():
     Jacobian log(2*BOUND / (xmax - xmin)).
     """
     df = pd.DataFrame({"x": np.linspace(-4.0, 6.0, 400)})
-    flow = CausalFlowDAG({"x": ContinuousNode(I(transform="affine"))}, seed=0)
+    flow = CausalFlowDAG({"x": ContinuousNode(I(transform="Affine"))}, seed=0)
     flow._calibrate(df)
     with torch.no_grad():
         flow.nodes["x"].intercept.theta.zero_()
-    xmin, xmax = (float(v) for v in (flow.nodes["x"].ut.xmin, flow.nodes["x"].ut.xmax))
+    xmin, xmax = (
+        float(v)
+        for v in (flow.nodes["x"].likelihood.xmin, flow.nodes["x"].likelihood.xmax)
+    )
     z = (df["x"].to_numpy() - xmin) / (xmax - xmin) * 2 * BOUND - BOUND
-    expected = StandardLogistic.log_prob(torch.tensor(z, dtype=torch.float32))
+    expected = logistic_log_prob(torch.tensor(z, dtype=torch.float32))
     expected = expected + np.log(2 * BOUND / (xmax - xmin))
     np.testing.assert_allclose(flow.log_prob(df), expected.numpy(), atol=1e-5)
     q = df["x"].quantile([0.05, 0.95])
@@ -236,7 +250,7 @@ def test_range_q_option_sets_the_domain():
         {"x": ContinuousNode(I(transform_kwargs={"range_q": 0.0}))}, seed=0
     )
     flow._calibrate(df)
-    ut = flow.nodes["x"].ut
+    ut = flow.nodes["x"].likelihood
     assert (float(ut.xmin), float(ut.xmax)) == pytest.approx((-4.0, 6.0))
     d = spec_from_dict(spec_to_dict(flow.spec))
     assert d["x"].terms[0] == flow.spec["x"].terms[0]
@@ -245,7 +259,7 @@ def test_range_q_option_sets_the_domain():
 
 
 def test_shift_curve_matches_the_manual_composition(ls_chain):
-    """``shift_curve`` equals the nd.shifts + net_input reach-in it replaces,
+    """``shift_curve`` equals the manual composition of the shifts,
     and refuses an unknown shift key with the available ones named.
     """
     from tramdag import CS, ContinuousNode
@@ -258,10 +272,25 @@ def test_shift_curve_matches_the_manual_composition(ls_chain):
     x = torch.as_tensor(grid, dtype=torch.float32).view(-1, 1)
     nd = flow.nodes["x2"]
     with torch.no_grad():
-        manual = nd.shifts["x1"](nd.net_input({"x1": x}, ("x1",), "x1")).numpy().ravel()
+        cs = nd.shifts["x1"]
+        manual = cs({"x1": x}, len(x)).numpy().ravel()
     assert np.allclose(flow.shift_curve("x2", "x1", grid), manual)
     with pytest.raises(KeyError, match="available"):
         flow.shift_curve("x2", "nope", grid)
+
+
+def test_shift_curve_names_a_term_with_several_parents():
+    """A joint CS reads several parents, so a 1-D grid is not its input; the
+    call names the term and what it reads.
+    """
+    spec = {
+        "x1": ContinuousNode(),
+        "x2": ContinuousNode(),
+        "x3": ContinuousNode(CS("x1", "x2")),
+    }
+    flow = CausalFlowDAG(spec, seed=0)
+    with pytest.raises(ValueError, match=r"term 'x1\+x2' reads \('x1', 'x2'\)"):
+        flow.shift_curve("x3", "x1+x2", np.linspace(-1, 1, 5))
 
 
 def test_shift_curve_names_an_ordinal_parent_instead_of_dying_in_torch(ls_chain):
@@ -282,7 +311,7 @@ def test_shift_curve_names_an_ordinal_parent_instead_of_dying_in_torch(ls_chain)
     df = df.assign(y=df["x2"] - 0.8 * df["t"])
     flow = CausalFlowDAG(spec, seed=0)
     flow.fit(df, epochs=2, batch_size=100, seed=0)
-    with pytest.raises(ValueError, match="ordinal parent"):
+    with pytest.raises(TypeError, match="ordinal parent"):
         flow.shift_curve("y", "t", np.linspace(0, 1, 5))
 
 
@@ -346,8 +375,25 @@ def test_zero_shift_networks_zeroes_only_the_cs_output_layers(init):
         assert torch.equal(v, torch.zeros_like(v) if k in out else base[k]), k
     df = pd.DataFrame({"x0": [-1.0, 0.5, 2.0], "x1": [0.3, -2.0, 1.0]})
     x2 = zeroed.nodes["x2"]
-    _, shift = x2.theta_shift(x2.features(x2.tensorize(df, ["x0", "x1"])), 3)
+    values = x2.tensorize(df, ["x0", "x1"])
+    _, shift = x2(x2.inputs(values), 3)
     assert torch.equal(shift, torch.zeros(3))
+
+
+def test_init_keeps_the_layers_inside_a_user_network():
+    """``init=`` re-draws the layers tramdag builds (an ``MLP``, the LS weight)
+    and keeps a user network's own layers, so pretrained weights survive.
+    """
+    spec = {
+        "a": ContinuousNode(),
+        "b": ContinuousNode(),
+        "y": ContinuousNode(LS("b") + CS("a", net=_Pretrained)),
+    }
+    torch_init = CausalFlowDAG(spec, seed=0).state_dict()
+    normal = CausalFlowDAG(spec, seed=0, init="normal").state_dict()
+    kept = "nodes.y.shifts.a.net.body.0.weight"
+    for k in (kept, "nodes.y.shifts.a.net.head.0.weight", "nodes.y.shifts.b.fc.weight"):
+        assert torch.equal(torch_init[k], normal[k]) == (k == kept), k
 
 
 @pytest.mark.parametrize("init", ["torch", "glorot", "normal"])
@@ -379,7 +425,7 @@ def test_a_seeded_node_starts_as_in_its_seeded_flow():
         "y": OrdinalNode(3, CI("x") + CS("z") + VC("x", t="t")),
     }
     flow = CausalFlowDAG(spec, seed=5)
-    node = Node("y", spec["y"], flow._schema("y"), seed=5)
+    node = Node("y", spec["y"], spec, seed=5)
     want = flow.nodes["y"].state_dict()
     assert all(torch.equal(v, want[k]) for k, v in node.state_dict().items())
 
@@ -394,3 +440,16 @@ def test_hasattr_outcome_does_not_raise_on_two_sinks():
     flow = CausalFlowDAG(spec)
     assert hasattr(flow, "outcome")
     assert "outcome" in dict(inspect.getmembers(flow))
+
+
+# %% private classes -------------------------------------------------------------------
+class _Pretrained(nn.Module):
+    """A user network: its own ``nn.Sequential`` body and a tramdag ``MLP`` head."""
+
+    def __init__(self, n_in, n_out):
+        super().__init__()
+        self.body = nn.Sequential(nn.Linear(n_in, 3))
+        self.head = MLP(3, n_out, (), "ReLU", False)
+
+    def forward(self, x):
+        return self.head(self.body(x))

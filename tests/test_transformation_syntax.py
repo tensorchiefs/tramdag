@@ -13,6 +13,7 @@ import torch
 
 from tramdag import CI, CS, LS, SI, VC, CausalFlowDAG, ContinuousNode, I, OrdinalNode
 from tramdag.spec import spec_from_dict, spec_to_dict, validate_and_sort
+from tramdag.transforms import Affine, Bernstein, Spline
 
 
 # %% private functions -----------------------------------------------------------------
@@ -81,34 +82,36 @@ def test_multi_parent_i_stays_joint_by_default():
 
 
 def test_i_transform_hoists_to_the_node():
-    node = ContinuousNode([I("x1", transform="spline", transform_kwargs={"bins": 6})])
-    assert node.transform == "spline"
+    node = ContinuousNode([I("x1", transform="Spline", transform_kwargs={"bins": 6})])
+    assert node.transform is Spline
     assert node.transform_kwargs == {"bins": 6}
 
 
 def test_i_dispatches_to_si_and_ci():
     """I is the fallback: no parents -> SI, parents -> CI."""
     assert I() == SI()
-    assert I(transform="spline", transform_kwargs={"bins": 6}) == SI(
-        transform="spline", transform_kwargs={"bins": 6}
+    assert I(transform="Spline", transform_kwargs={"bins": 6}) == SI(
+        transform="Spline", transform_kwargs={"bins": 6}
     )
     assert I("a", "b", units=[4]) == CI("a", "b", units=[4])
     with pytest.raises(ValueError, match="at least one parent"):
         CI()
+    with pytest.raises(ValueError, match=r"CS\(\) needs at least one parent"):
+        CS()
 
 
 def test_bare_i_can_carry_the_source_transform():
-    assert ContinuousNode([I(transform="affine")]).transform == "affine"
+    assert ContinuousNode([I(transform="Affine")]).transform is Affine
 
 
 def test_two_i_transforms_conflict():
     with pytest.raises(ValueError, match="exactly one intercept"):
-        ContinuousNode(I(transform="spline") + I("a", transform="affine"))
+        ContinuousNode(I(transform="Spline") + I("a", transform="Affine"))
 
 
 def test_ordinal_rejects_i_transform():
     with pytest.raises(ValueError, match="ordinal"):
-        OrdinalNode(3, [I("a", transform="spline")])
+        OrdinalNode(3, [I("a", transform="Spline")])
 
 
 def test_list_and_sum_build_the_identical_model():
@@ -157,14 +160,14 @@ def test_additive_flag_builds_one_net_per_parent():
 
 def test_roundtrip_keeps_hoisted_transform_and_terms():
     spec = {
-        "x1": ContinuousNode([I(transform="spline")]),
+        "x1": ContinuousNode([I(transform="Spline")]),
         "x2": ContinuousNode(I("x1") + CS("x1")),
     }
     with pytest.raises(ValueError, match="more than one"):
         validate_and_sort(spec)
     spec["x2"] = ContinuousNode(I("x1"))
     back = spec_from_dict(spec_to_dict(spec))
-    assert back["x1"].transform == "spline"
+    assert back["x1"].transform is Spline
     assert back["x2"].terms == [I("x1")]
 
 
@@ -182,7 +185,7 @@ def test_saved_checkpoint_of_new_syntax_loads(tmp_path):
 def test_every_option_survives_the_roundtrip():
     """One spec exercising every Term option, through the serializer."""
     spec = {
-        "a": ContinuousNode([SI(transform="spline", transform_kwargs={"bins": 6})]),
+        "a": ContinuousNode([SI(transform="Spline", transform_kwargs={"bins": 6})]),
         "b": ContinuousNode(),
         "t": OrdinalNode(2, [LS("a")]),
         "y": ContinuousNode(
@@ -195,7 +198,7 @@ def test_every_option_survives_the_roundtrip():
     back = spec_from_dict(spec_to_dict(spec))
     assert back == spec
     i_term, vc_term = back["y"].terms
-    assert (i_term.allow_interaction, i_term.units) == (False, (4, 4))
+    assert (i_term.allow_interaction, i_term.net_kwargs["units"]) == (False, (4, 4))
     assert (vc_term.penalty, vc_term.propensity) == (2.5, "ps_b")
     assert back["a"].transform_kwargs == {"bins": 6}
 
@@ -209,9 +212,9 @@ def test_malformed_serialized_spec_is_rejected():
 
     def spec_with(term_dict):
         return {
-            "a": {"kind": "continuous", "terms": []},
-            "b": {"kind": "continuous", "terms": []},
-            "y": {"kind": "continuous", "terms": [term_dict]},
+            "a": {"node": "ContinuousNode", "terms": []},
+            "b": {"node": "ContinuousNode", "terms": []},
+            "y": {"node": "ContinuousNode", "terms": [term_dict]},
         }
 
     two_parent_ls = {"term": "LS", "parents": ["a", "b"], "options": {}}
@@ -219,7 +222,7 @@ def test_malformed_serialized_spec_is_rejected():
         validate_and_sort(spec_from_dict(spec_with(two_parent_ls)))
 
     unknown = {"term": "XX", "parents": ["a"], "options": {}}
-    with pytest.raises(ValueError, match="unknown term"):
+    with pytest.raises(AttributeError, match="has no attribute 'XX'"):
         validate_and_sort(spec_from_dict(spec_with(unknown)))
 
     unknown_parent = {"term": "LS", "parents": ["nope"], "options": {}}
@@ -242,7 +245,7 @@ def test_paper_symbols_are_the_classes():
     assert not hasattr(td, "linear_shift")
 
 
-def test_units_reach_the_networks():
+def test_net_kwargs_reach_the_networks():
     spec = {
         "x1": ContinuousNode(),
         "x2": ContinuousNode(CS("x1", units=[16])),
@@ -261,10 +264,10 @@ def test_transform_arguments_apply_without_naming_the_transform():
     are not dropped for want of a `transform=` on the same term.
     """
     node = ContinuousNode([SI(transform_kwargs={"n_coeffs": 40})])
-    assert node.transform == "bernstein"
+    assert node.transform is Bernstein
     assert node.transform_kwargs == {"n_coeffs": 40}
     flow = CausalFlowDAG({"x": node}, seed=0)
-    assert flow.nodes["x"].ut.n_params == 40
+    assert flow.nodes["x"].likelihood.n_params == 40
 
 
 def test_a_source_node_is_canonical_too():
@@ -279,13 +282,18 @@ def test_a_source_node_is_canonical_too():
 def test_spec_survives_a_json_roundtrip():
     """Tuples come back as lists from json; spec_from_dict restores them."""
     spec = {
-        "x": ContinuousNode([SI(transform="spline", transform_kwargs={"bins": 6})]),
+        "x": ContinuousNode([SI(transform="Spline", transform_kwargs={"bins": 6})]),
         "t": OrdinalNode(2, [LS("x")]),
-        "y": ContinuousNode([CI("x", units=[8, 8]), VC("x", t="t", units=[4])]),
+        "y": ContinuousNode(
+            [
+                CI("x", units=[8, 8]),
+                VC("x", t="t", units=[4]),
+            ]
+        ),
     }
     back = spec_from_dict(json.loads(json.dumps(spec_to_dict(spec))))
     assert back == spec
-    assert back["y"].terms[0].units == (8, 8)
+    assert back["y"].terms[0].net_kwargs["units"] == (8, 8)
     assert hash(back["y"].terms[1]) == hash(spec["y"].terms[1])
 
 
@@ -295,17 +303,18 @@ def test_wrong_term_option_errors_instead_of_defaulting():
     The options are the constructor's keyword arguments, so argument binding
     is the check and the refusal is Python's own TypeError.
     """
+    spec = {"a": ContinuousNode(), "y": ContinuousNode(CS("a", penalty=1.0))}
     with pytest.raises(TypeError, match="unexpected keyword argument 'penalty'"):
-        CS("a", penalty=1.0)
+        CausalFlowDAG(spec, seed=0)
     with pytest.raises(AttributeError):
         _ = LS("x").penalty
     d = {
         "x": {
-            "kind": "continuous",
+            "node": "ContinuousNode",
             "terms": [{"term": "I", "parents": [], "options": {}}],
         },
         "y": {
-            "kind": "continuous",
+            "node": "ContinuousNode",
             "terms": [
                 {"term": "I", "parents": [], "options": {}},
                 {"term": "LS", "parents": ["x"], "options": {"pnealty": 1.0}},
@@ -330,21 +339,21 @@ def test_terms_pickle_and_deepcopy():
     assert copy.deepcopy(t) == t
 
 
-def test_ls_takes_no_input_transform():
+def test_ls_takes_no_network_option():
     """An LS weight is the raw-unit coefficient: the option is not one it takes,
     written or serialized.
     """
     with pytest.raises(TypeError, match="unexpected keyword argument"):
-        LS("a", input_transform="minmax")
+        LS("a", input_transform="MinMax")
     d = {
-        "a": {"kind": "continuous", "terms": []},
+        "a": {"node": "ContinuousNode", "terms": []},
         "y": {
-            "kind": "continuous",
+            "node": "ContinuousNode",
             "terms": [
                 {
                     "term": "LS",
                     "parents": ["a"],
-                    "options": {"input_transform": "minmax"},
+                    "options": {"input_transform": "MinMax"},
                 }
             ],
         },

@@ -67,8 +67,8 @@ you change anything in `src/tramdag/`.
 Four implementation conventions are easy to get wrong, and tests pin each:
 
 - the latent-scale signs ([`docs/notation.md`](docs/notation.md));
-- the raw continuous against one-hot ordinal parent encoding
-  ([`docs/model.md`](docs/model.md));
+- the parent encoding: continuous raw or through the `input_transform` of the
+  network term, ordinal one-hot ([`docs/model.md`](docs/model.md));
 - the log-space ordinal likelihood ([`docs/model.md`](docs/model.md));
 - the seeding ([`docs/code-map.md`](docs/code-map.md)).
 
@@ -111,7 +111,9 @@ Config files carry no comments. The hooks `no-config-comments` and
 - `testpaths` covers `experiments/` too. The `test` group must therefore import
   what those tests import: the generators, matplotlib through the experiment
   modules, and pyyaml.
-- CI passes `-n auto`. It is not in `addopts`, so a bare `pytest` stays serial.
+- `addopts` runs pytest-xdist with `-n auto --dist=loadfile`. Each test file
+  stays on one worker, so a module or session fixture fits once per file.
+  `-n 0` runs serially.
 - The coverage gate has a margin below the measured value. The margin absorbs
   run-to-run variation and still fails on an untested new code path.
 - ruff ignores `RUF001` to `RUF003`, because em dashes and Greek letters in

@@ -40,29 +40,29 @@ paper_protocol: &paper_protocol
       caption: Observational and do(x1) samples per variable, DGP filled and flow stepped; the do(x1) mean of x3 is the metric.
 
 x1: &x1
-  kind: continuous
+  node: ContinuousNode
   terms:
-  - {term: I, parents: [], options: {transform: bernstein, transform_kwargs: {n_coeffs: 20}}}
+  - {term: I, parents: [], options: {transform: Bernstein, transform_kwargs: {n_coeffs: 20}}}
 
 x2: &x2
-  kind: continuous
+  node: ContinuousNode
   terms:
-  - {term: I, parents: [], options: {transform: bernstein, transform_kwargs: {n_coeffs: 20}}}
+  - {term: I, parents: [], options: {transform: Bernstein, transform_kwargs: {n_coeffs: 20}}}
   - {term: LS, parents: [x1], options: {}}
 
 x3_ls: &x3_ls
-  kind: continuous
+  node: ContinuousNode
   terms:
-  - {term: I, parents: [], options: {transform: bernstein, transform_kwargs: {n_coeffs: 20}}}
+  - {term: I, parents: [], options: {transform: Bernstein, transform_kwargs: {n_coeffs: 20}}}
   - {term: LS, parents: [x1], options: {}}
   - {term: LS, parents: [x2], options: {}}
 
 x3_cs: &x3_cs
-  kind: continuous
+  node: ContinuousNode
   terms:
-  - {term: I, parents: [], options: {transform: bernstein, transform_kwargs: {n_coeffs: 20}}}
+  - {term: I, parents: [], options: {transform: Bernstein, transform_kwargs: {n_coeffs: 20}}}
   - {term: LS, parents: [x1], options: {}}
-  - {term: CS, parents: [x2], options: {units: [25, 25], activation: sigmoid, batch_norm: false, input_transform: null}}
+  - {term: CS, parents: [x2], options: {net: tramdag.networks.MLP, input_transform: null, net_kwargs: {units: [25, 25], activation: Sigmoid, batch_norm: false}}}
 
 variants:
   linear-ls:

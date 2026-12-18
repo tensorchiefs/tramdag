@@ -18,11 +18,13 @@ cd experiments && uv run python -m check triangle-atan-cs  # vs ground truth
 
 ## Layout
 
-- In `src/tramdag/`, `spec.py` declares, `modules.py` runs, `nodes.py` holds
-  `Node`, which covers both node kinds and fits itself through
-  `NodeFitMixin`, `flow.py` composes `FitMixin` and `ReadoutsMixin`.
-  `docs/architecture.md` and `docs/code-map.md` are the implementation
-  documentation; keep them current.
+- In `src/tramdag/`, `spec.py` declares the terms and the node kinds, and
+  `modules.py` runs the terms. `sources.py` holds the loader `load_npy`, and
+  `networks.py` holds `MLP` and `CNN`. `nodes.py` holds `Node`, which runs
+  every node kind and fits itself with the loop helpers of `fitting.py`.
+  `flow.py` composes `FitMixin` and `ReadoutsMixin`. `docs/architecture.md` and
+  `docs/code-map.md` are the implementation documentation; keep them
+  current.
 - `experiments/` holds the paper replications and their frozen data; each
   variant's YAML carries the whole model and recipe, the code has no
   defaults. `experiments/data/` is a contract: new seed or equations means a
@@ -38,7 +40,9 @@ cd experiments && uv run python -m check triangle-atan-cs  # vs ground truth
 
 - Latent-scale signs: continuous adds the shift, ordinal subtracts it
   (`docs/notation.md`). The ordinal likelihood stays in log space
-  (`docs/model.md`). Parents enter raw or one-hot; seeding happens at
+  (`docs/model.md`). Parents enter raw or one-hot. A network reads its
+  tabular input through the `input_transform` of its term, and sources as
+  their `load` gives them (`docs/networks.md`). Seeding happens at
   construction (`docs/code-map.md`).
 - `docs/style-python.md` holds the code rules (layout, naming, design,
   errors, docs, tests, size) and the guard of each.

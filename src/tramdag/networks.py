@@ -1,0 +1,149 @@
+"""The shipped network classes of the term networks: ``MLP`` and ``CNN``.
+
+``MLP`` is the class every built-in term builds by default. ``CNN`` reads the
+parents and one image source. The network guide (docs/networks.md) holds the
+network contract.
+"""
+
+# %% imports ---------------------------------------------------------------------------
+from __future__ import annotations
+
+import torch
+from torch import Tensor, nn
+
+from .utils import resolve_name
+
+# %% global variables ------------------------------------------------------------------
+__all__ = ["CNN", "MLP"]
+
+
+# %% public classes --------------------------------------------------------------------
+class MLP(nn.Sequential):
+    """A stack of hidden layers and a bias-free output layer.
+
+    The network joins the parents ``x`` and each source, flat after its row
+    axis, into one row of width ``n_in + n_source``. Each hidden layer of
+    ``units`` is followed by ``activation``. With ``batch_norm`` a
+    ``BatchNorm1d`` sits between each hidden layer and its activation. The
+    output layer has no bias.
+
+    Parameters
+    ----------
+    n_in : int
+        Input width.
+    n_out : int
+        Output width.
+    units : tuple[int, ...], optional
+        Hidden layer widths; empty for one linear layer. By default
+        ``(64, 128, 64)``.
+    activation : type | str, optional
+        The activation class, or its name in ``torch.nn`` or import path
+        ([`resolve_name`][tramdag.utils.resolve_name]), by default
+        ``nn.ReLU``.
+    batch_norm : bool, optional
+        Normalize each hidden layer before its activation. It needs more than
+        one row per batch, and the fitted function depends on the training
+        batch statistics, so inference runs in ``eval()`` mode. Off by
+        default.
+    n_source : int, optional
+        Width of all sources together, flat after the row axis, by default 0.
+    """
+
+    def __init__(
+        self,
+        n_in: int,
+        n_out: int,
+        units: tuple[int, ...] = (64, 128, 64),
+        activation: type | str = nn.ReLU,
+        batch_norm: bool = False,
+        n_source: int = 0,
+    ):
+        act = resolve_name(activation, "torch.nn")
+        layers: list[nn.Module] = []
+        width = n_in + n_source
+        for u in units:
+            layers.append(nn.Linear(width, u))
+            if batch_norm:
+                layers.append(nn.BatchNorm1d(u))
+            layers.append(act())
+            width = u
+        super().__init__(*layers, nn.Linear(width, n_out, bias=False))
+
+    def forward(self, x: Tensor, *sources: Tensor) -> Tensor:
+        """Give ``(n, n_out)`` from the parents ``(n, n_in)`` and the sources."""
+        return super().forward(torch.cat([x, *(s.flatten(1) for s in sources)], 1))
+
+    def zero_output(self) -> None:
+        """Zero the output layer, so the network starts at 0 for every input."""
+        nn.init.zeros_(self[-1].weight)
+
+
+class CNN(nn.Module):
+    """Convolution blocks over one image, then a bias-free linear head.
+
+    Each block is a convolution with ``kernel_size`` and same padding,
+    followed by a ``ReLU``. With ``pool`` above 1, a max pool of that size
+    follows each block and divides each image axis by ``pool``. The output
+    of a convolution holds its channels times the grid of its input, for
+    each image: with 8 channels, 8 MiB at 64^3 and 64 MiB at 128^3 in
+    float32. ``pool=2`` divides the grid of each later block by 8. Global
+    average pooling over the image axes takes an image of any size. The head
+    reads the pooled features joined with the parents ``x``. The layers are
+    built in this fixed order: the blocks in ``convs``, then ``head``.
+
+    Parameters
+    ----------
+    n_in : int
+        Width of the parents ``x``.
+    n_out : int
+        Output width.
+    channels : tuple[int, ...], optional
+        Output channels of each convolution block, by default ``(8, 16)``.
+    kernel_size : int, optional
+        Kernel size of every convolution, by default 3.
+    dims : int, optional
+        Number of image axes: 2 for an image, 3 for a volume, by default 2.
+    in_channels : int, optional
+        Channels of the image, by default 1.
+    pool : int, optional
+        Size and stride of the max pool after each block; 1 for none, by
+        default 1.
+    """
+
+    def __init__(
+        self,
+        n_in: int,
+        n_out: int,
+        channels: tuple[int, ...] = (8, 16),
+        kernel_size: int = 3,
+        dims: int = 2,
+        in_channels: int = 1,
+        pool: int = 1,
+    ):
+        super().__init__()
+        conv = getattr(nn, f"Conv{dims}d")
+        layers: list[nn.Module] = []
+        width = in_channels
+        for c in channels:
+            layers += [conv(width, c, kernel_size, padding="same"), nn.ReLU()]
+            if pool > 1:
+                layers.append(getattr(nn, f"MaxPool{dims}d")(pool))
+            width = c
+        self.dims = dims
+        self.convs = nn.Sequential(*layers)
+        self.head = nn.Linear(width + n_in, n_out, bias=False)
+
+    def forward(self, x: Tensor, image: Tensor) -> Tensor:
+        """Give ``(n, n_out)`` from the parents ``(n, n_in)`` and one image.
+
+        The image has the shape ``(n, channels, *axes)``. With one channel,
+        ``(n, *axes)`` also works: the network adds the channel axis.
+        """
+        if image.ndim == self.dims + 1:
+            image = image.unsqueeze(1)
+        pooled = self.convs(image).mean(dim=tuple(range(2, image.ndim)))
+        return self.head(torch.cat([pooled, x], dim=1))
+
+    def zero_output(self) -> None:
+        """Zero the head, so the network starts at 0 for every input."""
+        nn.init.zeros_(self.head.weight)

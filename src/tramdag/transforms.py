@@ -1,48 +1,25 @@
-r"""Univariate transforms for CausalFlowDAG nodes.
+"""Univariate transforms, the ordinal likelihood and the input transforms.
 
-Each continuous node carries a monotone 1-D transform ``h`` (zuko-backed) that maps
-the observed value to the latent scale; ordinal nodes carry a cutpoint ("ordered
-logit") transform. Together with the additive shift terms they form one triangular
-flow from the standard-logistic latent to the observed variables.
-
-- continuous: $u = h(x) + s(\mathrm{pa})$ with $h$ Bernstein / RQ-spline / affine
-  on the value range scaled from the train ``range_q`` quantiles to $[-B, B]$.
-- ordinal: $P(Y \le k) = \sigma(\vartheta_k - s(\mathrm{pa}))$ with increasing
-  cutpoints $\vartheta$.
-
-``docs/model.md`` is the guide to both.
+``docs/model.md`` is the guide to the model that they form, and
+``docs/networks.md`` to the way a term's network reads its inputs.
 
 Notes
 -----
-``BOUND`` is the half-width $B$ of the pre-scaled domain. It is fixed, because the
-quantile pre-map makes one domain work for any data scale.
-
-``RANGE_Q`` is the quantile level of the range pre-map. The flow calibration scales
-the train ``q``/``1 - q`` quantiles onto $[-B, B]$. ``marginal_init_theta`` maps that
-domain onto the latent ``q``/``1 - q`` quantiles. Both must use the same level,
-because they calibrate each other only then.
-
-``_CDF_EPS`` has two uses in the marginal starts. As a floor on an empirical CDF
-value, it bounds the initial cutpoints at about $\pm\operatorname{logit}(10^{-3})
-\approx \pm 6.9$. An empty class or a saturated tail then starts implausible but
-finite. As a floor on the latent-scale gap between two neighbouring cutpoints or
-Bernstein control points, it keeps the sequence strictly increasing. The softplus
-inverse needs this.
-
-``_U_EPS`` is the clamp margin of the uniform draw in ``StandardLogistic``. The
-value ``1e-7`` keeps ``u`` off 0 and 1 at float32 resolution. It caps $|z|$ at about
-16.1, which is past any latent that a fitted shift reaches.
+``BOUND`` is the half-width $B$ of the pre-scaled domain $[-B, B]$.
+``RANGE_Q`` is the quantile level of the range pre-map. The node calibration
+and ``Bernstein.marginal_init_theta`` must use the same level.
 """
 
 # %% imports ---------------------------------------------------------------------------
 from __future__ import annotations
 
 import math
-from abc import ABC, abstractmethod
 
 import numpy as np
+import pandas as pd
 import torch
 from torch import Tensor
+from torch.nn.functional import logsigmoid, softplus
 from zuko.transforms import (
     BernsteinTransform,
     MonotonicAffineTransform,
@@ -51,18 +28,17 @@ from zuko.transforms import (
 
 # %% global variables ------------------------------------------------------------------
 __all__ = [
-    "AffineUT",
-    "BernsteinUT",
-    "SplineUT",
-    "StandardLogistic",
-    "make_univariate_transform",
-    "ordinal_abduct",
-    "ordinal_bounds",
+    "Affine",
+    "Bernstein",
+    "InputTransform",
+    "MinMax",
+    "OrdinalCutpoints",
+    "Spline",
+    "Standardize",
+    "logistic_icdf",
+    "logistic_log_prob",
     "ordinal_cutpoints",
-    "ordinal_log_prob",
-    "ordinal_marginal_init_theta",
-    "ordinal_pmf",
-    "ordinal_sample",
+    "sample_logistic",
 ]
 
 BOUND = 5.0
@@ -91,34 +67,18 @@ def _log1mexp(x: Tensor) -> Tensor:
     )
 
 
+def _check_spread(transform: InputTransform, x: Tensor) -> None:
+    """Refuse training rows ``x`` with a constant column: they give no scale."""
+    flat = (x.max(0).values == x.min(0).values).nonzero().flatten().tolist()
+    if flat:
+        raise ValueError(
+            f"{type(transform).__name__}: input column(s) {flat} of the network "
+            "are constant over the training rows, so they give no scale; drop the "
+            "input_transform of the term, or fit on rows where the column varies"
+        )
+
+
 # %% public functions ------------------------------------------------------------------
-def ordinal_bounds(
-    theta_tilde: Tensor, shift: Tensor, y: Tensor
-) -> tuple[Tensor, Tensor]:
-    """Give the shifted cutpoint interval of each observed level.
-
-    ``scores.py`` reads these bounds to form the latent-scale derivative.
-
-    Parameters
-    ----------
-    theta_tilde : Tensor
-        Unconstrained cutpoint parameters, shape ``(n, levels - 1)``.
-    shift : Tensor
-        The node's shift, shape ``(n,)``.
-    y : Tensor
-        Observed levels ``0..levels-1``, shape ``(n,)``.
-
-    Returns
-    -------
-    tuple[Tensor, Tensor]
-        The lower and upper shifted cutpoint of each row's level, ``(n,)`` each.
-    """
-    cut = ordinal_cutpoints(theta_tilde) - shift.view(-1, 1)
-    idx = torch.arange(theta_tilde.shape[0], device=theta_tilde.device)
-    y = y.long()
-    return cut[idx, y], cut[idx, y + 1]
-
-
 def ordinal_cutpoints(theta_tilde: Tensor) -> Tensor:
     r"""Constrain unconstrained parameters to increasing cutpoints.
 
@@ -143,196 +103,58 @@ def ordinal_cutpoints(theta_tilde: Tensor) -> Tensor:
     ``(n, 0)``. This case needs no special treatment.
     """
     n = theta_tilde.shape[0]
-    neg_inf = torch.full(
-        (n, 1), -torch.inf, device=theta_tilde.device, dtype=theta_tilde.dtype
-    )
-    pos_inf = torch.full(
-        (n, 1), torch.inf, device=theta_tilde.device, dtype=theta_tilde.dtype
-    )
     first = theta_tilde[:, :1]
     rest = first + torch.cumsum(torch.exp(theta_tilde[:, 1:]), dim=1)
-    return torch.cat([neg_inf, first, rest, pos_inf], dim=1)
+    return torch.cat(
+        [
+            theta_tilde.new_full((n, 1), -torch.inf),
+            first,
+            rest,
+            theta_tilde.new_full((n, 1), torch.inf),
+        ],
+        dim=1,
+    )
 
 
-def ordinal_marginal_init_theta(counts) -> Tensor:
-    r"""Give the unconstrained cutpoint parameters that match class counts.
+def logistic_log_prob(z: Tensor) -> Tensor:
+    """Give the log density of the standard logistic at ``z``, same shape."""
+    return -z - 2.0 * softplus(-z)
 
-    The marginal $P(Y \le k) = \sigma(\vartheta_k)$ of the result matches
-    the empirical class frequencies.
 
-    Parameters
-    ----------
-    counts : array-like
-        Per-class count vector, length K. An empty class is handled by
-        ``_CDF_EPS``.
+def logistic_icdf(u: Tensor) -> Tensor:
+    r"""Give the standard logistic quantile at probability ``u``, same shape.
 
-    Returns
-    -------
-    Tensor
-        The unconstrained parameters ``theta_tilde``, shape ``(K-1,)``.
-
-    Notes
-    -----
-    Inverts ``ordinal_cutpoints``: the targets are
-    $c_k = \operatorname{logit} \hat F(k)$ from the empirical CDF, clamped off 0
-    and 1.
+    ``u`` is clamped off 0 and 1 by ``_U_EPS``, which caps $|z|$ at about 16.1.
     """
-    counts = np.asarray(counts, dtype=np.float64)
-    p = counts / counts.sum()
-    F = np.clip(np.cumsum(p)[:-1], _CDF_EPS, 1 - _CDF_EPS)
-    c = np.log(F) - np.log1p(-F)
-    diffs = np.maximum(np.diff(c), _CDF_EPS)
-    tt = np.empty_like(c)
-    tt[0] = c[0]
-    tt[1:] = np.log(diffs)
-    return torch.as_tensor(tt)
+    return torch.logit(u, eps=_U_EPS)
 
 
-def ordinal_log_prob(theta_tilde: Tensor, shift: Tensor, y: Tensor) -> Tensor:
-    r"""Give $\log P(Y = y \mid \vartheta, s)$.
-
-    The model is $P(Y \le k) = \sigma(\vartheta_k - s)$.
-
-    Parameters
-    ----------
-    theta_tilde : Tensor
-        Unconstrained cutpoint parameters, shape ``(n, K-1)``.
-    shift : Tensor
-        Total shift, shape ``(n,)``.
-    y : Tensor
-        Observed levels in ``0..K-1``, shape ``(n,)``.
-
-    Returns
-    -------
-    Tensor
-        The log probabilities, shape ``(n,)``.
-
-    Notes
-    -----
-    Computed in log-space as ``logsigmoid(b) + log1mexp(logsigmoid(a) -
-    logsigmoid(b))``, taking per element the better-conditioned side (the CDF
-    or the survival side). Do not replace this with the difference of two
-    sigmoids: that form has exactly zero gradient once the sigmoids saturate
-    in float32, and a node stuck there never recovers.
-
-    The survival side is the CDF side of the negated, swapped bounds. One
-    evaluation with flipped inputs replaces the computation of both sides and the
-    selection between them.
-    """
-    lower, upper = ordinal_bounds(theta_tilde, shift, y)
-    ls = torch.nn.functional.logsigmoid
-    flip = upper + lower > 0
-    a = torch.where(flip, -upper, lower)
-    b = torch.where(flip, -lower, upper)
-    return ls(b) + _log1mexp((ls(a) - ls(b)).clamp(max=-1e-7))
-
-
-def ordinal_pmf(theta_tilde: Tensor, shift: Tensor) -> Tensor:
-    """Give the class probabilities of every row.
-
-    Parameters
-    ----------
-    theta_tilde : Tensor
-        Unconstrained cutpoint parameters, shape ``(n, K-1)``.
-    shift : Tensor
-        Total shift, shape ``(n,)``.
-
-    Returns
-    -------
-    Tensor
-        The class probabilities, shape ``(n, K)``.
-    """
-    cdf = torch.sigmoid(ordinal_cutpoints(theta_tilde) - shift.view(-1, 1))
-    return cdf[:, 1:] - cdf[:, :-1]
-
-
-def ordinal_sample(theta_tilde: Tensor, shift: Tensor, z: Tensor) -> Tensor:
-    r"""Map latents to ordinal levels.
-
-    The rule is $x = \#\{j : \vartheta_j - s < z\}$ over the finite cutpoints.
-
-    Parameters
-    ----------
-    theta_tilde : Tensor
-        Unconstrained cutpoint parameters, shape ``(n, K-1)``.
-    shift : Tensor
-        Total shift, shape ``(n,)``.
-    z : Tensor
-        Latent values, shape ``(n,)``.
-
-    Returns
-    -------
-    Tensor
-        The levels as floats, shape ``(n,)``.
-    """
-    finite = ordinal_cutpoints(theta_tilde)[:, 1:-1] - shift.view(-1, 1)
-    return (z.view(-1, 1) > finite).sum(dim=1).to(shift.dtype)
-
-
-def ordinal_abduct(
-    theta_tilde: Tensor,
-    shift: Tensor,
-    y: Tensor,
+def sample_logistic(
+    shape: tuple[int, ...],
+    device: torch.device | str | None = None,
     generator: torch.Generator | None = None,
 ) -> Tensor:
-    """Abduct the latent of an ordinal node (the abduction step).
-
-    The latent is drawn from the standard logistic, truncated to the
-    interval that is consistent with the observed level.
+    """Draw standard logistic samples of the given ``shape``.
 
     Parameters
     ----------
-    theta_tilde : Tensor
-        Unconstrained cutpoint parameters, shape ``(n, K-1)``.
-    shift : Tensor
-        Total shift, shape ``(n,)``.
-    y : Tensor
-        Observed levels in ``0..K-1``, shape ``(n,)``.
+    shape : tuple[int, ...]
+        Shape of the sample tensor.
+    device : torch.device | str | None, optional
+        Target device, by default ``None``.
     generator : torch.Generator | None, optional
-        Random source for the truncated draw, by default ``None``.
+        Random source for a reproducible draw, by default ``None``.
 
     Returns
     -------
     Tensor
-        The latents, shape ``(n,)``.
+        The samples.
     """
-    lower, upper = ordinal_bounds(theta_tilde, shift, y)
-    u_lo, u_hi = torch.sigmoid(lower), torch.sigmoid(upper)
-    u = u_lo + (u_hi - u_lo) * torch.rand(
-        lower.shape, device=lower.device, generator=generator
-    )
-    return StandardLogistic.icdf(u)
-
-
-def make_univariate_transform(name: str, **kwargs) -> _ScaledUT:
-    """Build a scaled univariate transform by name.
-
-    Parameters
-    ----------
-    name : str
-        One of ``"bernstein"``, ``"spline"``, ``"affine"``.
-    **kwargs
-        Passed to the transform class.
-
-    Returns
-    -------
-    _ScaledUT
-        The transform.
-
-    Raises
-    ------
-    ValueError
-        If ``name`` is not one of the three.
-    """
-    if name not in _TRANSFORMS:
-        raise ValueError(
-            f"unknown transform {name!r}; choose one of {sorted(_TRANSFORMS)}"
-        )
-    return _TRANSFORMS[name](**kwargs)
+    return logistic_icdf(torch.rand(shape, device=device, generator=generator))
 
 
 # %% private classes -------------------------------------------------------------------
-class _ScaledUT(torch.nn.Module, ABC):
+class _ScaledUT(torch.nn.Module):
     r"""Base class for the scaled univariate transforms.
 
     An affine pre-map takes $[x_{\min}, x_{\max}]$ to $[-B, B]$ with
@@ -344,10 +166,9 @@ class _ScaledUT(torch.nn.Module, ABC):
     Parameters
     ----------
     range_q : float, optional
-        Quantile level of the domain pre-map: the flow's calibration maps the train
+        Quantile level of the domain pre-map: the node's calibration maps the train
         ``range_q``/``1 - range_q`` quantiles onto ``[-B, B]``, by default
-        ``RANGE_Q`` (5%/95%); ``0.0`` maps the data min/max. An intercept
-        option: ``SI(transform_kwargs={"range_q": 0.0})``.
+        ``RANGE_Q`` (5%/95%); ``0.0`` maps the data min/max.
     """
 
     def __init__(self, range_q: float = RANGE_Q):
@@ -355,38 +176,66 @@ class _ScaledUT(torch.nn.Module, ABC):
         if not 0.0 <= range_q < 0.5:
             raise ValueError(f"range_q must be in [0, 0.5), got {range_q!r}")
         self.range_q = range_q
-        self.bound = BOUND
         self.register_buffer("xmin", torch.tensor(0.0))
         self.register_buffer("xmax", torch.tensor(1.0))
 
-    def marginal_init_theta(self, column: np.ndarray | None) -> Tensor | None:
+    def marginal_init_theta(self, column: pd.Series | None) -> Tensor | None:
         """Give the calibrated marginal start, or ``None`` for no such start.
 
-        ``BernsteinUT`` overrides with its empirical-marginal start; a
-        spline or affine transform has none and silently skips the
-        marginal init.
+        ``Bernstein`` overrides with its empirical-marginal start; a
+        spline or affine transform has none.
 
         Parameters
         ----------
-        column : numpy.ndarray | None
+        column : pandas.Series | None
             The node's raw training column. ``None`` asks for the
             data-free start.
         """
         return None
 
-    @property
-    @abstractmethod
-    def n_params(self) -> int:
-        """Number of unconstrained parameters the transform takes."""
+    def calibrate(self, column: pd.Series) -> None:
+        """Map the ``range_q``/``1 - range_q`` quantiles of ``column`` to the domain.
 
-    @abstractmethod
-    def _build(self, theta: Tensor):
-        """Give the zuko transform on ``[-B, B]`` for one batch of ``theta``."""
+        ``column`` is the node's training column, a ``pandas.Series`` named
+        after the node.
+
+        Raises
+        ------
+        ValueError
+            If the two quantiles coincide.
+        """
+        q = column.quantile([self.range_q, 1.0 - self.range_q])
+        if q.iloc[1] <= q.iloc[0]:
+            raise ValueError(
+                f"node {column.name!r}: the {self.range_q:.0%} and "
+                f"{1 - self.range_q:.0%} quantiles coincide at {q.iloc[0]}. "
+                "A continuous node needs a spread of values; a level index "
+                "needs OrdinalNode()."
+            )
+        self.set_range(q.iloc[0], q.iloc[1])
+
+    def log_prob(self, theta: Tensor, shift: Tensor, x: Tensor) -> Tensor:
+        """Give ``log p(x)`` per row: a logistic latent through the transform."""
+        z0, ladj = self.forward(theta, x)
+        return logistic_log_prob(z0 + shift) + ladj
+
+    def sample(self, theta: Tensor, shift: Tensor, u: Tensor) -> Tensor:
+        """Push the latent ``u`` forward to an observed value."""
+        return self.inverse(theta, u - shift)
+
+    def abduct(self, theta: Tensor, shift: Tensor, x: Tensor, generator=None) -> Tensor:
+        """Give the exact latent of ``x``; ``generator`` is unused."""
+        return self.forward(theta, x)[0] + shift
+
+    def dl_ds(self, theta: Tensor, shift: Tensor, x: Tensor) -> Tensor:
+        r"""Give $\partial \ell_i / \partial s_i$ per row (`docs/scores.md`)."""
+        z0, _ = self.forward(theta, x)
+        return 1.0 - 2.0 * torch.sigmoid(z0 + shift)
 
     def set_range(self, xmin: float, xmax: float) -> None:
         """Set the data range that maps onto the pre-scaled domain.
 
-        The flow's calibration calls this once with the train
+        The node's calibration calls this once with the train
         ``range_q``/``1 - range_q`` quantiles (default 5%/95%; ``range_q=0``
         is the min/max).
 
@@ -399,17 +248,10 @@ class _ScaledUT(torch.nn.Module, ABC):
         self.xmax.fill_(float(xmax))
 
     def _scale(self, x: Tensor) -> Tensor:
-        return (x - self.xmin) / (self.xmax - self.xmin) * (2 * self.bound) - self.bound
+        return (x - self.xmin) / (self.xmax - self.xmin) * (2 * BOUND) - BOUND
 
     def _unscale(self, t: Tensor) -> Tensor:
-        return (t + self.bound) / (2 * self.bound) * (self.xmax - self.xmin) + self.xmin
-
-    @property
-    def _log_dt_dx(self) -> Tensor:
-        two_b = torch.as_tensor(
-            2.0 * self.bound, dtype=self.xmin.dtype, device=self.xmin.device
-        )
-        return torch.log(two_b) - torch.log(self.xmax - self.xmin)
+        return (t + BOUND) / (2 * BOUND) * (self.xmax - self.xmin) + self.xmin
 
     def forward(self, theta: Tensor, x: Tensor) -> tuple[Tensor, Tensor]:
         """Map observed values to the latent scale, before the shift.
@@ -427,10 +269,9 @@ class _ScaledUT(torch.nn.Module, ABC):
             The pre-shift latent ``z0`` and the log absolute Jacobian
             ``log|dz0/dx|``, both shape ``(n,)``.
         """
-        t = self._scale(x)
-        T = self._build(theta)
-        z0, ladj = T.call_and_ladj(t)
-        return z0, ladj + self._log_dt_dx
+        z0, ladj = self._build(theta).call_and_ladj(self._scale(x))
+        log_scale = torch.log(self.xmin.new_tensor(2.0 * BOUND))
+        return z0, ladj + (log_scale - torch.log(self.xmax - self.xmin))
 
     def inverse(self, theta: Tensor, z0: Tensor) -> Tensor:
         """Map pre-shift latents back to original units.
@@ -456,64 +297,7 @@ class _ScaledUT(torch.nn.Module, ABC):
 
 
 # %% public classes --------------------------------------------------------------------
-class StandardLogistic:
-    """Standard logistic base distribution (the TRAM latent)."""
-
-    @staticmethod
-    def log_prob(z: Tensor) -> Tensor:
-        """Give the log density at ``z``.
-
-        Parameters
-        ----------
-        z : Tensor
-            Evaluation points.
-
-        Returns
-        -------
-        Tensor
-            The log density, same shape as ``z``.
-        """
-        return -z - 2.0 * torch.nn.functional.softplus(-z)
-
-    @staticmethod
-    def sample(shape, device=None, generator=None) -> Tensor:
-        """Draw samples of the given ``shape``.
-
-        Parameters
-        ----------
-        shape : tuple[int, ...]
-            Shape of the sample tensor.
-        device : torch.device | str | None, optional
-            Target device, by default ``None``.
-        generator : torch.Generator | None, optional
-            Random source for a reproducible draw, by default ``None``.
-
-        Returns
-        -------
-        Tensor
-            The samples.
-        """
-        u = torch.rand(shape, device=device, generator=generator)
-        return StandardLogistic.icdf(u)
-
-    @staticmethod
-    def icdf(u: Tensor) -> Tensor:
-        """Give the quantile at probability ``u``.
-
-        Parameters
-        ----------
-        u : Tensor
-            Probabilities in (0, 1). Clamped off 0 and 1 by ``_U_EPS``.
-
-        Returns
-        -------
-        Tensor
-            The quantiles, same shape as ``u``.
-        """
-        return torch.logit(u, eps=_U_EPS)
-
-
-class BernsteinUT(_ScaledUT):
+class Bernstein(_ScaledUT):
     """TRAM-style Bernstein polynomial transform (zuko ``BernsteinTransform``).
 
     Parameters
@@ -527,17 +311,12 @@ class BernsteinUT(_ScaledUT):
 
     def __init__(self, n_coeffs: int = 20, range_q: float = RANGE_Q):
         super().__init__(range_q)
-        self._n = n_coeffs
-
-    @property
-    def n_params(self) -> int:
-        """int: number of transform parameters this transform needs."""
-        return self._n
+        self.n_params = n_coeffs
 
     def _build(self, theta: Tensor):
-        return BernsteinTransform(theta, bound=self.bound)
+        return BernsteinTransform(theta, bound=BOUND)
 
-    def marginal_init_theta(self, column: np.ndarray | None) -> Tensor:
+    def marginal_init_theta(self, column: pd.Series | None) -> Tensor:
         r"""Give the unconstrained Bernstein coefficients of the marginal start.
 
         With ``column`` the control points follow the node's **empirical
@@ -551,7 +330,7 @@ class BernsteinUT(_ScaledUT):
 
         Parameters
         ----------
-        column : numpy.ndarray | None, optional
+        column : pandas.Series | None, optional
             The node's raw training column. ``None`` gives the linear map,
             which needs no data.
 
@@ -574,7 +353,7 @@ class BernsteinUT(_ScaledUT):
         differences with the first two and the last two control points tied,
         hence the two averaged pairs below).
         """
-        n = self._n
+        n = self.n_params
         if self.range_q == 0:
             raise ValueError(
                 "the marginal start maps the domain ends onto the latent "
@@ -582,29 +361,27 @@ class BernsteinUT(_ScaledUT):
                 "range_q=0 (min-max domain) model has no marginal start; "
                 "fit it with marginal_init=False"
             )
-        order = n + 1
-        points = self._init_control_points(column if n >= 3 else None, order)
+        points = self._init_control_points(column, n + 1)
         diffs = np.maximum(np.diff(points), _CDF_EPS)
         first, last = diffs[:2].mean(), diffs[-2:].mean()
         diffs[:2], diffs[-2:] = first, last
         shift = math.log(2.0) * n / 2.0
-        theta = np.empty(n)
-        theta[0] = points[0] + shift
-        theta[1:] = np.log(np.expm1(diffs[1:n]))
+        theta = np.concatenate([[points[0] + shift], np.log(np.expm1(diffs[1:n]))])
         return torch.as_tensor(theta, dtype=self.xmin.dtype, device=self.xmin.device)
 
-    def _init_control_points(self, column: np.ndarray | None, order: int) -> np.ndarray:
+    def _init_control_points(self, column: pd.Series | None, order: int) -> np.ndarray:
         r"""Give the ``order + 1`` target control points of the marginal start.
 
         $\operatorname{logit}$ of the empirical CDF at the equally spaced domain values
         when a column is given, an equally spaced ramp from ``a`` to ``-a``
-        otherwise.
+        otherwise. Below order 4 the two tied control-point pairs overlap, and
+        only the ramp keeps them tied, so it ignores the column there.
         """
         q = self.range_q
         a = math.log(q) - math.log(1.0 - q)
         lo, hi = float(self.xmin), float(self.xmax)
         u = np.arange(order + 1) / order
-        if column is None or hi <= lo:
+        if column is None or order < 4 or hi <= lo:
             return a + u * (-2.0 * a)
         values = np.sort(np.asarray(column, dtype=float))
         cdf = np.searchsorted(values, lo + u * (hi - lo), side="right") / values.size
@@ -612,7 +389,7 @@ class BernsteinUT(_ScaledUT):
         return np.log(cdf) - np.log1p(-cdf)
 
 
-class SplineUT(_ScaledUT):
+class Spline(_ScaledUT):
     """Monotone rational-quadratic spline (zuko ``MonotonicRQSTransform``).
 
     Parameters
@@ -626,23 +403,15 @@ class SplineUT(_ScaledUT):
     def __init__(self, bins: int = 8, range_q: float = RANGE_Q):
         super().__init__(range_q)
         self.bins = bins
-
-    @property
-    def n_params(self) -> int:
-        """int: number of transform parameters this transform needs."""
-        return 3 * self.bins - 1
+        self.n_params = 3 * bins - 1
 
     def _build(self, theta: Tensor):
         K = self.bins
-        widths, heights, derivs = (
-            theta[..., :K],
-            theta[..., K : 2 * K],
-            theta[..., 2 * K :],
-        )
-        return MonotonicRQSTransform(widths, heights, derivs, bound=self.bound)
+        widths, heights, derivs = torch.split(theta, (K, K, K - 1), dim=-1)
+        return MonotonicRQSTransform(widths, heights, derivs, bound=BOUND)
 
 
-class AffineUT(_ScaledUT):
+class Affine(_ScaledUT):
     """Monotone affine transform: the node-conditional is a logistic GLM.
 
     Parameters
@@ -651,13 +420,205 @@ class AffineUT(_ScaledUT):
         Domain quantile level, see ``_ScaledUT``.
     """
 
-    @property
-    def n_params(self) -> int:
-        """int: number of transform parameters this transform needs."""
-        return 2
+    n_params = 2
 
     def _build(self, theta: Tensor):
         return MonotonicAffineTransform(theta[..., 0], theta[..., 1])
 
 
-_TRANSFORMS = {"bernstein": BernsteinUT, "spline": SplineUT, "affine": AffineUT}
+class OrdinalCutpoints(torch.nn.Module):
+    r"""The likelihood of an ordinal node: increasing cutpoints of a logistic latent.
+
+    The model is $P(Y \le k) = \sigma(\vartheta_k - s)$ with the cutpoints
+    of [`ordinal_cutpoints`][tramdag.transforms.ordinal_cutpoints]. It has
+    the members of the continuous transforms that a node calls, plus
+    ``pmf``. It holds no state. In every method ``theta`` holds the
+    unconstrained cutpoint parameters, shape ``(n, levels - 1)``, ``shift``
+    the total shift and ``x`` the observed levels, shape ``(n,)`` each.
+
+    Parameters
+    ----------
+    levels : int
+        Number of ordered classes.
+    """
+
+    def __init__(self, levels: int):
+        super().__init__()
+        self.levels = levels
+        self.n_params = levels - 1
+
+    def calibrate(self, column: pd.Series) -> None:
+        """Take nothing from the training column: cutpoints need no domain."""
+
+    def _bounds(self, theta: Tensor, shift: Tensor, x: Tensor) -> tuple[Tensor, Tensor]:
+        """Give the lower and upper shifted cutpoint of each row's level."""
+        cut = ordinal_cutpoints(theta) - shift.view(-1, 1)
+        idx = torch.arange(theta.shape[0], device=theta.device)
+        x = x.long()
+        return cut[idx, x], cut[idx, x + 1]
+
+    def log_prob(self, theta: Tensor, shift: Tensor, x: Tensor) -> Tensor:
+        """Give ``log P(x)`` per row, shape ``(n,)``.
+
+        Notes
+        -----
+        Computed in log-space as ``logsigmoid(b) + log1mexp(logsigmoid(a) -
+        logsigmoid(b))``, taking per element the better-conditioned side (the
+        CDF or the survival side). Do not replace this with the difference of
+        two sigmoids: that form has exactly zero gradient once the sigmoids
+        saturate in float32, and a node stuck there never recovers.
+
+        The survival side is the CDF side of the negated, swapped bounds. One
+        evaluation with flipped inputs replaces the computation of both sides
+        and the selection between them.
+        """
+        lower, upper = self._bounds(theta, shift, x)
+        flip = upper + lower > 0
+        a = torch.where(flip, -upper, lower)
+        b = torch.where(flip, -lower, upper)
+        return logsigmoid(b) + _log1mexp(
+            (logsigmoid(a) - logsigmoid(b)).clamp(max=-1e-7)
+        )
+
+    def pmf(self, theta: Tensor, shift: Tensor) -> Tensor:
+        """Give the class probabilities of every row, shape ``(n, levels)``."""
+        cdf = torch.sigmoid(ordinal_cutpoints(theta) - shift.view(-1, 1))
+        return cdf[:, 1:] - cdf[:, :-1]
+
+    def sample(self, theta: Tensor, shift: Tensor, u: Tensor) -> Tensor:
+        r"""Give the level $\#\{j : \vartheta_j - s < u\}$ of the latent ``u``.
+
+        The count runs over the finite cutpoints; the levels are floats.
+        """
+        finite = ordinal_cutpoints(theta)[:, 1:-1] - shift.view(-1, 1)
+        return (u.view(-1, 1) > finite).sum(dim=1).to(shift.dtype)
+
+    def abduct(
+        self,
+        theta: Tensor,
+        shift: Tensor,
+        x: Tensor,
+        generator: torch.Generator | None = None,
+    ) -> Tensor:
+        """Draw the latent of ``x`` from the standard logistic.
+
+        The draw is truncated to the interval that is consistent with the
+        observed level.
+        """
+        lower, upper = self._bounds(theta, shift, x)
+        u_lo, u_hi = torch.sigmoid(lower), torch.sigmoid(upper)
+        u = u_lo + (u_hi - u_lo) * torch.rand(
+            lower.shape, device=lower.device, generator=generator
+        )
+        return logistic_icdf(u)
+
+    def dl_ds(self, theta: Tensor, shift: Tensor, x: Tensor) -> Tensor:
+        r"""Give $\partial \ell_i / \partial s_i$ per row (`docs/scores.md`)."""
+        lower, upper = self._bounds(theta, shift, x)
+        sl, su = torch.sigmoid(lower), torch.sigmoid(upper)
+        return (sl * (1 - sl) - su * (1 - su)) / (su - sl)
+
+    def marginal_init_theta(self, column: pd.Series) -> Tensor:
+        r"""Give the parameters whose marginal matches the class frequencies.
+
+        The marginal $P(Y \le k) = \sigma(\vartheta_k)$ of the result matches
+        the class frequencies of ``column``; an empty class is handled by
+        ``_CDF_EPS``. This inverts ``ordinal_cutpoints``: the targets are
+        $c_k = \operatorname{logit} \hat F(k)$ from the empirical CDF, clamped
+        off 0 and 1.
+        """
+        counts = np.bincount(np.asarray(column, dtype=np.int64), minlength=self.levels)
+        p = counts / counts.sum()
+        F = np.clip(np.cumsum(p)[:-1], _CDF_EPS, 1 - _CDF_EPS)
+        c = np.log(F) - np.log1p(-F)
+        diffs = np.maximum(np.diff(c), _CDF_EPS)
+        return torch.as_tensor(np.concatenate([c[:1], np.log(diffs)]))
+
+
+class InputTransform(torch.nn.Module):
+    """The identity input transform, and the base of the others.
+
+    A network term holds one input transform over its whole tabular input,
+    the parents it reads joined in written order, ``(n, width)`` in the
+    model dtype. ``calibrate`` freezes the statistics from the training
+    rows once; ``forward`` applies them to a batch. A subclass keeps its
+    statistics as buffers of shape ``(width,)``, so they ride in the state
+    dict, one entry per column. A transform without statistics overrides
+    ``forward`` only. The network guide (docs/networks.md) holds the
+    contract.
+
+    Parameters
+    ----------
+    width : int
+        Number of input columns.
+    """
+
+    def __init__(self, width: int):
+        super().__init__()
+
+    def calibrate(self, x: Tensor) -> None:
+        """Take nothing from the training rows ``x``, shape ``(n, width)``."""
+
+    def forward(self, x: Tensor) -> Tensor:
+        """Give ``x`` unchanged."""
+        return x
+
+
+class MinMax(InputTransform):
+    """Map the training range of each column onto ``[0, 1]``.
+
+    Parameters
+    ----------
+    width : int
+        Number of input columns.
+
+    Raises
+    ------
+    ValueError
+        At ``calibrate``, if a column is constant over the training rows.
+    """
+
+    def __init__(self, width: int):
+        super().__init__(width)
+        self.register_buffer("lo", torch.zeros(width))
+        self.register_buffer("hi", torch.ones(width))
+
+    def calibrate(self, x: Tensor) -> None:
+        """Freeze the training minimum and maximum of each column."""
+        _check_spread(self, x)
+        self.lo.copy_(x.min(0).values)
+        self.hi.copy_(x.max(0).values)
+
+    def forward(self, x: Tensor) -> Tensor:
+        """Give ``(x - lo) / (hi - lo)``."""
+        return (x - self.lo) / (self.hi - self.lo)
+
+
+class Standardize(InputTransform):
+    """Give each column the training mean 0 and the training standard deviation 1.
+
+    Parameters
+    ----------
+    width : int
+        Number of input columns.
+
+    Raises
+    ------
+    ValueError
+        At ``calibrate``, if a column is constant over the training rows.
+    """
+
+    def __init__(self, width: int):
+        super().__init__(width)
+        self.register_buffer("mean", torch.zeros(width))
+        self.register_buffer("std", torch.ones(width))
+
+    def calibrate(self, x: Tensor) -> None:
+        """Freeze the training mean and standard deviation of each column."""
+        _check_spread(self, x)
+        self.mean.copy_(x.mean(0))
+        self.std.copy_(x.std(0))
+
+    def forward(self, x: Tensor) -> Tensor:
+        """Give ``(x - mean) / std``."""
+        return (x - self.mean) / self.std

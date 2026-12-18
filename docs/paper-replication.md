@@ -23,7 +23,7 @@ replay. So every seed here is a repository choice.
 |---|---|---|
 | latent | standard logistic, shifts added on the continuous scale, subtracted for ordinal $P(Y \le k) = \sigma(\vartheta_k - s)$ | same ([notation.md](notation.md)) |
 | Bernstein basis | `len_theta` unconstrained coefficients, `to_theta` softplus-cumsum, domain → [0, 1] with tangent-linear extrapolation outside; the domain comes from the train 5 %/95 % quantiles in the triangle scripts (`quantile(..., c(0.05, 0.95))`) and from min/max in the comparison scripts (`scale_df`) | zuko Bernstein, `n_coeffs` unconstrained (zuko ties two control points on, so `n_coeffs=20` is order 21 against the reference's order 19; the free-parameter count is what matches), domain = train `range_q`/1−`range_q` quantiles → [−5, 5], linear extrapolation. Triangle: `range_q: 0.05`, a match up to the reparametrization. VACA and CAREFL: `range_q: 0`, the reference's min/max |
-| networks | triangle scripts `create_param_net` with `hidden_features = c(2, 25, 25, 2)` continuous and `c(2, 2, 2, 2)` mixed, sigmoid (the ReLU line is commented out); the vector reads as in/out dims around the hidden stack, so the hidden layers are (25, 25) and (2, 2). Comparison scripts `make_model`: `dense(10, tanh) → dense(100, tanh) → dense(len_theta)`, one net per node | `units` and `activation` set per variant to exactly those stacks. The package defaults in [code-map.md](code-map.md) replicate the PyTorch reference `buehlpa/TramDag` instead and are not the paper's nets |
+| networks | triangle scripts `create_param_net` with `hidden_features = c(2, 25, 25, 2)` continuous and `c(2, 2, 2, 2)` mixed, sigmoid (the ReLU line is commented out); the vector reads as in/out dims around the hidden stack, so the hidden layers are (25, 25) and (2, 2). Comparison scripts `make_model`: `dense(10, tanh) → dense(100, tanh) → dense(len_theta)`, one net per node | `units` and `activation` in `net_kwargs` set per variant to exactly those stacks. The package defaults in [code-map.md](code-map.md) replicate the PyTorch reference `buehlpa/TramDag` instead and are not the paper's nets |
 | init | triangle scripts: `LinearMasked` layers with Keras `random_normal` (N(0, 0.05²)) on weights and biases, the LS `beta` layer included; comparison scripts: `layer_dense` default, glorot-uniform weights and zero biases | `init: normal` (triangle) and `init: glorot` (VACA/CAREFL) through `CausalFlowDAG(init=)`; torch's default init is the framework default, and under the full-batch protocol the init decides the fit (see VACA) |
 | optimizer | Keras Adam, eps 1e-7 | torch Adam, eps 1e-8; measured: no effect (VACA identical to four digits) |
 | calibrated start | none | `marginal_init: true` for the two triangle LS models, `atan-cs` and `exp-cs`, deviation D4 below; off where it moves the endpoint (`linear-cs`, `sin-cs`) and impossible for the `range_q: 0` domain of VACA and CAREFL. Calibration without the flag never touches the weights |
@@ -62,14 +62,14 @@ Bernstein, the CS net hidden (25, 25) with sigmoid.
 | coefficient read-out | after every epoch (Keras loop) | `fit(callbacks=)`, every epoch |
 
 The scripts follow the R code in these points. Each epoch shuffles one
-compiled model, so one continuous optimizer run fits it. No term has an
-`input_transform`, so the nets read raw parents. The Bernstein domain comes from
-the train 5 %/95 % quantiles. The fit keeps the final weights. The `linear-cs`
-variant is the misspecified case of App. C.3.3 (Fig. 17): the DGP effect is
-linear, and the complex shift must recover the straight line instead of bending
-to follow the sample. `atan-cs` is the headline complex-shift run (Fig. 7, 15,
-16). `sin-cs` shows that the recovery is not specific to atan, and its grid
-covers x2 ∈ [−1, 0], the half period that Fig. 18 plots.
+compiled model, so one continuous optimizer run fits it. No network term has
+an `input_transform`, so the nets read raw parents. The Bernstein domain comes
+from the train 5 %/95 % quantiles. The fit keeps the final weights. The
+`linear-cs` variant is the misspecified case of App. C.3.3 (Fig. 17): the DGP
+effect is linear, and the complex shift must recover the straight line instead
+of bending to follow the sample. `atan-cs` is the headline complex-shift run
+(Fig. 7, 15, 16). `sin-cs` shows that the recovery is not specific to atan,
+and its grid covers x2 ∈ [−1, 0], the half period that Fig. 18 plots.
 
 **Results**
 
@@ -164,7 +164,7 @@ a looser tolerance.
 | lr | 0.001 | 0.001 |
 | batch | full batch (one `apply_gradients` per epoch) | 2500 = n_train |
 | schedule | the plateau rule above | the same rule per node, deviation D5 |
-| input scaling | `scale_df`: everything min-max to [0, 1] | `input_transform: minmax` on the CI terms |
+| input scaling | `scale_df`: everything min-max to [0, 1] | `input_transform: MinMax` on the CI terms |
 | Bernstein domain | train min/max (`scale_df`) | train min/max (`range_q: 0`), as in CAREFL |
 | n_compare | (none) | 50000 |
 

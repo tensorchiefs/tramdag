@@ -50,18 +50,18 @@ paper_protocol: &paper_protocol
       caption: The counterfactual PMF of x3 averaged over the scored rows, the flow's abduction draws against the analytic law.
 
 x1: &x1
-  kind: continuous
+  node: ContinuousNode
   terms:
-  - {term: I, parents: [], options: {transform: bernstein, transform_kwargs: {n_coeffs: 20}}}
+  - {term: I, parents: [], options: {transform: Bernstein, transform_kwargs: {n_coeffs: 20}}}
 
 x2: &x2
-  kind: continuous
+  node: ContinuousNode
   terms:
-  - {term: I, parents: [], options: {transform: bernstein, transform_kwargs: {n_coeffs: 20}}}
+  - {term: I, parents: [], options: {transform: Bernstein, transform_kwargs: {n_coeffs: 20}}}
   - {term: LS, parents: [x1], options: {}}
 
 x3_ls: &x3_ls
-  kind: ordinal
+  node: OrdinalNode
   levels: 4
   terms:
   - {term: I, parents: [], options: {}}
@@ -69,12 +69,12 @@ x3_ls: &x3_ls
   - {term: LS, parents: [x2], options: {}}
 
 x3_cs: &x3_cs
-  kind: ordinal
+  node: OrdinalNode
   levels: 4
   terms:
   - {term: I, parents: [], options: {}}
   - {term: LS, parents: [x1], options: {}}
-  - {term: CS, parents: [x2], options: {units: [2, 2], activation: sigmoid, batch_norm: false, input_transform: null}}
+  - {term: CS, parents: [x2], options: {net: tramdag.networks.MLP, input_transform: null, net_kwargs: {units: [2, 2], activation: Sigmoid, batch_norm: false}}}
 
 variants:
   linear-ls:

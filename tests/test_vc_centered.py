@@ -20,10 +20,10 @@ import pytest
 import torch
 
 from tramdag import CS, LS, VC, CausalFlowDAG, ContinuousNode, I, OrdinalNode
-from tramdag.spec import spec_from_dict, spec_to_dict, validate_and_sort
+from tramdag.spec import encode, spec_from_dict, spec_to_dict, validate_and_sort
 
 # %% global variables ------------------------------------------------------------------
-T_SPEC = {"X": ContinuousNode(I(transform="affine")), "T": OrdinalNode(2, LS("X"))}
+T_SPEC = {"X": ContinuousNode(I(transform="Affine")), "T": OrdinalNode(2, LS("X"))}
 
 
 # %% private functions -----------------------------------------------------------------
@@ -63,7 +63,7 @@ def _fit(spec, df, epochs=250):
 # %% public functions ------------------------------------------------------------------
 def test_propensity_validation():
     spec = {"D": ContinuousNode(), "Y": ContinuousNode(VC(propensity="ps", t="D"))}
-    with pytest.raises(ValueError, match="binary ordinal"):
+    with pytest.raises(TypeError, match="binary ordinal"):
         validate_and_sort(spec)
     chained = {
         "X": ContinuousNode(),
@@ -103,9 +103,9 @@ def test_no_propensity_is_bit_identical_to_plain_vc(vc_hetero):
 
     def fit_with(term):
         spec = {
-            "X1": ContinuousNode(I(transform="affine")),
-            "X2": ContinuousNode(I(transform="affine")),
-            "X3": ContinuousNode(I(transform="affine")),
+            "X1": ContinuousNode(I(transform="Affine")),
+            "X2": ContinuousNode(I(transform="Affine")),
+            "X3": ContinuousNode(I(transform="Affine")),
             "T": OrdinalNode(2, LS("X1") + LS("X2")),
             "Y": ContinuousNode(CS("X1", "X2", "X3") + term),
         }
@@ -159,7 +159,7 @@ def test_gradient_isolation(confounded):
     flow.fit(df.assign(ps=_oof_propensity(df)[0]), epochs=3, seed=0)
     flow.zero_grad()
     vals = flow._tensorize(df)
-    (-flow._node_log_prob(vals)["Y"].mean()).backward()
+    (-flow._compute_node_log_prob(vals)["Y"].mean()).backward()
     for p in flow.nodes["T"].parameters():
         assert p.grad is None or float(p.grad.abs().max()) == 0.0
     assert any(
@@ -186,14 +186,14 @@ def test_do_recomputes_centered_regressor(confounded):
     np.testing.assert_allclose(u1 - u0, beta, rtol=0, atol=1e-5)
 
     vals = flow._tensorize(fresh.assign(T=0.0))
-    feats = flow._features(vals)
+    feats = encode(flow.spec, vals)
     nd = flow.nodes["Y"]
     e = flow.pmf(fresh, "T")[:, 1]
     with torch.no_grad():
-        _, s_live = nd.theta_shift(
-            feats | flow._side_feats(nd, vals, len(fresh)), len(fresh)
-        )
-        _, s_zero = nd.theta_shift(feats | {"ps": torch.zeros(len(fresh))}, len(fresh))
+        live = {"ps": flow._inputs(nd, feats, len(fresh))["ps"]}
+        _, s_live = nd(feats | live, len(fresh))
+        zero = {"ps": torch.zeros(len(fresh))}
+        _, s_zero = nd(feats | zero, len(fresh))
     np.testing.assert_allclose((s_live - s_zero).numpy(), -beta * e, atol=1e-5)
 
     u = flow.abduct(fresh, seed=0)
@@ -201,8 +201,8 @@ def test_do_recomputes_centered_regressor(confounded):
     u_back = flow.abduct(cf.assign(T=1.0), seed=0)["Y"].values
     np.testing.assert_allclose(u_back, u["Y"].values, atol=1e-3)
 
-    with pytest.raises(RuntimeError, match="propensity"):
-        nd.theta_shift(feats, len(fresh))
+    with pytest.raises(KeyError, match="ps"):
+        nd(feats, len(fresh))
 
 
 def test_dandl_centering_reduces_bias(confounded):
@@ -267,7 +267,7 @@ def test_centered_fit_with_managed_validation(confounded):
     df = confounded["draw"](800, 3)
     val = confounded["draw"](300, 30)
     flow = CausalFlowDAG(_misspecified_spec(True), seed=0)
-    stops = defaultdict(EarlyStopping)
+    stops = defaultdict(lambda: [EarlyStopping()])
     flow.fit(
         df.assign(ps=_oof_propensity(df)[0]),
         epochs=8,
@@ -277,8 +277,8 @@ def test_centered_fit_with_managed_validation(confounded):
     )
     assert len(flow.history["val"]) == 8
     for name, nll in flow.nll(val).items():
-        assert np.isfinite(stops[name].best_nll)
-        assert nll == pytest.approx(stops[name].best_nll, rel=1e-6)
+        assert np.isfinite(stops[name][0].best_nll)
+        assert nll == pytest.approx(stops[name][0].best_nll, rel=1e-6)
 
 
 def test_stray_propensity_column_is_ignored_on_an_uncentered_fit(confounded):

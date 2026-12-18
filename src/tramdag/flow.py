@@ -10,6 +10,7 @@ that only read fitted weights live in ``readouts.py``.
 from __future__ import annotations
 
 import copy
+from collections.abc import Callable
 from pathlib import Path
 
 import numpy as np
@@ -17,31 +18,30 @@ import pandas as pd
 import torch
 from torch import Tensor, nn
 
-from . import scores
-from .fitting import FitMixin
-from .modules import ComplexShiftModule, ShiftModule
+from .fitting import FitMixin, map_chunks, seeded
+from .modules import LinearShiftModule
+from .networks import MLP
 from .nodes import (
     Node,
     check_columns,
     check_level_values,
-    load_weights,
-    schema_entry,
-    seeded,
     tensorize,
     write_checkpoint,
 )
 from .readouts import ReadoutsMixin
 from .spec import (
+    ContinuousNode,
     NodeSpec,
+    OrdinalNode,
+    SourceNode,
+    encode,
+    encode_batch,
     node_parents,
     spec_from_dict,
     spec_to_dict,
     validate_and_sort,
 )
-from .transforms import (
-    StandardLogistic,
-    ordinal_pmf,
-)
+from .transforms import sample_logistic
 
 # %% global variables ------------------------------------------------------------------
 __all__ = ["CausalFlowDAG"]
@@ -60,14 +60,26 @@ def _init_linear(m: nn.Linear, init: str) -> None:
             nn.init.normal_(m.bias, std=0.05)
 
 
+def _list_drawn_layers(node: Node) -> list[nn.Linear]:
+    """List the linear layers that ``init=`` re-draws: every ``MLP``'s and ``LS``'s."""
+    return [
+        layer
+        for m in node.modules()
+        if isinstance(m, MLP | LinearShiftModule)
+        for layer in m.modules()
+        if isinstance(layer, nn.Linear)
+    ]
+
+
 # %% public classes --------------------------------------------------------------------
 class CausalFlowDAG(FitMixin, ReadoutsMixin, nn.Module):
     """A causal normalizing flow defined by a DAG specification.
 
     Parameters
     ----------
-    spec : dict[str, NodeSpec]
-        The DAG specification, ``{name: ContinuousNode | OrdinalNode}``.
+    spec : dict[str, NodeSpec | SourceNode]
+        The DAG specification, ``{name: ContinuousNode | OrdinalNode}``, and
+        the sources, ``{name: SourceNode}``, that the terms read.
     device : str, optional
         Torch device, by default ``"cpu"``.
     seed : int | None, optional
@@ -78,23 +90,31 @@ class CausalFlowDAG(FitMixin, ReadoutsMixin, nn.Module):
         seed, the weights come from torch's global RNG. ``fit``,
         ``fit_jointly``, ``sample`` and ``abduct`` take their own ``seed=``.
     init : str, optional
-        Weight initialization of every linear layer (the LS weights and the
-        CI/CS/VC networks): ``"torch"`` (default, ``nn.Linear``'s
-        Kaiming-uniform), ``"glorot"`` (glorot-uniform weights, zero biases)
-        or ``"normal"`` (N(0, 0.05^2) weights and biases). A VC head's
-        output layer stays zero either way. Stored in the checkpoint.
+        Weight initialization of the linear layers that tramdag builds:
+        ``"torch"`` (default, ``nn.Linear``'s Kaiming-uniform),
+        ``"glorot"`` (glorot-uniform weights, zero biases) or ``"normal"``
+        (N(0, 0.05^2) weights and biases). It re-draws the layers of every
+        [`MLP`][tramdag.networks.MLP], also of an ``MLP`` inside a user
+        network, and the ``LS`` weight. Every other layer keeps torch's init
+        or its pretrained weights. A VC head's output layer stays zero either
+        way. Stored in the checkpoint.
     zero_shift_networks : bool, optional
-        Zero the output layer of every ``CS`` network after ``init``, so
-        each shift starts at 0, by default ``False``. It draws no random
-        numbers, so the other weights stay those of the seed. A ``VC`` head
-        starts at zero anyway. Not stored: a checkpoint holds the weights.
+        Call ``zero_shift()`` of every shift term after ``init``, by default
+        ``False``. A ``CS`` then calls ``zero_output()`` of its network, so
+        each shift starts at 0; a user network without that method fails
+        with an ``AttributeError``. It draws no random numbers, so the other
+        weights stay those of the seed. A ``VC`` head starts at zero anyway.
+        Not stored: a checkpoint holds the weights.
 
     Attributes
     ----------
     nodes : nn.ModuleDict
         One [`Node`][tramdag.nodes.Node] per variable, in topological order.
     order : list[str]
-        The node names in topological order.
+        The node names in topological order, without the sources.
+    sources : dict[str, SourceNode]
+        The sources of the spec, by name. Every query frame and
+        ``sample(sources=)`` carries their columns.
     history : dict
         The nodes' fit histories, see
         [`history`][tramdag.flow.CausalFlowDAG.history].
@@ -117,14 +137,14 @@ class CausalFlowDAG(FitMixin, ReadoutsMixin, nn.Module):
             )
         self.spec = copy.deepcopy(spec)
         self.order = validate_and_sort(spec)
+        self.sources = {n: e for n, e in self.spec.items() if isinstance(e, SourceNode)}
         self.init = init
         self.nodes = nn.ModuleDict(
-            {name: self._build_node(name, seed) for name in self.order}
+            {
+                name: self._build_node(name, seed, zero_shift_networks)
+                for name in self.order
+            }
         )
-        if zero_shift_networks:
-            for m in self.modules():
-                if isinstance(m, ComplexShiftModule):
-                    nn.init.zeros_(m.net[-1].weight)
         self.meta: dict = {}
         self.to(device)
 
@@ -147,24 +167,25 @@ class CausalFlowDAG(FitMixin, ReadoutsMixin, nn.Module):
             raise ValueError(f"outcome needs exactly one sink, the DAG has {sinks!r}")
         return sinks[0]
 
-    def _schema(self, name: str) -> dict[str, str | int]:
-        """Give a node's parent schema, ``{parent: "continuous" | n_levels}``."""
-        return {p: schema_entry(self.spec[p]) for p in node_parents(self.spec[name])}
-
-    def _build_node(self, name: str, seed: int | None) -> Node:
+    def _build_node(
+        self, name: str, seed: int | None, zero_shift_networks: bool
+    ) -> Node:
         """Build and initialize one node from ``(seed, name)``.
 
-        Without a seed the node draws from torch's global stream.
+        The node reads its parents and sources through their kinds in the
+        spec. Without a seed the node draws from torch's global stream. With
+        ``zero_shift_networks``, every shift starts at 0.
         """
         with seeded(seed, name):
-            node = Node(name, self.spec[name], self._schema(name))
+            node = Node(name, self.spec[name], self.spec)
             if self.init != "torch":
-                for m in node.modules():
-                    if isinstance(m, nn.Linear):
-                        _init_linear(m, self.init)
-                for m in node.modules():
-                    if isinstance(m, ShiftModule):
-                        m.post_init()
+                for layer in _list_drawn_layers(node):
+                    _init_linear(layer, self.init)
+                for m in node.shifts.values():
+                    m.post_init()
+        if zero_shift_networks:
+            for m in node.shifts.values():
+                m.zero_shift()
         return node
 
     @property
@@ -182,142 +203,148 @@ class CausalFlowDAG(FitMixin, ReadoutsMixin, nn.Module):
         return next(self.parameters()).dtype
 
     def _tensorize(
-        self,
-        df: pd.DataFrame,
-        cols: list[str] | tuple[str, ...] | None = None,
-        *,
-        levels: bool = True,
+        self, df: pd.DataFrame, cols: list[str] | tuple[str, ...] | None = None
     ) -> dict[str, Tensor]:
         """DataFrame columns -> one ``(n,)`` tensor each, in the model dtype.
 
-        ``cols=None`` takes every node, in topological order. ``levels=False``
-        skips the ordinal level check, for a frame of *latents* whose columns
-        carry node names but real values.
+        ``cols=None`` takes every node, in topological order, and then the
+        sources.
 
         Raises
         ------
         KeyError
-            If the frame lacks one of the columns, by name. A spec/data
-            mismatch would otherwise surface deep inside a tensor op.
+            If the frame lacks one of the columns, by name.
         ValueError
-            If an ordinal column is not a level index of its node. The
-            one-hot encoding would otherwise truncate 1.5 to level 1 in
-            silence, or fail inside ``one_hot`` without naming the node.
+            If an ordinal column is not a level index of its node.
         """
-        cols = self.order if cols is None else cols
-        ordinal = {n: nd.levels for n, nd in self.nodes.items() if nd.kind == "ordinal"}
-        return tensorize(df, cols, ordinal if levels else {}, self._dtype, self.device)
+        cols = [*self.order, *self.sources] if cols is None else cols
+        return tensorize(df, cols, self.spec, self._dtype, self.device)
 
     def _to_frame(self, values: dict[str, Tensor], index=None) -> pd.DataFrame:
         """Tensors -> DataFrame; an ordinal column goes back as a level index."""
         out = {}
         for k, v in values.items():
-            arr = v.cpu().numpy()
-            out[k] = arr.astype(np.int64) if self.nodes[k].kind == "ordinal" else arr
+            ordinal = isinstance(self.spec[k], OrdinalNode)
+            out[k] = v.cpu().numpy().astype(np.int64) if ordinal else v.cpu().numpy()
         return pd.DataFrame(out, index=index)
 
-    def _generator(self, seed: int | None) -> torch.Generator | None:
+    def _make_generator(self, seed: int | None) -> torch.Generator | None:
         """Give a seeded generator on this flow's device, or None for unseeded."""
         if seed is None:
             return None
         return torch.Generator(device=self.device).manual_seed(seed)
 
-    def _node(self, name: str) -> Node:
+    def _find_node(self, name: str) -> Node:
         """Look a node up by name, with the same error everywhere."""
         if name not in self.nodes:
             raise KeyError(f"unknown node {name!r}")
         return self.nodes[name]
 
     def _check_do(self, do: dict[str, float]) -> None:
-        """Refuse an unknown ``do`` node or an ordinal value off the levels."""
+        """Refuse a source, an unknown node or an ordinal value off the levels."""
         for name, value in do.items():
-            if self._node(name).kind == "ordinal":
-                check_level_values(name, [value], self.spec[name].levels)
+            if name in self.sources:
+                raise ValueError(
+                    f"do cannot set the source {name!r}; change its column in "
+                    "the sources frame instead"
+                )
+            spec = self._find_node(name).spec
+            if isinstance(spec, OrdinalNode):
+                check_level_values(name, [value], spec.levels)
 
-    def _features(self, values: dict[str, Tensor]) -> dict[str, Tensor]:
-        return {
-            name: self.nodes[name].encode(v)
-            for name, v in values.items()
-            if name in self.spec
-        }
+    def _encode(self, chunk: dict[str, Tensor], nodes: list[Node]) -> dict[str, Tensor]:
+        """Give the columns of a chunk that a query of ``nodes`` reads, encoded.
 
-    def _theta_shift(
-        self, nd: Node, feats: dict[str, Tensor], values: dict[str, Tensor], n: int
-    ) -> tuple[Tensor, Tensor]:
-        """Evaluate one node's transform parameters and shift.
-
-        The side columns join here, so every query that reaches a node's
-        parameters gets them. A query that composed the call itself would drop
-        a centered term's propensity column by omission, which is the failure
-        ``VaryingCoefficientModule`` has to catch at run time.
-
-        ``feats`` is passed in rather than derived, because a caller looping
-        over the nodes encodes the parents once for all of them.
+        Each column goes through the ``encode`` of its kind once, so a source
+        loads once for every node that reads it, and a source that no queried
+        node reads does not load. A side column, such as a propensity, stays
+        raw.
         """
-        return nd.theta_shift(feats | self._side_feats(nd, values, n), n)
+        kinds = {c: self.spec[c] for c in self._list_query_columns(nodes)}
+        side = {c for nd in nodes for c in nd.side_columns}
+        return encode_batch(kinds, side, chunk)
 
-    def _side_feats(
-        self, nd: Node, values: dict[str, Tensor], n: int
-    ) -> dict[str, Tensor]:
-        """Give the node's side columns: frozen from ``values``, else live.
+    def _inputs(self, nd: Node, x: dict[str, Tensor], n: int) -> dict[str, Tensor]:
+        """Give the node's view of the encoded columns ``x``, with live side columns.
 
-        Training frames carry them as ordinary columns; queries recompute
-        them from the fitted flow (``ShiftModule._live_side``).
+        A side column that ``x`` lacks takes its live value from the node
+        that gives it: the propensity of a centered ``VC`` is
+        ``sigmoid(shift - theta[:, 0])`` of the fitted treatment node,
+        detached, at the current parent values. So ``do``-mutilated sampling
+        centers with the intervened ``t``. The spec refuses chained centering,
+        so the treatment has no side column.
         """
-        out = {}
-        for m in nd.shifts.values():
-            cols = m._side_columns()
-            if all(c in values for c in cols):
-                out.update({c: values[c] for c in cols})
-            else:
-                out.update(m._live_side(self, values, n))
+        out = {c: x[c] for c in (*nd.kinds, *nd.side_columns) if c in x}
+        for col, t in nd.side_columns.items():
+            if col not in out:
+                treatment = self.nodes[t]
+                with torch.no_grad():
+                    theta, shift = treatment(self._inputs(treatment, x, n), n)
+                    out[col] = torch.sigmoid(shift - theta[:, 0])
         return out
 
-    def _query_side_columns(self, nd: Node) -> list[str]:
-        """List the extra columns a query needs to recompute live side inputs.
+    def _list_query_columns(self, nodes: list[Node]) -> list[str]:
+        """Name the columns that a query of ``nodes`` reads.
 
-        These are the columns beyond ``nd.parents``: the parents of the
-        treatment nodes (which cannot be centered themselves, so one level
-        is all there is).
+        These are the parents and sources of each node, and those of each
+        node that gives a live side column.
         """
-        cols = [p for m in nd.shifts.values() for p in m._extra_columns(self)]
-        return [c for c in dict.fromkeys(cols) if c not in nd.parents]
+        givers = [self.nodes[t] for nd in nodes for t in nd.side_columns.values()]
+        return list(dict.fromkeys(c for nd in [*nodes, *givers] for c in nd.kinds))
 
-    @torch.no_grad()
-    def _propensity(self, nd: Node, values: dict[str, Tensor], n: int) -> Tensor:
-        r"""Give $P(\text{node} = 1 \mid \mathrm{pa})$ for a binary ordinal treatment.
+    def _map_rows(
+        self,
+        fn: Callable[[dict[str, Tensor], dict[str, Tensor], int], object],
+        values: dict[str, Tensor],
+        nodes: list[Node],
+        batch_size: int | None,
+        n: int | None = None,
+    ) -> Tensor | tuple | dict:
+        """Run ``fn(chunk, x, m)`` on chunks of ``batch_size`` rows; join them.
 
-        $P(x \le 0) = \sigma(\vartheta_0 - s)$, so the answer is
-        $\sigma(s - \vartheta_0)$. No side columns: chained centering is refused
-        by the spec, so a treatment node never carries a centered term itself.
+        ``x`` holds the columns of the chunk of ``m`` rows that a query of
+        ``nodes`` reads, encoded ([`_encode`][]). ``n`` gives the row count
+        when ``values`` is empty.
         """
-        theta, shift = nd.theta_shift(nd.features(values), n)
-        return torch.sigmoid(shift - theta[:, 0])
+        n = len(next(iter(values.values()))) if n is None else n
+        return map_chunks(
+            lambda chunk, m: fn(chunk, self._encode(chunk, nodes), m),
+            values,
+            n,
+            batch_size,
+        )
 
-    def _conditional(
-        self, df: pd.DataFrame, node: str, do: dict[str, float] | None
-    ) -> tuple[Node, Tensor, Tensor, int]:
-        """Evaluate one node's conditional at the rows of ``df``.
+    def _evaluate_conditional(
+        self,
+        df: pd.DataFrame,
+        node: str,
+        do: dict[str, float] | None,
+        batch_size: int | None,
+        then: Callable[[Tensor, Tensor], Tensor],
+    ) -> Tensor:
+        """Evaluate one node's conditional at the rows of ``df``, in chunks.
 
         ``do`` overrides columns before the parents are read, which is what
-        makes [`pmf`][] and [`density`][] interventional. Gives the node,
-        its transform parameters, its shift and the row count.
+        makes [`pmf`][] and [`density`][] interventional. ``then`` maps the
+        node's transform parameters and shift of a chunk to its rows of the
+        result.
         """
-        nd = self._node(node)
+        nd = self._find_node(node)
         do = do or {}
         self._check_do(do)
-        columns = list(nd.parents) + self._query_side_columns(nd)
+        columns = self._list_query_columns([nd])
         for name in do:
             if name not in columns:
                 raise ValueError(
                     f"do key {name!r} is not a parent of node {node!r}; "
-                    f"its parents are {columns!r}"
+                    f"its parents are {list(nd.parents)!r}"
                 )
-        df = df.assign(**do)
-        n = len(df)
-        values = self._tensorize(df, columns)
-        theta, shift = self._theta_shift(nd, nd.features(values), values, n)
-        return nd, theta, shift, n
+        values = self._tensorize(df.assign(**do), columns)
+
+        def compute_chunk(chunk: dict, x: dict, m: int) -> Tensor:
+            return then(*nd(self._inputs(nd, x, m), m))
+
+        return self._map_rows(compute_chunk, values, [nd], batch_size, len(df))
 
     def _calibrate(
         self,
@@ -348,10 +375,11 @@ class CausalFlowDAG(FitMixin, ReadoutsMixin, nn.Module):
             raise
         return self
 
-    def _node_log_prob(
+    def _compute_node_log_prob(
         self,
         values: dict[str, Tensor],
         nodes: list[str] | None = None,
+        batch_size: int | None = None,
     ) -> dict[str, Tensor]:
         """Compute the per-node log-likelihood contributions.
 
@@ -361,39 +389,49 @@ class CausalFlowDAG(FitMixin, ReadoutsMixin, nn.Module):
             Raw node values, keyed by node name, each shape ``(n,)``.
         nodes : list[str] | None, optional
             Restrict the computation to these nodes. A subset is exact
-            because the per-node losses
-            are independent. ``None`` (default) computes every node.
+            because the per-node losses are independent. ``None`` (default)
+            computes every node.
+        batch_size : int | None, optional
+            Rows per chunk; ``None`` (default) runs all rows at once.
 
         Returns
         -------
         dict[str, Tensor]
             One log-likelihood tensor per node, each shape ``(n,)``.
         """
-        feats = self._features(values)
-        n = next(iter(values.values())).shape[0]
-        out = {}
-        for name in self.order if nodes is None else nodes:
-            nd = self.nodes[name]
-            theta, shift = self._theta_shift(nd, feats, values, n)
-            out[name] = nd.log_prob(theta, shift, values[name])
-        return out
+        nds = [self.nodes[name] for name in (self.order if nodes is None else nodes)]
+
+        def compute_chunk(chunk: dict, x: dict, m: int) -> dict[str, Tensor]:
+            return {
+                nd.name: nd.row_log_prob(chunk, self._inputs(nd, x, m)) for nd in nds
+            }
+
+        return self._map_rows(compute_chunk, values, nds, batch_size)
 
     @torch.no_grad()
     def log_prob(
-        self, df: pd.DataFrame, *, nodes: list[str] | None = None
+        self,
+        df: pd.DataFrame,
+        *,
+        nodes: list[str] | None = None,
+        batch_size: int | None = None,
     ) -> np.ndarray:
         """Compute the joint log-likelihood per row.
 
         Parameters
         ----------
         df : pd.DataFrame
-            Observations, one column per node.
+            Observations, one column per node and per source.
         nodes : list[str] | None, optional
             Sum only these nodes' contributions. A subset is exact, because
             the per-node losses are independent: ``nodes=["Y"]`` is the
             conditional log-likelihood of ``Y`` given its parents, per row,
             in log space (safer than the log of [`pmf`][], which
             underflows in the tail). ``None`` (default) is the joint.
+        batch_size : int | None, optional
+            Rows per chunk, so a source loads at most this many IDs at once.
+            ``None``, the default, runs all rows at once. The rows of the
+            result do not depend on it.
 
         Returns
         -------
@@ -410,25 +448,31 @@ class CausalFlowDAG(FitMixin, ReadoutsMixin, nn.Module):
         if nodes is not None and not nodes:
             raise ValueError("nodes=[] sums nothing; omit it for the joint")
         for name in nodes or ():
-            self._node(name)
-        per_node = self._node_log_prob(self._tensorize(df), nodes)
+            self._find_node(name)
+        per_node = self._compute_node_log_prob(self._tensorize(df), nodes, batch_size)
         return torch.stack(list(per_node.values()), dim=0).sum(dim=0).cpu().numpy()
 
     @torch.no_grad()
-    def nll(self, df: pd.DataFrame) -> dict[str, float]:
+    def nll(
+        self, df: pd.DataFrame, *, batch_size: int | None = None
+    ) -> dict[str, float]:
         """Compute the mean negative log-likelihood per node (a diagnostic).
 
         Parameters
         ----------
         df : pd.DataFrame
-            Observations, one column per node.
+            Observations, one column per node and per source.
+        batch_size : int | None, optional
+            As in [`log_prob`][]. The mean runs over the joined rows.
 
         Returns
         -------
         dict[str, float]
             The mean NLL, keyed by node name.
         """
-        per_node = self._node_log_prob(self._tensorize(df))
+        per_node = self._compute_node_log_prob(
+            self._tensorize(df), batch_size=batch_size
+        )
         return {k: float(-v.mean()) for k, v in per_node.items()}
 
     @torch.no_grad()
@@ -439,13 +483,15 @@ class CausalFlowDAG(FitMixin, ReadoutsMixin, nn.Module):
         do: dict[str, float] | None = None,
         u: pd.DataFrame | None = None,
         seed: int | None = None,
+        sources: pd.DataFrame | None = None,
+        batch_size: int | None = None,
     ) -> pd.DataFrame:
         """Sample from the flow, with optional interventions.
 
         Parameters
         ----------
         n : int | None, optional
-            Number of samples. Ignored if ``u`` is given.
+            Number of samples. Ignored if ``u`` or ``sources`` is given.
         do : dict[str, float] | None, optional
             Interventions, as ``{node: value}``. An intervened node is
             clamped and its parent dependence removed (graph mutilation).
@@ -455,6 +501,13 @@ class CausalFlowDAG(FitMixin, ReadoutsMixin, nn.Module):
             counterfactual.
         seed : int | None, optional
             If given, seeds the latent draw. Ignored if ``u`` is given.
+        sources : pd.DataFrame | None, optional
+            Rows that hold the source columns, one draw per row. A flow with
+            sources requires it. With ``u``, its index must equal the index
+            of ``u``.
+        batch_size : int | None, optional
+            As in [`log_prob`][]. The latents are drawn for all rows first,
+            so a seeded draw does not depend on it.
 
         Returns
         -------
@@ -464,44 +517,88 @@ class CausalFlowDAG(FitMixin, ReadoutsMixin, nn.Module):
         Raises
         ------
         ValueError
-            If both ``n`` and ``u`` are omitted, or a ``do`` value of an
-            ordinal node is not a level index.
+            If ``n``, ``u`` and ``sources`` are all omitted, a flow with
+            sources gets no ``sources``, the indexes of ``u`` and ``sources``
+            differ, ``do`` names a source, or a ``do`` value of an ordinal
+            node is not a level index.
+        KeyError
+            If ``sources`` lacks a source column.
 
         Notes
         -----
         Under ``do``, a centered VC re-derives ``t_do - e_hat(x)``, so the
         features of a node are never cached. With ``u`` given, the result takes
-        the index of ``u``, so a counterfactual lines up with its factual row.
+        the index of ``u``, so a counterfactual lines up with its factual row;
+        with only ``sources`` given, the index of ``sources``. The draw holds
+        the sources of each row fixed; the model guide (docs/model.md) says
+        what that means.
         """
         do = do or {}
         self._check_do(do)
-        if u is not None:
-            n = len(u)
-            u_vals = self._tensorize(u, levels=False)
-        elif n is not None:
-            gen = self._generator(seed)
-            u_vals = {
-                name: StandardLogistic.sample((n,), device=self.device, generator=gen)
-                for name in self.order
-            }
-        else:
-            raise ValueError("sample() needs n or u")
+        n, index, values, u_vals = self._sample_inputs(n, u, seed, sources)
 
-        values: dict[str, Tensor] = {}
-        for name in self.order:
-            if name in do:
-                values[name] = torch.full(
-                    (n,), float(do[name]), dtype=self._dtype, device=self.device
-                )
-                continue
-            nd = self.nodes[name]
-            feats = nd.features(values)
-            theta, shift = self._theta_shift(nd, feats, values, n)
-            values[name] = nd.sample(theta, shift, u_vals[name])
-        return self._to_frame(values, index=None if u is None else u.index)
+        def compute_chunk(chunk: dict[str, Tensor], m: int) -> dict[str, Tensor]:
+            values = {c: chunk[c] for c in self.sources}
+            x = encode(self.sources, values)
+            for name in self.order:
+                nd = self.nodes[name]
+                if name in do:
+                    values[name] = torch.full(
+                        (m,), float(do[name]), dtype=self._dtype, device=self.device
+                    )
+                else:
+                    theta, shift = nd(self._inputs(nd, x, m), m)
+                    values[name] = nd.likelihood.sample(theta, shift, chunk[name])
+                x[name] = nd.spec.encode(values[name])
+            return {name: values[name] for name in self.order}
+
+        return self._to_frame(
+            map_chunks(compute_chunk, values | u_vals, n, batch_size), index
+        )
+
+    def _sample_inputs(
+        self,
+        n: int | None,
+        u: pd.DataFrame | None,
+        seed: int | None,
+        sources: pd.DataFrame | None,
+    ) -> tuple[int, pd.Index | None, dict[str, Tensor], dict[str, Tensor]]:
+        """Give the row count, the index, the source tensors and the latents.
+
+        The rows are those of ``u``, else of ``sources``, else ``n`` fresh
+        draws without an index.
+        """
+        if self.sources and sources is None:
+            raise ValueError(
+                f"this flow reads the sources {list(self.sources)}; "
+                "pass sample(sources=<frame>)"
+            )
+        if u is not None and sources is not None and not u.index.equals(sources.index):
+            raise ValueError("sample(): the index of sources must equal the index of u")
+        rows = u if u is not None else sources
+        if rows is not None:
+            n = len(rows)
+        elif n is None:
+            raise ValueError("sample() needs n, u or sources")
+        values = {} if sources is None else self._tensorize(sources, list(self.sources))
+        if u is not None:
+            u_vals = tensorize(u, self.order, {}, self._dtype, self.device)
+            return n, rows.index, values, u_vals
+        gen = self._make_generator(seed)
+        u_vals = {
+            name: sample_logistic((n,), device=self.device, generator=gen)
+            for name in self.order
+        }
+        return n, None if rows is None else rows.index, values, u_vals
 
     @torch.no_grad()
-    def abduct(self, df: pd.DataFrame, *, seed: int | None = None) -> pd.DataFrame:
+    def abduct(
+        self,
+        df: pd.DataFrame,
+        *,
+        seed: int | None = None,
+        batch_size: int | None = None,
+    ) -> pd.DataFrame:
         r"""Recover the latent variables ``u`` from observations (the abduction step).
 
         A continuous node inverts exactly: $u = h(x) + s$. This is
@@ -514,9 +611,12 @@ class CausalFlowDAG(FitMixin, ReadoutsMixin, nn.Module):
         Parameters
         ----------
         df : pd.DataFrame
-            Observations, one column per node.
+            Observations, one column per node and per source.
         seed : int | None, optional
             If given, seeds the truncated draw for the ordinal nodes.
+        batch_size : int | None, optional
+            As in [`log_prob`][]. The truncated draw runs over all rows after
+            the chunks, so a seeded draw does not depend on it.
 
         Returns
         -------
@@ -524,32 +624,46 @@ class CausalFlowDAG(FitMixin, ReadoutsMixin, nn.Module):
             The latents, one column per node, aligned with the rows of
             ``df``.
         """
-        gen = self._generator(seed)
+        gen = self._make_generator(seed)
         values = self._tensorize(df)
-        feats = self._features(values)
-        n = len(df)
+
+        def compute_chunk(chunk: dict, x: dict, m: int) -> dict[str, tuple]:
+            return {
+                name: nd(self._inputs(nd, x, m), m) for name, nd in self.nodes.items()
+            }
+
+        nodes = list(self.nodes.values())
+        conditionals = self._map_rows(compute_chunk, values, nodes, batch_size)
         u = {}
         for name in self.order:
-            nd = self.nodes[name]
-            theta, shift = self._theta_shift(nd, feats, values, n)
-            u[name] = nd.abduct(theta, shift, values[name], generator=gen)
+            theta, shift = conditionals[name]
+            u[name] = self.nodes[name].likelihood.abduct(
+                theta, shift, values[name], generator=gen
+            )
         return pd.DataFrame({k: v.cpu().numpy() for k, v in u.items()}, index=df.index)
 
     @torch.no_grad()
     def pmf(
-        self, df: pd.DataFrame, node: str, *, do: dict[str, float] | None = None
+        self,
+        df: pd.DataFrame,
+        node: str,
+        *,
+        do: dict[str, float] | None = None,
+        batch_size: int | None = None,
     ) -> np.ndarray:
         """Give the class probabilities of an ordinal node in closed form.
 
         Parameters
         ----------
         df : pd.DataFrame
-            Rows that supply the parent values of the node.
+            Rows that supply the parent and source values of the node.
         node : str
             Name of the ordinal node.
         do : dict[str, float] | None, optional
             Parent values ``{parent: value}``, set in ``df`` before the node
             reads its parents. A key that is not a parent raises.
+        batch_size : int | None, optional
+            As in [`log_prob`][].
 
         Returns
         -------
@@ -558,18 +672,23 @@ class CausalFlowDAG(FitMixin, ReadoutsMixin, nn.Module):
 
         Raises
         ------
+        TypeError
+            If ``node`` is not ordinal (use ``density``).
         ValueError
-            If ``node`` is continuous, or a ``do`` key is a node that is not
-            a parent.
+            If a ``do`` key is a node that is not a parent.
         KeyError
             If ``node`` or a ``do`` key is not a node.
         """
-        if self._node(node).kind != "ordinal":
-            raise ValueError(
+        nd = self._find_node(node)
+        if not isinstance(nd.spec, OrdinalNode):
+            raise TypeError(
                 f"pmf() requires an ordinal node, {node!r} is continuous; use density()"
             )
-        _, theta, shift, _ = self._conditional(df, node, do)
-        return ordinal_pmf(theta, shift).cpu().numpy()
+        return (
+            self._evaluate_conditional(df, node, do, batch_size, nd.likelihood.pmf)
+            .cpu()
+            .numpy()
+        )
 
     @torch.no_grad()
     def density(
@@ -579,6 +698,7 @@ class CausalFlowDAG(FitMixin, ReadoutsMixin, nn.Module):
         grid,
         *,
         do: dict[str, float] | None = None,
+        batch_size: int | None = None,
     ) -> np.ndarray:
         r"""Give the analytic conditional density of a continuous node on a grid.
 
@@ -590,7 +710,7 @@ class CausalFlowDAG(FitMixin, ReadoutsMixin, nn.Module):
         Parameters
         ----------
         df : pd.DataFrame
-            Rows that supply the parent values of the node.
+            Rows that supply the parent and source values of the node.
         node : str
             Name of the continuous node.
         grid : array-like
@@ -598,6 +718,9 @@ class CausalFlowDAG(FitMixin, ReadoutsMixin, nn.Module):
         do : dict[str, float] | None, optional
             Parent values ``{parent: value}``, set in ``df`` before the node
             reads its parents. A key that is not a parent raises.
+        batch_size : int | None, optional
+            As in [`log_prob`][]. A chunk also bounds the ``(rows, grid)``
+            pairs that one evaluation holds.
 
         Returns
         -------
@@ -606,51 +729,32 @@ class CausalFlowDAG(FitMixin, ReadoutsMixin, nn.Module):
 
         Raises
         ------
+        TypeError
+            If ``node`` is not continuous (use ``pmf``).
         ValueError
-            If ``node`` is ordinal (use ``pmf``), or a ``do`` key is a node
-            that is not a parent.
+            If a ``do`` key is a node that is not a parent.
         KeyError
             If ``node`` or a ``do`` key is not a node.
         """
-        if self._node(node).kind != "continuous":
-            raise ValueError(
+        nd = self._find_node(node)
+        if not isinstance(nd.spec, ContinuousNode):
+            raise TypeError(
                 f"density() requires a continuous node, {node!r} is ordinal; use pmf()"
             )
-        nd, theta, shift, n = self._conditional(df, node, do)
         y = torch.tensor(np.array(grid), dtype=self._dtype, device=self.device)
         m = y.numel()
-        log_p = nd.log_prob(
-            theta.repeat_interleave(m, 0), shift.repeat_interleave(m), y.repeat(n)
-        )
-        return log_p.exp().view(n, m).cpu().numpy()
 
-    @torch.no_grad()
-    def scores(self, df: pd.DataFrame, node: str) -> pd.DataFrame:
-        r"""Give the scores $\psi_i = \partial \ell_i / \partial \beta$.
+        def evaluate_on_grid(theta: Tensor, shift: Tensor) -> Tensor:
+            n = len(theta)
+            log_p = nd.likelihood.log_prob(
+                theta.repeat_interleave(m, 0), shift.repeat_interleave(m), y.repeat(n)
+            )
+            return log_p.exp().view(n, m)
 
-        The method form of [`node_scores`][tramdag.scores.node_scores], which
-        documents the arguments and the column naming.
-        """
-        return scores.node_scores(self, df, node)
-
-    @torch.no_grad()
-    def effect_modifier_scan(
-        self,
-        df: pd.DataFrame,
-        node: str,
-        *,
-        t: str,
-        candidates: list[str] | None = None,
-        column: str | None = None,
-    ) -> pd.DataFrame:
-        """Rank candidate effect modifiers with a fluctuation scan.
-
-        The method form of
-        [`effect_modifier_scan`][tramdag.scores.effect_modifier_scan], which
-        documents the method, the arguments and the result columns.
-        """
-        return scores.effect_modifier_scan(
-            self, df, node, t=t, candidates=candidates, column=column
+        return (
+            self._evaluate_conditional(df, node, do, batch_size, evaluate_on_grid)
+            .cpu()
+            .numpy()
         )
 
     def save(self, path: str | Path) -> None:
@@ -680,7 +784,9 @@ class CausalFlowDAG(FitMixin, ReadoutsMixin, nn.Module):
     def load(cls, path: str | Path, device: str = "cpu") -> CausalFlowDAG:
         """Restore a model from a checkpoint.
 
-        The nodes' ``history`` and ``flow.meta`` are refilled.
+        The nodes' ``history`` and ``flow.meta`` are refilled. The
+        construction is seeded, so it leaves torch's global RNG state as it
+        is.
 
         Parameters
         ----------
@@ -695,15 +801,9 @@ class CausalFlowDAG(FitMixin, ReadoutsMixin, nn.Module):
             The restored model, in eval mode.
         """
         ckpt = torch.load(path, map_location=device, weights_only=False)
-        with torch.random.fork_rng(devices=[]):
-            flow = cls(
-                spec_from_dict(ckpt["spec"]),
-                device=device,
-                init=ckpt["init"],
-            )
-        load_weights(flow, ckpt["state_dict"])
+        flow = cls(spec_from_dict(ckpt["spec"]), device, seed=0, init=ckpt["init"])
+        flow.load_state_dict(ckpt["state_dict"])
         for name, history in ckpt["history"].items():
-            flow.nodes[name].history = history
+            flow.nodes[name].history |= history
         flow.meta = ckpt["meta"]
-        flow.eval()
-        return flow
+        return flow.eval()

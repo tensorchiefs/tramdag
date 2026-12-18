@@ -60,10 +60,11 @@ Every variant carries the whole model and training recipe, deliberately
 verbose, so one variant reads top to bottom:
 
 - `spec:` is the full DAG in `tramdag.spec_from_dict` form. Per node it gives
-  `kind` (plus `levels` for ordinal) and one `{term, parents, options}` entry
-  per term. Every part of the model is a term option here: the transform,
-  `n_coeffs`, `range_q`, the network `units` and `activation`,
-  `input_transform`.
+  `node`, `levels` for an ordinal node, and one `{term, parents, options}`
+  entry per term. Every other part of the model is a term option here: the
+  transform, `n_coeffs`, `range_q`, the network class `net`, its
+  `input_transform` and its `net_kwargs` (`units`, `activation`,
+  `batch_norm`).
 - `flow_kwargs:` go verbatim to `CausalFlowDAG(spec, **flow_kwargs)`: `seed`
   and `init`.
 - `marginal_init:` says whether the fit also starts the simple intercepts at

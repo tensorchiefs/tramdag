@@ -1,14 +1,17 @@
-"""Numerics fingerprint: the bit-identity guard of ``src/``.
+"""Numerics fingerprint: the bit-identity guard of the fit loop and the queries.
 
 Fits two small flows, one tabular and one with an image source, with ``fit``
-and with ``fit_jointly``. It prints one hash of each state dict, one hash of
-its sorted tensor bytes without keys, the summed log-likelihood and, for the
-tabular flow, the sum of a seeded sample. ``fingerprint_baseline.txt`` holds
-the reference output. Every ``vals``, ``lp`` and
-``sample`` line must match it to the last digit. A keyed hash may differ
-only where a state-dict key moved.
+and with ``fit_jointly``. It also fits each flow of ``statedict_smoke.SPECS``
+and one with a centered ``VC`` with ``fit`` and validation, and the all-``LS``
+chain with ``fit_classical``. Per flow it records one hash of the state dict,
+one hash of its sorted tensor bytes without keys, the summed log-likelihood,
+the sum of a seeded sample and the sum of a seeded abduction.
 
-Usage:  uv run python tests/tools/fingerprint.py > /tmp/fingerprint.txt
+``fingerprint_baseline.txt`` holds the reference output. Its first line names
+the CPU and the torch build it was recorded on: the fits are bit-reproducible
+only there. ``tests/test_statedict_stability.py`` compares every line.
+
+Usage:  uv run python tests/tools/fingerprint.py > tests/tools/fingerprint_baseline.txt
 """
 
 # %% imports ---------------------------------------------------------------------------
@@ -19,11 +22,14 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import torch
+from statedict_smoke import SPECS
 
 from tramdag import (
     CI,
     CS,
     LS,
+    VC,
     CausalFlowDAG,
     ContinuousNode,
     I,
@@ -37,6 +43,12 @@ from tramdag.networks import CNN
 TABULAR = ["x1", "x2", "o", "y"]
 
 SOURCE = ["img", "x1", "y"]
+
+CENTERED_VC = {
+    "X1": ContinuousNode(),
+    "T": OrdinalNode(2, LS("X1")),
+    "Y": ContinuousNode(CS("X1") + VC("X1", t="T", propensity="ps")),
+}
 
 
 # %% private functions -----------------------------------------------------------------
@@ -101,10 +113,38 @@ def _record(out, label, flow, df):
     out[f"{label}/lp"] = float(flow.log_prob(df).sum())
 
 
+def _spec_frame(spec, n=200):
+    rng = np.random.default_rng(2)
+    return pd.DataFrame(
+        {
+            name: rng.integers(0, node.levels, size=n)
+            if isinstance(node, OrdinalNode)
+            else rng.normal(size=n)
+            for name, node in spec.items()
+        }
+    ).assign(ps=rng.uniform(0.2, 0.8, size=n))
+
+
+def _record_queries(out, label, flow, df):
+    _record(out, label, flow, df)
+    out[f"{label}/sample"] = float(flow.sample(50, seed=3).to_numpy().sum())
+    out[f"{label}/abduct"] = float(flow.abduct(df, seed=4).to_numpy().sum())
+
+
+def platform_id():
+    cpu = next(
+        line.split(":", 1)[1].strip()
+        for line in Path("/proc/cpuinfo").read_text().splitlines()
+        if line.startswith("model name")
+    )
+    return f"{cpu.replace(' ', '_')}/torch-{torch.__version__}"
+
+
 # %% public functions ------------------------------------------------------------------
 def fingerprint():
+    torch.set_num_threads(1)
     df, path = _frame()
-    out = {}
+    out = {"platform": platform_id()}
     for mode in ["fit", "fit_jointly"]:
         flow = CausalFlowDAG(_tabular_spec(), seed=0)
         getattr(flow, mode)(
@@ -117,6 +157,15 @@ def fingerprint():
             df[SOURCE], epochs=2, batch_size=64, seed=1, validation_split=0.2
         )
         _record(out, f"src/{mode}", flow, df[SOURCE])
+    for name, spec in {**SPECS, "vc_centered": lambda: CENTERED_VC}.items():
+        data = _spec_frame(spec())
+        flow = CausalFlowDAG(spec(), seed=0)
+        flow.fit(data, epochs=2, batch_size=32, seed=1, validation_split=0.2)
+        _record_queries(out, f"{name}/fit", flow, data)
+    data = _spec_frame(SPECS["ls_chain"]())
+    flow = CausalFlowDAG(SPECS["ls_chain"](), seed=0)
+    flow.fit_classical(data)
+    _record_queries(out, "ls_chain/fit_classical", flow, data)
     return out
 
 

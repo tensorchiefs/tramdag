@@ -82,10 +82,11 @@ class CNN(nn.Module):
     """Convolution blocks over one image, then a bias-free linear head.
 
     Each block is a convolution with ``kernel_size`` and same padding,
-    followed by a ``ReLU``. Global average pooling over the image axes
-    takes an image of any size. The head reads the pooled features joined
-    with the parents ``x``. The layers are built in this fixed order: the
-    blocks in ``convs``, then ``head``.
+    followed by a ``ReLU``. With ``pool`` above 1, a max pool of that size
+    follows each block and divides each image axis by ``pool``. Global
+    average pooling over the image axes takes an image of any size. The head
+    reads the pooled features joined with the parents ``x``. The layers are
+    built in this fixed order: the blocks in ``convs``, then ``head``.
 
     Parameters
     ----------
@@ -101,6 +102,9 @@ class CNN(nn.Module):
         Number of image axes: 2 for an image, 3 for a volume, by default 2.
     in_channels : int, optional
         Channels of the image, by default 1.
+    pool : int, optional
+        Size and stride of the max pool after each block; 1 for none, by
+        default 1.
     """
 
     def __init__(
@@ -111,6 +115,7 @@ class CNN(nn.Module):
         kernel_size: int = 3,
         dims: int = 2,
         in_channels: int = 1,
+        pool: int = 1,
     ):
         super().__init__()
         conv = getattr(nn, f"Conv{dims}d")
@@ -118,6 +123,8 @@ class CNN(nn.Module):
         width = in_channels
         for c in channels:
             layers += [conv(width, c, kernel_size, padding="same"), nn.ReLU()]
+            if pool > 1:
+                layers.append(getattr(nn, f"MaxPool{dims}d")(pool))
             width = c
         self.dims = dims
         self.convs = nn.Sequential(*layers)

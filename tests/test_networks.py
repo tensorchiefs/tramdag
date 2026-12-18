@@ -78,6 +78,26 @@ def test_cnn_takes_any_size_and_its_channel_axis(dims, shape, kwargs):
     assert torch.equal(net(torch.randn(5, 2), torch.randn(shape)), torch.zeros(5, 3))
 
 
+def test_cnn_pool_halves_each_axis_and_fits_a_planted_volume_signal():
+    """With ``pool=2`` two blocks turn ``8^3`` into ``2^3``, and the network
+    still fits ``y = 1.5 * mean voxel`` of 256 volumes.
+    """
+    torch.manual_seed(0)
+    levels = torch.rand(256, 1) * 2 - 1
+    volumes = levels[:, :, None, None] + 0.5 * torch.randn(256, 8, 8, 8)
+    y = 1.5 * volumes.mean(dim=(1, 2, 3))[:, None]
+    net = CNN(0, 1, channels=(4, 4), dims=3, pool=2)
+    assert net.convs(volumes[:, None]).shape == (256, 4, 2, 2, 2)
+    x = torch.zeros(256, 0)
+    opt = torch.optim.Adam(net.parameters(), lr=0.02)
+    for _ in range(300):
+        opt.zero_grad()
+        loss = ((net(x, volumes) - y) ** 2).mean()
+        loss.backward()
+        opt.step()
+    assert (net(x, volumes) - y).abs().max() < 0.2
+
+
 def test_mlp_builds_the_pinned_layer_order():
     """Hidden layers each get an optional batch norm and the activation; the
     output layer has no bias.

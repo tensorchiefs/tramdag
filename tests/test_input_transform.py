@@ -509,3 +509,23 @@ def test_a_constant_network_column_refuses_a_scale(scale):
         ValueError, match=r"column\(s\) \[0\].*constant.*input_transform"
     ):
         node.calibrate(df)
+
+
+def test_a_transform_leaves_the_one_hot_columns_of_an_ordinal_parent_raw():
+    """Standardize scales the continuous parent and passes the one-hot raw,
+    so a level absent from the training rows needs no spread.
+    """
+    df = _frame()[["x1"]].assign(o=np.arange(200) % 2 * 2.0)
+    spec = {
+        "x1": ContinuousNode(),
+        "o": OrdinalNode(3),
+        "y": ContinuousNode(CS("x1", "o", units=[4], input_transform="Standardize")),
+    }
+    node = Node("y", spec["y"], spec)
+    node.calibrate(df.assign(y=df["x1"]))
+    net_input = node.shifts["x1+o"].net_input
+    z, *_ = net_input(node.inputs(_tensors(df)), len(df))
+    x1 = torch.tensor(df["x1"].to_numpy(), dtype=torch.float32)
+    torch.testing.assert_close(z[:, 0], (x1 - x1.mean()) / x1.std())
+    one_hot = torch.nn.functional.one_hot(torch.tensor(df["o"].to_numpy()).long(), 3)
+    assert torch.equal(z[:, 1:], one_hot.float())

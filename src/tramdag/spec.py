@@ -964,10 +964,12 @@ class NodeSpec(PlainData):
     reads from the batch values ``x``, shape ``(n,)``. A modelled kind also
     gives ``make_likelihood()``. ``tabular`` says whether the kind enters a
     network as columns of its tabular input; a source enters as a tensor of
-    its own.
+    its own. ``scaled`` says whether a term's ``input_transform`` acts on
+    those columns; an ordinal parent's one-hot columns stay raw.
     """
 
     tabular = True
+    scaled = False
 
     def encode(self, x: Tensor) -> Tensor:
         """Give the batch values ``x``, shape ``(n,)``, as a tensor."""
@@ -997,6 +999,8 @@ class ContinuousNode(NodeSpec):
         If the formula has more than one intercept term, the intercept is
         not first.
     """
+
+    scaled = True
 
     def __init__(self, terms=None):
         self.terms = _normalize_terms(terms)

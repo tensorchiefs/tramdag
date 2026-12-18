@@ -181,9 +181,9 @@ the DAG, such as an image, that a network reads.
   tabular input of the network, the parents joined in written order, column
   by column. An additive `CI` builds one per parent network. A `VC`
   transforms its modifiers; the treatment and an `LS` read the raw column.
-  An ordinal parent enters one-hot, and the transform also acts on its
-  columns, so each level must occur in the training rows. A source takes
-  none: its `load` gives what the network reads.
+  An ordinal parent enters one-hot, and its columns stay raw: the transform
+  acts on the columns of continuous parents only (the kind attribute
+  `scaled`). A source takes none: its `load` gives what the network reads.
 - **The statistics.** The first fit freezes the statistics from the training
   rows, in the state dict of the term. A column that is constant over the
   training rows gives no scale, so `MinMax` and `Standardize` refuse it with

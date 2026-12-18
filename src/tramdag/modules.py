@@ -105,8 +105,9 @@ class NetInput(nn.Module):
 
     The tabular columns are the parents of kind ``tabular``, joined in
     written order into one ``(n, width)`` input. Without such parents the
-    input has width 0. The term's ``input_transform`` acts on that input,
-    column by column. The identity
+    input has width 0. The term's ``input_transform`` acts on the columns of
+    the ``scaled`` parents, column by column; the one-hot columns of an
+    ordinal parent pass raw. The identity
     [`InputTransform`][tramdag.transforms.InputTransform] stands in when the
     term names none. The sources follow as one tensor each, in written
     order. A network is called as ``net(x, *sources)``.
@@ -128,7 +129,17 @@ class NetInput(nn.Module):
         self.columns = tuple(p for p in parents if kinds[p].tabular)
         self.sources = tuple(p for p in parents if not kinds[p].tabular)
         self.width = feat_width(kinds, self.columns)
-        self.input_transform = (term.input_transform or InputTransform)(self.width)
+        scaled = [
+            torch.full((feat_width(kinds, (c,)),), kinds[c].scaled)
+            for c in self.columns
+        ]
+        self.register_buffer(
+            "scaled",
+            torch.cat([torch.zeros(0, dtype=torch.bool), *scaled]),
+            persistent=False,
+        )
+        width = int(self.scaled.sum())
+        self.input_transform = (term.input_transform or InputTransform)(width)
         self.register_buffer("empty", torch.zeros(0), persistent=False)
 
     def tabular(self, x: dict[str, Tensor], n: int) -> Tensor:
@@ -143,11 +154,13 @@ class NetInput(nn.Module):
 
     def calibrate(self, x: dict[str, Tensor], n: int) -> None:
         """Freeze the statistics of the input transform from the training rows."""
-        self.input_transform.calibrate(self.tabular(x, n))
+        self.input_transform.calibrate(self.tabular(x, n)[:, self.scaled])
 
     def forward(self, x: dict[str, Tensor], n: int) -> tuple[Tensor, ...]:
         """Give the network's inputs: the transformed tabular input, the sources."""
-        return self.input_transform(self.tabular(x, n)), *(x[s] for s in self.sources)
+        z = self.tabular(x, n)
+        z[:, self.scaled] = self.input_transform(z[:, self.scaled])
+        return z, *(x[s] for s in self.sources)
 
 
 class TermModule(nn.Module):

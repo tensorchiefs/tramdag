@@ -83,7 +83,10 @@ class CNN(nn.Module):
 
     Each block is a convolution with ``kernel_size`` and same padding,
     followed by a ``ReLU``. With ``pool`` above 1, a max pool of that size
-    follows each block and divides each image axis by ``pool``. Global
+    follows each block and divides each image axis by ``pool``. The output
+    of a convolution holds its channels times the grid of its input, for
+    each image: with 8 channels, 8 MiB at 64^3 and 64 MiB at 128^3 in
+    float32. ``pool=2`` divides the grid of each later block by 8. Global
     average pooling over the image axes takes an image of any size. The head
     reads the pooled features joined with the parents ``x``. The layers are
     built in this fixed order: the blocks in ``convs``, then ``head``.

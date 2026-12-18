@@ -72,13 +72,21 @@ the DAG, such as an image, that a network reads.
 ## The shipped networks
 
 - **`MLP`.** [`MLP`][tramdag.networks.MLP] is the default network of `CI`,
-  `CS` and the `VC` head. It reads the parents only.
+  `CS` and the `VC` head. It reads the parents, and the sources when
+  `n_source` gives their width. It joins `x` and each source, flat after
+  the row axis, so its first layer is `n_in + n_source` wide. A wrong
+  `n_source` raises the shape error of torch.
 - **`CNN`.** [`CNN`][tramdag.networks.CNN] reads the parents and one image
   source: `CS("img_id", net=CNN)`. Convolution blocks and global average
   pooling take an image of any size, and `dims=3` takes a volume. A bias-free
   head reads the pooled features joined with `x`. The image has the shape
   `(n, channels, *axes)`, or `(n, *axes)` with one channel. An image with
   more channels, such as RGB, needs `in_channels=3`.
+- **`CNN` memory.** A block keeps the grid of its input. Its output holds
+  `channels` times that grid per image. With 8 channels in float32, this is
+  8 MiB at 64^3 and 64 MiB at 128^3. `pool=2` adds a max pool after each
+  block and halves each image axis, so each later block holds one eighth of
+  the grid of a volume.
 
 ## Sources
 

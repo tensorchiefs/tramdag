@@ -126,6 +126,11 @@ call. A new runtime dependency needs a discussion first. Guard: review of
 - A function stays under the complexity limits of complexipy (15 for
   framework code, 10 for examples and tests) and ruff `C90`. Split a function
   instead of raising a limit. Guard: the `complexipy` hooks.
+- No function body in `src/` or `tools/` has more than 40 lines of code. The
+  count skips the docstring and blank lines. Split a long function into named
+  steps. The hook args list each function that is longer today as an
+  exception. Remove the exception when you shorten its function. Guard: the
+  `function-length` hook, which also fails on a stale exception.
 - No block of eight or more lines repeats across the modules of `src/`,
   `experiments/` and `tools/`, and no module there passes 1250 lines. Factor
   a shared helper instead. Guard: the `pylint-size` hook (pylint

@@ -572,6 +572,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../networks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Term networks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../scores/" class="md-nav__link">
         
   
@@ -1016,6 +1044,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../notebooks/image_shift/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    An image shift: an image source read by a CNN
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1138,6 +1194,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../api/sources/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sources
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../api/flow/" class="md-nav__link">
         
   
@@ -1174,6 +1258,34 @@
     
   
     modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/networks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    networks
   
 
     
@@ -1383,6 +1495,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/utils/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    utils
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1557,6 +1697,13 @@ treatment-effect question exactly, not by Monte Carlo.</p>
 <p>Exercised in the <a href="../notebooks/classical_fit_tram_dag/">classical-fitting notebook</a>,
 and under <code>do=</code> in <code>experiments/triangle_mixed.py</code>. Every run checks that script
 against committed ground truth.</p>
+<p>The swap difference reads one shift term of an ordinal node at each row,
+also a term that reads a source. Take the logit of <code>pmf[:, 0]</code> for the row
+and for the same row with the term's input set to a reference value. The
+negated difference is the shift of the row against the reference, because
+<span class="arithmatex">\(P(Y \le 0) = \sigma(\vartheta_0 - s)\)</span>. The difference holds when no other
+term of the node reads that input. The
+<a href="../notebooks/image_shift/">image notebook</a> shows the continuous form.</p>
 <h2 id="continuous-nodes-density-and-one-fitted-shift">Continuous nodes: density and one fitted shift<a class="headerlink" href="#continuous-nodes-density-and-one-fitted-shift" title="Permanent link">&para;</a></h2>
 <p><code>flow.density(df, node, grid, do=...)</code> is the continuous counterpart of
 <code>pmf</code>. For every row it evaluates <span class="arithmatex">\(p(\text{node} = g \mid \mathrm{pa})\)</span> at
@@ -1569,14 +1716,21 @@ works too.</p>
 <p>A caution on both: the data fix a <code>CS</code> term only up to a constant, because
 that constant can move into the intercept. Compare a fitted curve to the truth
 after mean-centering both, not point by point.</p>
+<p>The swap difference reads a term that <code>shift_curve</code> cannot read, such as a
+<code>CS</code> that reads a source. Take the <code>abduct</code> of a row minus the <code>abduct</code> of
+the same row with the term's input set to a reference value. The latent adds
+the shift, so the difference in the node's column is the shift of the row
+against the reference. The difference holds when no other term of the node
+reads that input. The <a href="../notebooks/image_shift/">image notebook</a> reads
+the shift of each image this way.</p>
 <p><code>density</code> runs in the
 <a href="../notebooks/classical_fit_tram_dag/">classical-fitting notebook</a>, section
 1b. <code>experiments/triangle.py</code> compares the <code>shift_curve</code> of each <code>CS</code> variant
 with the true function against committed ground truth.</p>
 <h2 id="the-price-of-a-complex-intercept">The price of a complex intercept<a class="headerlink" href="#the-price-of-a-complex-intercept" title="Permanent link">&para;</a></h2>
-<p><code>I(...)</code> with parents is the flexible end of the family. The parents control
-the transform parameters, so the node can bend in ways no additive shift can
-express. The cost is that there is no single coefficient to read.</p>
+<p><code>I(...)</code> with parents is the flexible end of the family.
+The parents control the transform parameters, so the node can bend in ways no
+additive shift can express. The cost is that there is no single coefficient to read.</p>
 <p><a href="../paper-replication/">paper-replication.md</a> measures that trade-off on the
 paper's triangle process, fitted once with an <code>LS</code> edge and once with a <code>CS</code>
 edge.</p>

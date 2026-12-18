@@ -13,7 +13,7 @@
         <link rel="canonical" href="https://tensorchiefs.github.io/tramdag/dev-marcel/scores/">
       
       
-        <link rel="prev" href="../fitting/">
+        <link rel="prev" href="../networks/">
       
       
         <link rel="next" href="../varying-coefficients/">
@@ -439,6 +439,34 @@
     
   
     Fitting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../networks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Term networks
   
 
     
@@ -1016,6 +1044,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../notebooks/image_shift/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    An image shift: an image source read by a CNN
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1138,6 +1194,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../api/sources/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sources
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../api/flow/" class="md-nav__link">
         
   
@@ -1174,6 +1258,34 @@
     
   
     modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/networks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    networks
   
 
     
@@ -1383,6 +1495,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/utils/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    utils
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1578,6 +1718,10 @@ zero.</p>
 <li>The largest distance of a Brownian bridge from zero has a known
   distribution, the Kolmogorov distribution. It gives the <code>p_value</code> without
   simulation.</li>
+<li>The <code>p_value</code> sums 100 terms of the Kolmogorov series, and a small <code>stat</code>
+  needs all of them. The k-th term is <span class="arithmatex">\(\exp(-2 k^2 \mathrm{stat}^2)\)</span>. At
+  <code>stat</code> 0.02, a cut after 10 terms gives 0.084 where the full series gives
+  0.9997. A stable coefficient would then look significant.</li>
 <li>A <code>stat</code> above 1.358, the 5 % critical value, sets <code>flag</code>.</li>
 </ul>
 <p>The p-value is approximate. The scan uses the raw treatment score. The full
@@ -1628,8 +1772,8 @@ scan tests the level-1-against-0 contrast, and for a <code>VC</code> treatment i
 <code>df</code> and one column per interpretable shift coefficient of the node. A <code>CS</code>
 term has no single coefficient and so no column. The scores also serve
 influence analyses and robust standard errors. The
-<a class="autorefs autorefs-internal" title="effect_modifier_scan" href="../api/scores/#tramdag.scores.effect_modifier_scan"><code>effect_modifier_scan</code></a> and
-<a class="autorefs autorefs-internal" title="node_scores" href="../api/scores/#tramdag.scores.node_scores"><code>node_scores</code></a> docstrings give the options and
+<a class="autorefs autorefs-internal" title="effect_modifier_scan" href="../api/flow/#tramdag.flow.CausalFlowDAG.effect_modifier_scan"><code>effect_modifier_scan</code></a> and
+<a class="autorefs autorefs-internal" title="scores" href="../api/flow/#tramdag.flow.CausalFlowDAG.scores"><code>scores</code></a> docstrings give the options and
 the column names.</p>
 <h2 id="how-the-code-computes-the-scores">How the code computes the scores<a class="headerlink" href="#how-the-code-computes-the-scores" title="Permanent link">&para;</a></h2>
 <p>Every shift coefficient <span class="arithmatex">\(\gamma\)</span> adds <span class="arithmatex">\(\gamma z\)</span> to the node's total shift

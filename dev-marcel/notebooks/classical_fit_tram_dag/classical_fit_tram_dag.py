@@ -124,15 +124,15 @@ print(
 
 # %% [markdown]
 # `low` is the outcome. `smoke` is a binary parent, so it is an ordinal node
-# too. `age` and `lwt` are source nodes. The flow also models their
+# too. `age` and `lwt` are root nodes. The flow also models their
 # marginals, which `glm` does not. They get the cheapest transform,
-# `SI(transform="affine")`. The joint NLL decomposes per node, so the
+# `SI(transform="Affine")`. The joint NLL decomposes per node, so the
 # marginals cannot change the `low` node.
 
 # %%
 spec_bw = {
-    "age": ContinuousNode(SI(transform="affine")),
-    "lwt": ContinuousNode(SI(transform="affine")),
+    "age": ContinuousNode(SI(transform="Affine")),
+    "lwt": ContinuousNode(SI(transform="Affine")),
     "smoke": OrdinalNode(2),
     "low": OrdinalNode(2, LS("age") + LS("lwt") + LS("smoke")),
 }
@@ -167,7 +167,7 @@ res_bw = smf.logit("low ~ age + lwt + smoke", data=bw).fit(disp=False)
 
 w = flow_bw.ls_coefficients()["low"]
 with torch.no_grad():
-    theta_0 = float(ordinal_cutpoints(flow_bw.nodes["low"].intercept(1))[0, 1])
+    theta_0 = float(ordinal_cutpoints(flow_bw.nodes["low"].intercept.theta[None])[0, 1])
 
 rows_bw = [
     (
@@ -219,9 +219,7 @@ claim(
 # as the flow, R and `statsmodels`.
 
 # %%
-low = Node(
-    "low", spec_bw["low"], {"age": "continuous", "lwt": "continuous", "smoke": 2}
-)
+low = Node("low", spec_bw["low"], {p: spec_bw[p] for p in ("age", "lwt", "smoke")})
 low.fit_classical(bw[["age", "lwt", "smoke", "low"]])
 w_low = low.ls_coefficients()
 ll_low = -low.nll(bw) * len(bw)
@@ -255,8 +253,8 @@ R_COLR_BWT = {
 }
 
 spec_bwt = {
-    "age": ContinuousNode(SI(transform="affine")),
-    "lwt": ContinuousNode(SI(transform="affine")),
+    "age": ContinuousNode(SI(transform="Affine")),
+    "lwt": ContinuousNode(SI(transform="Affine")),
     "smoke": OrdinalNode(2),
     "bwt": ContinuousNode(
         SI(transform_kwargs={"n_coeffs": 20}) + LS("age") + LS("lwt") + LS("smoke")
@@ -608,7 +606,7 @@ flow_a.fit(
     batch_size=4096,
     learning_rate=1e-1,
     validation_data=df,
-    callbacks=EarlyStopping(patience=60),
+    callbacks=[EarlyStopping(patience=60)],
     seed=0,
 )
 t_adam = time.perf_counter() - t0

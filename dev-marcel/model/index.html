@@ -441,10 +441,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#the-three-knobs-on-a-term" class="md-nav__link">
+  <a href="#the-three-knobs" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The three knobs on a term
+        The three knobs
       
     </span>
   </a>
@@ -558,6 +558,34 @@
     
   
     Fitting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../networks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Term networks
   
 
     
@@ -1022,6 +1050,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../notebooks/image_shift/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    An image shift: an image source read by a CNN
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1144,6 +1200,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../api/sources/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sources
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../api/flow/" class="md-nav__link">
         
   
@@ -1180,6 +1264,34 @@
     
   
     modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/networks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    networks
   
 
     
@@ -1389,6 +1501,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/utils/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    utils
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1457,10 +1597,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#the-three-knobs-on-a-term" class="md-nav__link">
+  <a href="#the-three-knobs" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The three knobs on a term
+        The three knobs
       
     </span>
   </a>
@@ -1645,8 +1785,8 @@ names the parents its term depends on. The paper's symbols <code>I</code>, <code
 <ul>
 <li><strong>Exactly one intercept, first.</strong> A formula written without one gets <code>I()</code>
   prepended. <code>I()</code> without parents is the simple intercept, <code>I(...)</code> with
-  parents the complex one; <code>SI()</code> and <code>CI(...)</code> spell that out with the arity
-  checked.</li>
+  parents the complex one; <code>SI()</code> and <code>CI(...)</code> spell that out with the
+  arity checked.</li>
 <li><strong>Joint versus additive is argument grouping.</strong> Several parents in one term
   form one network over all of them, an interaction. The same parents in
   separate terms act additively. A node takes at most one intercept with
@@ -1656,35 +1796,39 @@ names the parents its term depends on. The paper's symbols <code>I</code>, <code
   intended pattern. There <span class="arithmatex">\(x_2\)</span> acts prognostically through the shift and
   also modifies the treatment effect.</li>
 </ul>
-<h3 id="the-three-knobs-on-a-term">The three knobs on a term<a class="headerlink" href="#the-three-knobs-on-a-term" title="Permanent link">&para;</a></h3>
+<h3 id="the-three-knobs">The three knobs<a class="headerlink" href="#the-three-knobs" title="Permanent link">&para;</a></h3>
 <p><strong><code>transform=</code> on <code>I</code></strong> picks the class of <span class="arithmatex">\(h_{\boldsymbol{\vartheta}}\)</span> for a
 continuous node:</p>
 <ul>
-<li><code>"bernstein"</code>, the default: a Bernstein polynomial whose tails extrapolate
+<li><code>"Bernstein"</code>, the default: a Bernstein polynomial whose tails extrapolate
   along the boundary slope;</li>
-<li><code>"spline"</code>: a monotone rational-quadratic spline, whose tail slope has a
+<li><code>"Spline"</code>: a monotone rational-quadratic spline, whose tail slope has a
   fixed value (<a href="../zuko-upstream/">zuko-upstream.md</a> explains the
   consequence);</li>
-<li><code>"affine"</code>: location and scale only, so the node-conditional is a logistic
+<li><code>"Affine"</code>: location and scale only, so the node-conditional is a logistic
   GLM.</li>
 </ul>
 <p>The keyword arguments of the transform class go in <code>transform_kwargs</code>,
-<code>I(transform="spline", transform_kwargs={"bins": 16})</code>. Each transform
+<code>I(transform="Spline", transform_kwargs={"bins": 16})</code>. Each transform
 pre-scales the data from the training <code>range_q</code> and $1 - $<code>range_q</code> quantiles
 onto a fixed domain; <code>range_q=0</code> uses the minimum and maximum. Ordinal nodes
 have no transform to pick.</p>
-<p><strong><code>input_transform=</code> on <code>I</code>, <code>CS</code>, <code>VC</code></strong> transforms that term's continuous
-network inputs, with statistics frozen at the first fit: <code>"minmax"</code>,
-<code>"standardize"</code>, or a callable <code>fn(x, train)</code>. <code>LS</code> and the <code>VC</code> treatment
-stay raw, so their coefficients keep their units.</p>
-<p>Use <code>input_transform="standardize"</code> when a continuous parent has values far
-from unit scale, because a network that reads raw inputs fits poorly
-(<a href="https://github.com/tensorchiefs/tramdag/issues/115">#115</a>). The default
-stays <code>None</code>. A node warns once, when it calibrates, if a network term reads a
-continuous parent raw. The warning applies when the training values of that
-parent exceed 10 in magnitude.</p>
-<p><strong><code>units=</code>, <code>activation=</code>, <code>batch_norm=</code> on <code>I</code>, <code>CS</code>, <code>VC</code></strong> size the
-term's network. The defaults are in the API pages of the terms.</p>
+<p><strong><code>input_transform=</code> on <code>I</code>, <code>CS</code>, <code>VC</code></strong> sets how the term's network reads
+its parents: <code>"MinMax"</code>, <code>"Standardize"</code>, or a subclass of <code>InputTransform</code>.
+One transform acts on the whole tabular input of the network, column by
+column. The first fit freezes its statistics from the training rows. <code>LS</code> and
+the <code>VC</code> treatment read the raw column, so their coefficients keep their
+units. The density and the transform of a node stay on the data scale
+(<a href="../networks/#input-transforms">networks.md</a>).</p>
+<p>Use <code>input_transform="Standardize"</code> on a network that reads a continuous
+parent with values far from unit scale, because a network that reads raw
+inputs fits poorly (<a href="https://github.com/tensorchiefs/tramdag/issues/115">#115</a>).
+The default stays <code>None</code>. A node warns once, when it calibrates, if a network
+reads a continuous parent raw. The warning applies when the training values of
+that parent exceed 10 in magnitude.</p>
+<p><strong><code>net=</code> and the network keywords on <code>I</code>, <code>CS</code>, <code>VC</code></strong> choose the term's
+network class and its options. <a href="../networks/#network-keywords">networks.md</a>
+holds the contract and the defaults.</p>
 <h2 id="ordinal-nodes">Ordinal nodes<a class="headerlink" href="#ordinal-nodes" title="Permanent link">&para;</a></h2>
 <p>An ordinal node has no monotone transform to choose. Its intercept is the
 cutpoint vector of an ordered logit,</p>
@@ -1698,14 +1842,18 @@ the convention. <a href="../interpretation/">interpretation.md</a> shows what it
 the sign of a coefficient.</p>
 <p>The probability of an observed level is the difference of two sigmoids. The
 code evaluates it in log space, which keeps a gradient where both sigmoids
-saturate (<a class="autorefs autorefs-internal" title="ordinal_log_prob" href="../api/transforms/#tramdag.transforms.ordinal_log_prob"><code>ordinal_log_prob</code></a>).</p>
-<p>Parents enter every network as features: a continuous parent raw, in one
-column; an ordinal parent one-hot, in one column per level. Abduction is exact
+saturate (<a class="autorefs autorefs-internal" title="log_prob" href="../api/transforms/#tramdag.transforms.OrdinalCutpoints.log_prob"><code>OrdinalCutpoints.log_prob</code></a>).</p>
+<p>Parents enter every network as features. A continuous parent fills one
+column, raw or through the <code>input_transform</code> of the term. An ordinal parent
+enters one-hot, in one column per level. Abduction is exact
 for continuous nodes and truncated-logistic for ordinal ones, so
 <code>flow.sample(u=flow.abduct(df))</code> reproduces <code>df</code> exactly, level-exactly for
 ordinal nodes. A counterfactual takes three steps: abduction, action and
 prediction (Pearl, 2009)<sup id="fnref:pearl2009causality"><a class="footnote-ref" href="#fn:pearl2009causality">1</a></sup>. <code>abduct</code> gives the latents, <code>do=</code> sets the
-intervention, and <code>sample(u=..., do=...)</code> predicts.</p>
+intervention, and <code>sample(u=..., do=...)</code> predicts. A flow with sources
+abducts from the factual rows and passes them again as
+<code>sample(u=..., do=..., sources=...)</code>. A counterfactual image takes a
+changed <code>sources</code> frame (<a href="#what-the-model-cannot-do">what the model cannot do</a>).</p>
 <h2 id="what-the-model-cannot-do">What the model cannot do<a class="headerlink" href="#what-the-model-cannot-do" title="Permanent link">&para;</a></h2>
 <ul>
 <li>The model fixes the latent distribution to standard logistic. It does not
@@ -1717,6 +1865,22 @@ intervention, and <code>sample(u=..., do=...)</code> predicts.</p>
   does not discover the graph.</li>
 <li>Identification is the usual causal one. No hidden confounding, and the graph
   has to be right.</li>
+<li>The spec takes a source (<a href="../networks/#sources">networks.md</a>) as given. It
+  does not model the causes of a source and its links to the other nodes, so
+  the DAG is incomplete. Every query reads the sources from the frame and
+  holds them fixed.</li>
+<li>A <code>do</code> on a parent gives its effect with the sources held fixed. For a
+  source downstream of the parent, a mediator, that is the direct effect, not
+  the total effect through the source. For a source upstream of the parent,
+  such as a site, a <code>do</code> with fixed sources loses nothing. A source must not
+  be a descendant of the node that reads it. Otherwise a <code>do</code> or a
+  counterfactual on that node is not causal.</li>
+<li><code>do</code> cannot set a source. To change one, change its column in the
+  <code>sources</code> frame.</li>
+<li><code>sample</code> draws the nodes without a model of how nodes and sources depend
+  on each other. When they depend on each other in the data, the drawn
+  marginals differ from the data. <a class="autorefs autorefs-internal" title="plot_marginals" href="../api/plots/#tramdag.plots.plot_marginals"><code>plot_marginals</code></a>
+  is then no fit check.</li>
 </ul>
 <div class="footnote">
 <hr />

@@ -459,6 +459,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../networks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Term networks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../scores/" class="md-nav__link">
         
   
@@ -1049,6 +1077,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../notebooks/image_shift/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    An image shift: an image source read by a CNN
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1171,6 +1227,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../api/sources/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sources
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../api/flow/" class="md-nav__link">
         
   
@@ -1207,6 +1291,34 @@
     
   
     modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/networks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    networks
   
 
     
@@ -1416,6 +1528,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/utils/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    utils
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1592,6 +1732,9 @@ holds the setup and the reasons behind the tooling.</p>
 </code></pre></div>
 <p>Notebooks keep their narrative cell structure instead. Guard: the
   <code>section-markers</code> hook for the names, review for the order and the width.
+- <a href="../module-template.py"><code>module-template.py</code></a> shows a module in this layout:
+  the sections, the docstrings, a spec class and its runtime class. A new
+  module starts from it. Guard: review.
 - Formatting, import order and line length follow ruff. Guard: the <code>ruff-check</code>
   and <code>ruff-format</code> hooks.</p>
 <h2 id="naming">Naming<a class="headerlink" href="#naming" title="Permanent link">&para;</a></h2>
@@ -1599,8 +1742,13 @@ holds the setup and the reasons behind the tooling.</p>
 <li>Use the most obvious name, the same in code, docs, plot labels and the
   paper's notation (<code>docs/notation.md</code>). Invent no terms. Guard: review.</li>
 <li>One concept has one spelling across the public API. Guard: review.</li>
-<li>A private name starts with an underscore. Everything else in a module's
-  <code>__all__</code> or the API pages is public and keeps its name. Guard: review.</li>
+<li>A private name starts with an underscore. A module's <code>__all__</code> is its
+  public API and keeps its names. A helper that another module imports has
+  a plain name outside <code>__all__</code>. Guard: <code>filters: public</code> in <code>mkdocs.yml</code>
+  for the API pages, review for the rest.</li>
+<li>A function name says what it does: a verb and its object, for example
+  <code>resolve_name</code> or <code>_convert_sequences</code>, not <code>_wire_class</code> or <code>_network</code>. No
+  abbreviations, no names that only say "helper". Guard: review.</li>
 </ul>
 <h2 id="design">Design<a class="headerlink" href="#design" title="Permanent link">&para;</a></h2>
 <ul>
@@ -1608,12 +1756,19 @@ holds the setup and the reasons behind the tooling.</p>
   Its options are the keyword arguments of <code>__init__</code>, assigned to <code>self</code>.
   Guard: <code>Term.__init_subclass__</code> for the class attributes, review for the
   options.</li>
-<li>No registries, no shared base classes between terms, no compatibility shims.
-  Prefer built-in Python mechanics and explicit repeated signatures. Guard:
+<li>A source is <code>SourceNode(load=fn)</code> with a loader function, not a
+  subclass. A loader binds its options with <code>functools.partial</code>. Guard:
   review.</li>
-<li>Node-kind maths lives in the <code>Node</code> methods <code>encode</code>, <code>log_prob</code>, <code>sample</code>,
-  <code>abduct</code> and <code>marginal_theta</code>, in <code>nodes.encode</code> and in <code>scores._dl_ds</code>
-  (<a href="../architecture/">architecture.md</a>). Guard: review.</li>
+<li>Shared behaviour lives once, in the base class: <code>Term</code> for the terms,
+  <code>TermModule</code> and its subclasses for the modules
+  (<a href="../architecture/#the-term-contract">architecture.md</a>). It is a class
+  attribute or a default method, and a subclass overrides only what differs.
+  Two subclasses with the same override are a defect: move it to the base.
+  Guard: review.</li>
+<li>No registries, no compatibility shims. Guard: review.</li>
+<li>Node-kind behavior lives on the node's spec class: its <code>encode</code> and its
+  <code>make_likelihood</code> (<a href="../architecture/#node-kinds">architecture.md</a>). <code>Node</code>
+  holds no kind branch. Guard: review.</li>
 <li>No mechanism for a rare case. Discuss it first. Guard: review.</li>
 <li>Queries take a data frame and give numpy or pandas back. Guard: review.</li>
 </ul>
@@ -1626,6 +1781,11 @@ holds the setup and the reasons behind the tooling.</p>
   <code>error-message-style</code> hook for the case and the period of a one-line
   message, review for the rest.</li>
 <li>A message says what is wrong and what to do instead. Guard: review.</li>
+<li>A class or function option that names nothing raises the error of
+  <a class="autorefs autorefs-internal" title="resolve_name" href="../api/utils/#tramdag.utils.resolve_name"><code>resolve_name()</code></a>. It is an <code>AttributeError</code>
+  when the module has no such attribute and a <code>ModuleNotFoundError</code> when
+  there is no such module. No wrapper names the option or lists the
+  choices. Guard: review.</li>
 <li>A condition that the caller can recover from warns with <code>warnings.warn</code>.
   The <code>stacklevel</code> points at the user's call. Guard: review.</li>
 </ul>
@@ -1671,6 +1831,10 @@ call. A new runtime dependency needs a discussion first. Guard: review of
   <code>experiments/</code> and <code>tools/</code>, and no module there passes 1250 lines. Factor
   a shared helper instead. Guard: the <code>pylint-size</code> hook (pylint
   <code>duplicate-code</code> and <code>too-many-lines</code>).</li>
+<li>Inside one module, one mechanism has one function. Write the same steps
+  (an import by path, a type check, a validation) once and call them; do not
+  copy them with small changes. The hook above compares modules only.
+  Guard: review.</li>
 </ul>
 
 

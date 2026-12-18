@@ -457,6 +457,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../networks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Term networks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../scores/" class="md-nav__link">
         
   
@@ -901,6 +929,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../notebooks/image_shift/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    An image shift: an image source read by a CNN
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1025,6 +1081,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../sources/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sources
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../flow/" class="md-nav__link">
         
   
@@ -1061,6 +1145,34 @@
     
   
     modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../networks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    networks
   
 
     
@@ -1286,6 +1398,28 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#tramdag.readouts.ReadoutsMixin.scores" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        scores
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tramdag.readouts.ReadoutsMixin.effect_modifier_scan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        effect_modifier_scan
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1404,6 +1538,34 @@
     
   
     plots
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../utils/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    utils
   
 
     
@@ -1540,6 +1702,28 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#tramdag.readouts.ReadoutsMixin.scores" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        scores
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tramdag.readouts.ReadoutsMixin.effect_modifier_scan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        effect_modifier_scan
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1588,8 +1772,9 @@
         <p>Read-outs of a fitted flow: <code>ReadoutsMixin</code>, composed into <code>CausalFlowDAG</code>.</p>
 <p>Coefficients (<code>ls_coefficients</code>), effect curves (<code>shift_curve</code>,
 <code>varying_coefficients</code>), the intercept decomposition (<code>intercept_contributions</code>),
-the meta-adjacency view (<code>to_matrix</code>) and the classical design matrix
-(<code>design_matrix</code>).</p>
+the meta-adjacency view (<code>to_matrix</code>), the classical design matrix
+(<code>design_matrix</code>), the scores (<code>scores</code>) and the effect-modifier scan
+(<code>effect_modifier_scan</code>).</p>
 
 
 
@@ -1636,26 +1821,7 @@ the meta-adjacency view (<code>to_matrix</code>) and the classical design matrix
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/tramdag/readouts.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 23</span>
-<span class="normal"> 24</span>
-<span class="normal"> 25</span>
-<span class="normal"> 26</span>
-<span class="normal"> 27</span>
-<span class="normal"> 28</span>
-<span class="normal"> 29</span>
-<span class="normal"> 30</span>
-<span class="normal"> 31</span>
-<span class="normal"> 32</span>
-<span class="normal"> 33</span>
-<span class="normal"> 34</span>
-<span class="normal"> 35</span>
-<span class="normal"> 36</span>
-<span class="normal"> 37</span>
-<span class="normal"> 38</span>
-<span class="normal"> 39</span>
-<span class="normal"> 40</span>
-<span class="normal"> 41</span>
-<span class="normal"> 42</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 42</span>
 <span class="normal"> 43</span>
 <span class="normal"> 44</span>
 <span class="normal"> 45</span>
@@ -1912,7 +2078,223 @@ the meta-adjacency view (<code>to_matrix</code>) and the classical design matrix
 <span class="normal">296</span>
 <span class="normal">297</span>
 <span class="normal">298</span>
-<span class="normal">299</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">ReadoutsMixin</span><span class="p">:</span>
+<span class="normal">299</span>
+<span class="normal">300</span>
+<span class="normal">301</span>
+<span class="normal">302</span>
+<span class="normal">303</span>
+<span class="normal">304</span>
+<span class="normal">305</span>
+<span class="normal">306</span>
+<span class="normal">307</span>
+<span class="normal">308</span>
+<span class="normal">309</span>
+<span class="normal">310</span>
+<span class="normal">311</span>
+<span class="normal">312</span>
+<span class="normal">313</span>
+<span class="normal">314</span>
+<span class="normal">315</span>
+<span class="normal">316</span>
+<span class="normal">317</span>
+<span class="normal">318</span>
+<span class="normal">319</span>
+<span class="normal">320</span>
+<span class="normal">321</span>
+<span class="normal">322</span>
+<span class="normal">323</span>
+<span class="normal">324</span>
+<span class="normal">325</span>
+<span class="normal">326</span>
+<span class="normal">327</span>
+<span class="normal">328</span>
+<span class="normal">329</span>
+<span class="normal">330</span>
+<span class="normal">331</span>
+<span class="normal">332</span>
+<span class="normal">333</span>
+<span class="normal">334</span>
+<span class="normal">335</span>
+<span class="normal">336</span>
+<span class="normal">337</span>
+<span class="normal">338</span>
+<span class="normal">339</span>
+<span class="normal">340</span>
+<span class="normal">341</span>
+<span class="normal">342</span>
+<span class="normal">343</span>
+<span class="normal">344</span>
+<span class="normal">345</span>
+<span class="normal">346</span>
+<span class="normal">347</span>
+<span class="normal">348</span>
+<span class="normal">349</span>
+<span class="normal">350</span>
+<span class="normal">351</span>
+<span class="normal">352</span>
+<span class="normal">353</span>
+<span class="normal">354</span>
+<span class="normal">355</span>
+<span class="normal">356</span>
+<span class="normal">357</span>
+<span class="normal">358</span>
+<span class="normal">359</span>
+<span class="normal">360</span>
+<span class="normal">361</span>
+<span class="normal">362</span>
+<span class="normal">363</span>
+<span class="normal">364</span>
+<span class="normal">365</span>
+<span class="normal">366</span>
+<span class="normal">367</span>
+<span class="normal">368</span>
+<span class="normal">369</span>
+<span class="normal">370</span>
+<span class="normal">371</span>
+<span class="normal">372</span>
+<span class="normal">373</span>
+<span class="normal">374</span>
+<span class="normal">375</span>
+<span class="normal">376</span>
+<span class="normal">377</span>
+<span class="normal">378</span>
+<span class="normal">379</span>
+<span class="normal">380</span>
+<span class="normal">381</span>
+<span class="normal">382</span>
+<span class="normal">383</span>
+<span class="normal">384</span>
+<span class="normal">385</span>
+<span class="normal">386</span>
+<span class="normal">387</span>
+<span class="normal">388</span>
+<span class="normal">389</span>
+<span class="normal">390</span>
+<span class="normal">391</span>
+<span class="normal">392</span>
+<span class="normal">393</span>
+<span class="normal">394</span>
+<span class="normal">395</span>
+<span class="normal">396</span>
+<span class="normal">397</span>
+<span class="normal">398</span>
+<span class="normal">399</span>
+<span class="normal">400</span>
+<span class="normal">401</span>
+<span class="normal">402</span>
+<span class="normal">403</span>
+<span class="normal">404</span>
+<span class="normal">405</span>
+<span class="normal">406</span>
+<span class="normal">407</span>
+<span class="normal">408</span>
+<span class="normal">409</span>
+<span class="normal">410</span>
+<span class="normal">411</span>
+<span class="normal">412</span>
+<span class="normal">413</span>
+<span class="normal">414</span>
+<span class="normal">415</span>
+<span class="normal">416</span>
+<span class="normal">417</span>
+<span class="normal">418</span>
+<span class="normal">419</span>
+<span class="normal">420</span>
+<span class="normal">421</span>
+<span class="normal">422</span>
+<span class="normal">423</span>
+<span class="normal">424</span>
+<span class="normal">425</span>
+<span class="normal">426</span>
+<span class="normal">427</span>
+<span class="normal">428</span>
+<span class="normal">429</span>
+<span class="normal">430</span>
+<span class="normal">431</span>
+<span class="normal">432</span>
+<span class="normal">433</span>
+<span class="normal">434</span>
+<span class="normal">435</span>
+<span class="normal">436</span>
+<span class="normal">437</span>
+<span class="normal">438</span>
+<span class="normal">439</span>
+<span class="normal">440</span>
+<span class="normal">441</span>
+<span class="normal">442</span>
+<span class="normal">443</span>
+<span class="normal">444</span>
+<span class="normal">445</span>
+<span class="normal">446</span>
+<span class="normal">447</span>
+<span class="normal">448</span>
+<span class="normal">449</span>
+<span class="normal">450</span>
+<span class="normal">451</span>
+<span class="normal">452</span>
+<span class="normal">453</span>
+<span class="normal">454</span>
+<span class="normal">455</span>
+<span class="normal">456</span>
+<span class="normal">457</span>
+<span class="normal">458</span>
+<span class="normal">459</span>
+<span class="normal">460</span>
+<span class="normal">461</span>
+<span class="normal">462</span>
+<span class="normal">463</span>
+<span class="normal">464</span>
+<span class="normal">465</span>
+<span class="normal">466</span>
+<span class="normal">467</span>
+<span class="normal">468</span>
+<span class="normal">469</span>
+<span class="normal">470</span>
+<span class="normal">471</span>
+<span class="normal">472</span>
+<span class="normal">473</span>
+<span class="normal">474</span>
+<span class="normal">475</span>
+<span class="normal">476</span>
+<span class="normal">477</span>
+<span class="normal">478</span>
+<span class="normal">479</span>
+<span class="normal">480</span>
+<span class="normal">481</span>
+<span class="normal">482</span>
+<span class="normal">483</span>
+<span class="normal">484</span>
+<span class="normal">485</span>
+<span class="normal">486</span>
+<span class="normal">487</span>
+<span class="normal">488</span>
+<span class="normal">489</span>
+<span class="normal">490</span>
+<span class="normal">491</span>
+<span class="normal">492</span>
+<span class="normal">493</span>
+<span class="normal">494</span>
+<span class="normal">495</span>
+<span class="normal">496</span>
+<span class="normal">497</span>
+<span class="normal">498</span>
+<span class="normal">499</span>
+<span class="normal">500</span>
+<span class="normal">501</span>
+<span class="normal">502</span>
+<span class="normal">503</span>
+<span class="normal">504</span>
+<span class="normal">505</span>
+<span class="normal">506</span>
+<span class="normal">507</span>
+<span class="normal">508</span>
+<span class="normal">509</span>
+<span class="normal">510</span>
+<span class="normal">511</span>
+<span class="normal">512</span>
+<span class="normal">513</span>
+<span class="normal">514</span>
+<span class="normal">515</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">ReadoutsMixin</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""The stateless read-outs, mixed into [`CausalFlowDAG`][tramdag.CausalFlowDAG]."""</span>
 
     <span class="nd">@torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">()</span>
@@ -1920,9 +2302,10 @@ the meta-adjacency view (<code>to_matrix</code>) and the classical design matrix
 <span class="w">        </span><span class="sd">"""Evaluate one fitted shift term on a 1-D grid of parent values.</span>
 
 <span class="sd">        The parent runs over ``grid`` with the term's other inputs absent, so the</span>
-<span class="sd">        term must read exactly this one parent (an ``LS`` or one-parent ``CS``).</span>
-<span class="sd">        The evaluation runs through the term's own ``shift_value``, so custom</span>
-<span class="sd">        terms work too. The grid is copied, as in ``_tensorize``: torch warns on</span>
+<span class="sd">        term must read exactly this one parent and no source (an</span>
+<span class="sd">        ``LS``, or a ``CS`` of one parent and no source).</span>
+<span class="sd">        The evaluation runs through the term's own ``forward``, so custom</span>
+<span class="sd">        terms work too. The grid is copied: torch warns on</span>
 <span class="sd">        a non-writable numpy array, which a broadcast or read-only grid is.</span>
 
 <span class="sd">        Parameters</span>
@@ -1946,31 +2329,42 @@ the meta-adjacency view (<code>to_matrix</code>) and the classical design matrix
 <span class="sd">            If ``node`` is unknown, or the node has no shift term keyed</span>
 <span class="sd">            ``parent``.</span>
 <span class="sd">        ValueError</span>
+<span class="sd">            If the term keyed ``parent`` reads other inputs than ``parent``</span>
+<span class="sd">            alone, such as a joint ``CS``, a ``CS`` with sources or a</span>
+<span class="sd">            ``VC`` with modifiers.</span>
+<span class="sd">        TypeError</span>
 <span class="sd">            If ``parent`` is an ordinal node.</span>
 <span class="sd">        """</span>
-        <span class="n">nd</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_node</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+        <span class="n">nd</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_find_node</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">parent</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">nd</span><span class="o">.</span><span class="n">shifts</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">KeyError</span><span class="p">(</span>
                 <span class="sa">f</span><span class="s2">"node </span><span class="si">{</span><span class="n">node</span><span class="si">!r}</span><span class="s2"> has no shift term keyed </span><span class="si">{</span><span class="n">parent</span><span class="si">!r}</span><span class="s2">; "</span>
                 <span class="sa">f</span><span class="s2">"available: </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">nd</span><span class="o">.</span><span class="n">shifts</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
             <span class="p">)</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">spec</span><span class="p">[</span><span class="n">parent</span><span class="p">]</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="s2">"ordinal"</span><span class="p">:</span>
+        <span class="n">term</span> <span class="o">=</span> <span class="n">nd</span><span class="o">.</span><span class="n">shifts</span><span class="p">[</span><span class="n">parent</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">term</span><span class="o">.</span><span class="n">parents</span> <span class="o">!=</span> <span class="p">(</span><span class="n">parent</span><span class="p">,)</span> <span class="ow">or</span> <span class="n">parent</span> <span class="ow">in</span> <span class="n">nd</span><span class="o">.</span><span class="n">sources</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"shift_curve: term </span><span class="si">{</span><span class="n">parent</span><span class="si">!r}</span><span class="s2"> reads </span><span class="si">{</span><span class="n">term</span><span class="o">.</span><span class="n">parents</span><span class="si">!r}</span><span class="s2">; pass the "</span>
+                <span class="s2">"key of a term that reads exactly one node parent and no source"</span>
+            <span class="p">)</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">spec</span><span class="p">[</span><span class="n">parent</span><span class="p">],</span> <span class="n">OrdinalNode</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
                 <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">parent</span><span class="si">!r}</span><span class="s2"> is an ordinal parent, so it enters the term "</span>
                 <span class="s2">"one-hot over all its levels and a 1-D grid of level indices "</span>
                 <span class="s2">"is not its input. Read its effect with ls_coefficients() "</span>
                 <span class="s2">"instead, whose weights are the level contrasts."</span>
             <span class="p">)</span>
         <span class="n">x</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">as_tensor</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">grid</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_dtype</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="p">)</span>
-        <span class="n">x</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
-        <span class="n">curve</span> <span class="o">=</span> <span class="n">nd</span><span class="o">.</span><span class="n">shifts</span><span class="p">[</span><span class="n">parent</span><span class="p">]</span><span class="o">.</span><span class="n">shift_value</span><span class="p">(</span><span class="n">nd</span><span class="p">,</span> <span class="p">{</span><span class="n">parent</span><span class="p">:</span> <span class="n">x</span><span class="p">})</span>
-        <span class="k">return</span> <span class="n">curve</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">()</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
+        <span class="k">return</span> <span class="n">term</span><span class="p">(</span><span class="n">nd</span><span class="o">.</span><span class="n">inputs</span><span class="p">({</span><span class="n">parent</span><span class="p">:</span> <span class="n">x</span><span class="p">}),</span> <span class="nb">len</span><span class="p">(</span><span class="n">x</span><span class="p">))</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">()</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_vc_term</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">node</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Find the node, treatment name and modifiers of one VC term."""</span>
-        <span class="n">nd</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_node</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_find_vc_module</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">node</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">VaryingCoefficientModule</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Find the VC module of ``node`` on the treatment ``t``.</span>
+
+<span class="sd">        ``t`` may be ``None`` when the node has one VC term.</span>
+<span class="sd">        """</span>
+        <span class="n">nd</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_find_node</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
         <span class="n">vcs</span> <span class="o">=</span> <span class="p">{</span>
-            <span class="n">m</span><span class="o">.</span><span class="n">key</span><span class="p">:</span> <span class="n">m</span><span class="o">.</span><span class="n">mods</span>
+            <span class="n">m</span><span class="o">.</span><span class="n">key</span><span class="p">:</span> <span class="n">m</span>
             <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">nd</span><span class="o">.</span><span class="n">shifts</span><span class="o">.</span><span class="n">values</span><span class="p">()</span>
             <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="n">VaryingCoefficientModule</span><span class="p">)</span>
         <span class="p">}</span>
@@ -1985,11 +2379,16 @@ the meta-adjacency view (<code>to_matrix</code>) and the classical design matrix
             <span class="n">t</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="nb">iter</span><span class="p">(</span><span class="n">vcs</span><span class="p">))</span>
         <span class="k">if</span> <span class="n">t</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">vcs</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">KeyError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"node </span><span class="si">{</span><span class="n">node</span><span class="si">!r}</span><span class="s2"> has no VC term on </span><span class="si">{</span><span class="n">t</span><span class="si">!r}</span><span class="s2"> (has </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">vcs</span><span class="p">)</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">nd</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">vcs</span><span class="p">[</span><span class="n">t</span><span class="p">]</span>
+        <span class="k">return</span> <span class="n">vcs</span><span class="p">[</span><span class="n">t</span><span class="p">]</span>
 
     <span class="nd">@torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">()</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">varying_coefficients</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span> <span class="n">df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">node</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
+        <span class="n">node</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">t</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">batch_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">        </span><span class="sa">r</span><span class="sd">"""Evaluate the fitted effect function $\beta(x)$ of a ``VC`` term.</span>
 
@@ -2007,6 +2406,9 @@ the meta-adjacency view (<code>to_matrix</code>) and the classical design matrix
 <span class="sd">        t : str | None, optional</span>
 <span class="sd">            Treatment name of the VC term. Optional when the node has</span>
 <span class="sd">            exactly one VC term.</span>
+<span class="sd">        batch_size : int | None, optional</span>
+<span class="sd">            Rows per chunk; ``None``, the default, runs all rows at once. The</span>
+<span class="sd">            rows of the result do not depend on it.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -2023,14 +2425,17 @@ the meta-adjacency view (<code>to_matrix</code>) and the classical design matrix
 <span class="sd">            If the node has no VC term, or if ``t`` is omitted while the</span>
 <span class="sd">            node has several VC terms.</span>
 <span class="sd">        """</span>
-        <span class="n">nd</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">mods</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_vc_term</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span>
-        <span class="n">mod_feat</span> <span class="o">=</span> <span class="kc">None</span>
-        <span class="k">if</span> <span class="n">mods</span><span class="p">:</span>
-            <span class="n">feats</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_features</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_tensorize</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">mods</span><span class="p">))</span>
-            <span class="n">mod_feat</span> <span class="o">=</span> <span class="n">nd</span><span class="o">.</span><span class="n">net_input</span><span class="p">(</span><span class="n">feats</span><span class="p">,</span> <span class="n">mods</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">nd</span><span class="o">.</span><span class="n">shifts</span><span class="p">[</span><span class="n">t</span><span class="p">]</span><span class="o">.</span><span class="n">beta</span><span class="p">(</span><span class="n">mod_feat</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">df</span><span class="p">))</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">()</span>
+        <span class="n">vc</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_find_vc_module</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span>
+        <span class="n">values</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_tensorize</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">vc</span><span class="o">.</span><span class="n">mods</span><span class="p">)</span>
+        <span class="n">nodes</span> <span class="o">=</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">_find_node</span><span class="p">(</span><span class="n">node</span><span class="p">)]</span>
+        <span class="k">return</span> <span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_map_rows</span><span class="p">(</span>
+                <span class="k">lambda</span> <span class="n">_</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">m</span><span class="p">:</span> <span class="n">vc</span><span class="o">.</span><span class="n">beta</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">m</span><span class="p">),</span> <span class="n">values</span><span class="p">,</span> <span class="n">nodes</span><span class="p">,</span> <span class="n">batch_size</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">df</span><span class="p">)</span>
+            <span class="p">)</span>
+            <span class="o">.</span><span class="n">cpu</span><span class="p">()</span>
+            <span class="o">.</span><span class="n">numpy</span><span class="p">()</span>
+        <span class="p">)</span>
 
-    <span class="nd">@torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">()</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">ls_coefficients</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]]:</span>
 <span class="w">        </span><span class="sd">"""Give the per-node linear-shift weights.</span>
 
@@ -2059,20 +2464,21 @@ the meta-adjacency view (<code>to_matrix</code>) and the classical design matrix
 <span class="sd">            treatment, or ``"VCm"`` for a VC modifier. An empty cell means</span>
 <span class="sd">            there is no edge. A multi-parent term carries its parent group</span>
 <span class="sd">            as a suffix. When several terms share a cell, their tags join</span>
-<span class="sd">            with ``"+"``.</span>
+<span class="sd">            with ``"+"``. The matrix holds the modelled nodes only, so a</span>
+<span class="sd">            source has no row, its edges no cell, and no place in a suffix.</span>
 <span class="sd">        """</span>
         <span class="n">m</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="s2">""</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">order</span><span class="p">),</span> <span class="n">columns</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">order</span><span class="p">))</span>
         <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">order</span><span class="p">:</span>
             <span class="k">for</span> <span class="n">term</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">spec</span><span class="p">[</span><span class="n">child</span><span class="p">]</span><span class="o">.</span><span class="n">terms</span><span class="p">:</span>
-                <span class="k">for</span> <span class="n">p</span><span class="p">,</span> <span class="n">tag</span><span class="p">,</span> <span class="n">joint</span> <span class="ow">in</span> <span class="n">term</span><span class="o">.</span><span class="n">cells</span><span class="p">():</span>
-                    <span class="k">if</span> <span class="n">joint</span><span class="p">:</span>
-                        <span class="n">tag</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">tag</span><span class="si">}{</span><span class="nb">list</span><span class="p">(</span><span class="n">term</span><span class="o">.</span><span class="n">parents</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+                <span class="k">for</span> <span class="n">p</span><span class="p">,</span> <span class="n">tag</span> <span class="ow">in</span> <span class="n">_list_node_cells</span><span class="p">(</span><span class="n">term</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">order</span><span class="p">):</span>
                     <span class="n">cur</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">p</span><span class="p">,</span> <span class="n">child</span><span class="p">]</span>
                     <span class="n">m</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">p</span><span class="p">,</span> <span class="n">child</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">cur</span><span class="si">}</span><span class="s2">+</span><span class="si">{</span><span class="n">tag</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="n">cur</span> <span class="k">else</span> <span class="n">tag</span>
         <span class="k">return</span> <span class="n">m</span>
 
     <span class="nd">@torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">()</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">intercept_contributions</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">node</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">intercept_contributions</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">node</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">batch_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
 <span class="w">        </span><span class="sa">r</span><span class="sd">"""Decompose a complex intercept into mean-centered per-parent parts.</span>
 
 <span class="sd">        Each network's output over the rows of ``df`` is centered to mean zero</span>
@@ -2084,69 +2490,67 @@ the meta-adjacency view (<code>to_matrix</code>) and the classical design matrix
 <span class="sd">        ----------</span>
 <span class="sd">        df : pd.DataFrame</span>
 <span class="sd">            Rows over which to center and at which to evaluate the</span>
-<span class="sd">            contributions. Must contain every intercept-parent column.</span>
+<span class="sd">            contributions. Must contain every parent and source of</span>
+<span class="sd">            the intercept.</span>
 <span class="sd">        node : str</span>
-<span class="sd">            Name of a node whose intercept term has parents.</span>
+<span class="sd">            Name of a node whose intercept term has parents or sources.</span>
+<span class="sd">        batch_size : int | None, optional</span>
+<span class="sd">            As in [`varying_coefficients`][].</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        dict</span>
-<span class="sd">            Three keys. ``"baseline"`` is the absorbed constant, a ``(P,)``</span>
+<span class="sd">            Two keys. ``"baseline"`` is the absorbed constant, a ``(P,)``</span>
 <span class="sd">            array: the sum of the per-term means. ``P`` is the node's</span>
-<span class="sd">            transform-parameter count: ``ut.n_params`` for a continuous</span>
-<span class="sd">            node, ``levels - 1`` cutpoint parameters for an ordinal node.</span>
+<span class="sd">            transform-parameter count, the ``n_params`` of its likelihood.</span>
 <span class="sd">            ``"contributions"`` is ``{term_label: (n, P) array}``: each</span>
 <span class="sd">            term's mean-centered contribution at each row, columns summing</span>
-<span class="sd">            to about zero over the rows. ``term_label`` is the term's</span>
-<span class="sd">            parents joined by ``"+"``. ``"parents"`` is</span>
-<span class="sd">            ``{term_label: tuple(parent_names)}``.</span>
+<span class="sd">            to about zero over the rows. ``term_label`` is the network's</span>
+<span class="sd">            parents, then its sources, joined by ``"+"``.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
 <span class="sd">        KeyError</span>
-<span class="sd">            If ``node`` is unknown, or if an intercept-parent column is</span>
-<span class="sd">            missing from ``df``.</span>
+<span class="sd">            If ``node`` is unknown, or if a parent or source of the</span>
+<span class="sd">            intercept is missing from ``df``.</span>
 <span class="sd">        ValueError</span>
-<span class="sd">            If the node's intercept term has no parents.</span>
+<span class="sd">            If the node's intercept term has no parents and no sources.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        An additive intercept holds one network per parent group in its</span>
-<span class="sd">        ``nets``; a single intercept term, joint or not, is itself the one</span>
-<span class="sd">        network. The contributions live in the transform's unconstrained</span>
-<span class="sd">        parameter space, before the monotonicity constraint.</span>
+<span class="sd">        The intercept module gives one part per network, through its</span>
+<span class="sd">        ``split_theta``: one per parent for an additive intercept, one for a</span>
+<span class="sd">        joint intercept. The contributions live in the transform's</span>
+<span class="sd">        unconstrained parameter space, before the monotonicity constraint.</span>
 <span class="sd">        """</span>
-        <span class="n">nd</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_node</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+        <span class="n">nd</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_find_node</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
         <span class="n">groups</span> <span class="o">=</span> <span class="n">nd</span><span class="o">.</span><span class="n">intercept</span><span class="o">.</span><span class="n">groups</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">groups</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">"node </span><span class="si">{</span><span class="n">node</span><span class="si">!r}</span><span class="s2"> has no complex-intercept (I) terms with parents. "</span>
+                <span class="sa">f</span><span class="s2">"node </span><span class="si">{</span><span class="n">node</span><span class="si">!r}</span><span class="s2"> has no complex-intercept (I) terms with parents "</span>
+                <span class="s2">"or sources. "</span>
                 <span class="s2">"Its intercept is unconditional, so there is nothing to decompose."</span>
             <span class="p">)</span>
-        <span class="n">feats</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_features</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_tensorize</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">nd</span><span class="o">.</span><span class="n">intercept</span><span class="o">.</span><span class="n">ci_parents</span><span class="p">))</span>
-        <span class="n">nets</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">nd</span><span class="o">.</span><span class="n">intercept</span><span class="p">,</span> <span class="s2">"nets"</span><span class="p">,</span> <span class="p">[</span><span class="n">nd</span><span class="o">.</span><span class="n">intercept</span><span class="p">])</span>
 
-        <span class="n">contributions</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
-        <span class="n">parents</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
-        <span class="n">baseline</span> <span class="o">=</span> <span class="kc">None</span>
-        <span class="k">for</span> <span class="n">net</span><span class="p">,</span> <span class="n">grp</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">nets</span><span class="p">,</span> <span class="n">groups</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
-            <span class="n">raw</span> <span class="o">=</span> <span class="n">net</span><span class="p">(</span><span class="n">nd</span><span class="o">.</span><span class="n">net_input</span><span class="p">(</span><span class="n">feats</span><span class="p">,</span> <span class="n">grp</span><span class="p">,</span> <span class="s2">"@I"</span><span class="p">))</span>
-            <span class="n">mean</span> <span class="o">=</span> <span class="n">raw</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">dim</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">keepdim</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-            <span class="n">label</span> <span class="o">=</span> <span class="s2">"+"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">grp</span><span class="p">)</span>
-            <span class="n">contributions</span><span class="p">[</span><span class="n">label</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">raw</span> <span class="o">-</span> <span class="n">mean</span><span class="p">)</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">()</span>
-            <span class="n">parents</span><span class="p">[</span><span class="n">label</span><span class="p">]</span> <span class="o">=</span> <span class="n">grp</span>
-            <span class="n">baseline</span> <span class="o">=</span> <span class="n">mean</span> <span class="k">if</span> <span class="n">baseline</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">baseline</span> <span class="o">+</span> <span class="n">mean</span>
+        <span class="k">def</span><span class="w"> </span><span class="nf">compute_chunk</span><span class="p">(</span><span class="n">chunk</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">x</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">m</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">:</span>
+            <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">nd</span><span class="o">.</span><span class="n">intercept</span><span class="o">.</span><span class="n">split_theta</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">m</span><span class="p">))</span>
+
+        <span class="n">values</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_tensorize</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">nd</span><span class="o">.</span><span class="n">intercept</span><span class="o">.</span><span class="n">ci_parents</span><span class="p">)</span>
+        <span class="n">raws</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_map_rows</span><span class="p">(</span><span class="n">compute_chunk</span><span class="p">,</span> <span class="n">values</span><span class="p">,</span> <span class="p">[</span><span class="n">nd</span><span class="p">],</span> <span class="n">batch_size</span><span class="p">)</span>
+        <span class="n">means</span> <span class="o">=</span> <span class="p">[</span><span class="n">raw</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">dim</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="k">for</span> <span class="n">raw</span> <span class="ow">in</span> <span class="n">raws</span><span class="p">]</span>
         <span class="k">return</span> <span class="p">{</span>
-            <span class="s2">"baseline"</span><span class="p">:</span> <span class="n">baseline</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">()</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span>
-            <span class="s2">"contributions"</span><span class="p">:</span> <span class="n">contributions</span><span class="p">,</span>
-            <span class="s2">"parents"</span><span class="p">:</span> <span class="n">parents</span><span class="p">,</span>
+            <span class="s2">"baseline"</span><span class="p">:</span> <span class="nb">sum</span><span class="p">(</span><span class="n">means</span><span class="p">)</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">(),</span>
+            <span class="s2">"contributions"</span><span class="p">:</span> <span class="p">{</span>
+                <span class="s2">"+"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">g</span><span class="p">):</span> <span class="p">(</span><span class="n">r</span> <span class="o">-</span> <span class="n">m</span><span class="p">)</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">()</span>
+                <span class="k">for</span> <span class="n">g</span><span class="p">,</span> <span class="n">r</span><span class="p">,</span> <span class="n">m</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">groups</span><span class="p">,</span> <span class="n">raws</span><span class="p">,</span> <span class="n">means</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+            <span class="p">},</span>
         <span class="p">}</span>
 
     <span class="nd">@torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">()</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">design_matrix</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">node</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">drop_first</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Encode a node's parents the way the flow feeds them to its shifts.</span>
+<span class="w">        </span><span class="sd">"""Encode a node's parents the way an ``LS`` reads them.</span>
 
 <span class="sd">        A continuous parent stays raw in one column named after it. An</span>
 <span class="sd">        ordinal parent becomes one column per level, named</span>
@@ -2154,8 +2558,10 @@ the meta-adjacency view (<code>to_matrix</code>) and the classical design matrix
 
 <span class="sd">        Use ``drop_first=True`` to get the design a classical reference</span>
 <span class="sd">        expects (``statsmodels`` ``OrderedModel``, R ``polr``). It drops the</span>
-<span class="sd">        level-0 column of each ordinal parent, so the remaining coefficients</span>
-<span class="sd">        match ``w[k] - w[0]`` on the flow side.</span>
+<span class="sd">        first column of each parent whose encoding has several columns, the</span>
+<span class="sd">        level 0 of a one-hot ordinal parent, so the remaining coefficients</span>
+<span class="sd">        match ``w[k] - w[0]`` on the flow side. The columns follow the</span>
+<span class="sd">        ``LS`` score columns: one per encoding column.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -2164,7 +2570,8 @@ the meta-adjacency view (<code>to_matrix</code>) and the classical design matrix
 <span class="sd">        node : str</span>
 <span class="sd">            Name of the node whose parents are encoded.</span>
 <span class="sd">        drop_first : bool, optional</span>
-<span class="sd">            Drop each ordinal parent's level-0 column, by default ``False``.</span>
+<span class="sd">            Drop the first column of each multi-column parent, by default</span>
+<span class="sd">            ``False``.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -2178,17 +2585,189 @@ the meta-adjacency view (<code>to_matrix</code>) and the classical design matrix
 <span class="sd">        ValueError</span>
 <span class="sd">            If an ordinal parent value is not a level index.</span>
 <span class="sd">        """</span>
-        <span class="n">nd</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_node</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
-        <span class="n">feats</span> <span class="o">=</span> <span class="n">nd</span><span class="o">.</span><span class="n">features</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_tensorize</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">nd</span><span class="o">.</span><span class="n">parents</span><span class="p">))</span>
+        <span class="n">nd</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_find_node</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+        <span class="n">x</span> <span class="o">=</span> <span class="n">nd</span><span class="o">.</span><span class="n">inputs</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_tensorize</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">nd</span><span class="o">.</span><span class="n">parents</span><span class="p">))</span>
         <span class="n">cols</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
         <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">nd</span><span class="o">.</span><span class="n">parents</span><span class="p">:</span>
-            <span class="n">arr</span> <span class="o">=</span> <span class="n">feats</span><span class="p">[</span><span class="n">p</span><span class="p">]</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">()</span>
-            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">spec</span><span class="p">[</span><span class="n">p</span><span class="p">]</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="s2">"continuous"</span><span class="p">:</span>
+            <span class="n">arr</span> <span class="o">=</span> <span class="n">x</span><span class="p">[</span><span class="n">p</span><span class="p">]</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">arr</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
                 <span class="n">cols</span><span class="p">[</span><span class="n">p</span><span class="p">]</span> <span class="o">=</span> <span class="n">arr</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span>
             <span class="k">else</span><span class="p">:</span>
                 <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span> <span class="k">if</span> <span class="n">drop_first</span> <span class="k">else</span> <span class="mi">0</span><span class="p">,</span> <span class="n">arr</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]):</span>
                     <span class="n">cols</span><span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">p</span><span class="si">}</span><span class="s2">[</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">]"</span><span class="p">]</span> <span class="o">=</span> <span class="n">arr</span><span class="p">[:,</span> <span class="n">k</span><span class="p">]</span>
         <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">cols</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">df</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
+
+    <span class="nd">@torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">()</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">scores</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">node</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">batch_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sa">r</span><span class="sd">"""Give the scores $\psi_i = \partial \ell_i / \partial \beta$ per observation.</span>
+
+<span class="sd">        The scores cover every ``LS`` weight and the ``beta0`` of every ``VC``</span>
+<span class="sd">        term. ``CS`` terms carry no interpretable coefficient, so this method</span>
+<span class="sd">        skips them.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        df : pd.DataFrame</span>
+<span class="sd">            Observations. Must contain the node, its parents, its sources, and</span>
+<span class="sd">            the propensity inputs of centered VC terms.</span>
+<span class="sd">        node : str</span>
+<span class="sd">            Name of the node whose coefficients are scored.</span>
+<span class="sd">        batch_size : int | None, optional</span>
+<span class="sd">            As in [`varying_coefficients`][].</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        pd.DataFrame</span>
+<span class="sd">            One column per coefficient, shape ``(n, k)``, indexed like ``df``.</span>
+<span class="sd">            A continuous ``LS`` parent gives one column, named after the</span>
+<span class="sd">            parent. An ordinal ``LS`` parent gives one column per one-hot</span>
+<span class="sd">            level, named ``"{parent}[{k}]"``; a row's score sits in the column</span>
+<span class="sd">            of its level and the other columns are 0. A ``VC`` term gives one</span>
+<span class="sd">            column named after its treatment, which holds the ``beta0`` score.</span>
+<span class="sd">            For a binary ordinal treatment that score belongs to the identified</span>
+<span class="sd">            contrast of level 1 against level 0. ``CS`` and ``CI`` terms give no</span>
+<span class="sd">            column.</span>
+
+<span class="sd">        Notes</span>
+<span class="sd">        -----</span>
+<span class="sd">        The scores are not free of ``y``, because the derivative of the log-likelihood</span>
+<span class="sd">        needs the node column ``x``. The scores also need the ``e_hat`` inputs of</span>
+<span class="sd">        centered terms.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        KeyError</span>
+<span class="sd">            If ``node`` is unknown, or if a needed column is missing from</span>
+<span class="sd">            ``df``.</span>
+<span class="sd">        ValueError</span>
+<span class="sd">            If the node has no ``LS`` or ``VC`` term.</span>
+<span class="sd">        """</span>
+        <span class="n">nd</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_find_node</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">compute_chunk</span><span class="p">(</span><span class="n">chunk</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">x</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">n</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">]:</span>
+            <span class="n">x</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_inputs</span><span class="p">(</span><span class="n">nd</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
+            <span class="n">theta</span><span class="p">,</span> <span class="n">shift</span> <span class="o">=</span> <span class="n">nd</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
+            <span class="n">dlds</span> <span class="o">=</span> <span class="n">nd</span><span class="o">.</span><span class="n">likelihood</span><span class="o">.</span><span class="n">dl_ds</span><span class="p">(</span><span class="n">theta</span><span class="p">,</span> <span class="n">shift</span><span class="p">,</span> <span class="n">chunk</span><span class="p">[</span><span class="n">node</span><span class="p">])</span>
+            <span class="n">out</span> <span class="o">=</span> <span class="p">{}</span>
+            <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">nd</span><span class="o">.</span><span class="n">shifts</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+                <span class="n">out</span> <span class="o">|=</span> <span class="n">m</span><span class="o">.</span><span class="n">score_columns</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">dlds</span><span class="p">)</span>
+            <span class="k">return</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">as_tensor</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">out</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+
+        <span class="n">values</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_tensorize</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="p">[</span><span class="n">node</span><span class="p">,</span> <span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">_list_query_columns</span><span class="p">([</span><span class="n">nd</span><span class="p">])])</span>
+        <span class="n">joined</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_map_rows</span><span class="p">(</span><span class="n">compute_chunk</span><span class="p">,</span> <span class="n">values</span><span class="p">,</span> <span class="p">[</span><span class="n">nd</span><span class="p">],</span> <span class="n">batch_size</span><span class="p">)</span>
+        <span class="n">cols</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">v</span><span class="o">.</span><span class="n">numpy</span><span class="p">()</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">joined</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">cols</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"node </span><span class="si">{</span><span class="n">node</span><span class="si">!r}</span><span class="s2"> has no LS or VC terms. Shift scores need "</span>
+                <span class="s2">"at least one interpretable shift coefficient."</span>
+            <span class="p">)</span>
+        <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">cols</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">df</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
+
+    <span class="nd">@torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">()</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">effect_modifier_scan</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
+        <span class="n">node</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">t</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+        <span class="n">candidates</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">column</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">batch_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sa">r</span><span class="sd">"""Scan the ``t``-coefficient scores for effect-modifier drift.</span>
+
+<span class="sd">        This is the M-fluctuation test of Zeileis &amp; Hornik (2007) on the raw</span>
+<span class="sd">        treatment score, without the decorrelation from the other coefficients.</span>
+<span class="sd">        For each candidate covariate the scan orders the treatment coefficient's</span>
+<span class="sd">        scores by it, forms the scaled cumulative sum</span>
+<span class="sd">        $B_j = \sum_{i \le j} \psi_{(i)} / (\mathrm{sd}(\psi)\sqrt{n})$ and reports</span>
+<span class="sd">        $\sup_j |B_j|$ with its Kolmogorov p-value and the 5% critical value.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        df : pd.DataFrame</span>
+<span class="sd">            Observations, as for [`scores`][tramdag.flow.CausalFlowDAG.scores].</span>
+<span class="sd">        node : str</span>
+<span class="sd">            Name of the outcome node.</span>
+<span class="sd">        t : str</span>
+<span class="sd">            Name of the treatment. Its scores column is ``t`` itself for a</span>
+<span class="sd">            continuous ``LS`` parent or a VC term (the ``beta0`` score), and the</span>
+<span class="sd">            identified level-1 column</span>
+<span class="sd">            ``"{t}[1]"`` for a binary ordinal LS parent.</span>
+<span class="sd">        candidates : list[str] | None, optional</span>
+<span class="sd">            Candidate covariates. Defaults to every node that is not ``t``,</span>
+<span class="sd">            not ``node`` and not a descendant of ``t``: a modifier is fixed</span>
+<span class="sd">            before the treatment, and a descendant would pick up the effect</span>
+<span class="sd">            itself.</span>
+<span class="sd">        column : str | None, optional</span>
+<span class="sd">            Score column to scan, overriding the ``t``-derived choice. This is the</span>
+<span class="sd">            way to scan one level contrast of a multi-level ordinal</span>
+<span class="sd">            treatment (e.g. ``"t[2]"``), which has no single default column.</span>
+<span class="sd">        batch_size : int | None, optional</span>
+<span class="sd">            As in [`scores`][tramdag.flow.CausalFlowDAG.scores].</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        pd.DataFrame</span>
+<span class="sd">            Indexed by candidate, sorted by ``stat`` descending, with columns</span>
+<span class="sd">            ``stat``, ``p_value``, ``crit_5pct`` and ``flag``</span>
+<span class="sd">            (``stat &gt; crit_5pct``).</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        KeyError</span>
+<span class="sd">            If no score column exists for ``t`` on ``node``.</span>
+<span class="sd">        ValueError</span>
+<span class="sd">            If the score column is constant.</span>
+<span class="sd">        """</span>
+        <span class="n">psi_df</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">scores</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">node</span><span class="p">,</span> <span class="n">batch_size</span><span class="o">=</span><span class="n">batch_size</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">column</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">column</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">psi_df</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">KeyError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"no score column </span><span class="si">{</span><span class="n">column</span><span class="si">!r}</span><span class="s2"> on node </span><span class="si">{</span><span class="n">node</span><span class="si">!r}</span><span class="s2"> "</span>
+                    <span class="sa">f</span><span class="s2">"(have </span><span class="si">{</span><span class="nb">list</span><span class="p">(</span><span class="n">psi_df</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span><span class="si">}</span><span class="s2">)"</span>
+                <span class="p">)</span>
+            <span class="n">col</span> <span class="o">=</span> <span class="n">column</span>
+        <span class="k">elif</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">psi_df</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
+            <span class="n">col</span> <span class="o">=</span> <span class="n">t</span>
+        <span class="k">elif</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">t</span><span class="si">}</span><span class="s2">[1]"</span> <span class="ow">in</span> <span class="n">psi_df</span><span class="o">.</span><span class="n">columns</span> <span class="ow">and</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">t</span><span class="si">}</span><span class="s2">[2]"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">psi_df</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
+            <span class="n">col</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">t</span><span class="si">}</span><span class="s2">[1]"</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">KeyError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"no score column for treatment </span><span class="si">{</span><span class="n">t</span><span class="si">!r}</span><span class="s2"> on node </span><span class="si">{</span><span class="n">node</span><span class="si">!r}</span><span class="s2"> "</span>
+                <span class="sa">f</span><span class="s2">"(have </span><span class="si">{</span><span class="nb">list</span><span class="p">(</span><span class="n">psi_df</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span><span class="si">}</span><span class="s2">). For a multi-level ordinal "</span>
+                <span class="s2">"treatment pass column= with the level contrast to scan."</span>
+            <span class="p">)</span>
+        <span class="n">psi</span> <span class="o">=</span> <span class="n">psi_df</span><span class="p">[</span><span class="n">col</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
+        <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">psi</span><span class="p">)</span>
+        <span class="n">sd</span> <span class="o">=</span> <span class="n">psi</span><span class="o">.</span><span class="n">std</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">sd</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"score column </span><span class="si">{</span><span class="n">col</span><span class="si">!r}</span><span class="s2"> is constant; there is nothing to scan"</span>
+            <span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">candidates</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">candidates</span> <span class="o">=</span> <span class="n">list_default_candidates</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">node</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span>
+        <span class="n">scale</span> <span class="o">=</span> <span class="n">sd</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+        <span class="n">orders</span> <span class="o">=</span> <span class="p">{</span><span class="n">c</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="n">c</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"stable"</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">candidates</span><span class="p">}</span>
+        <span class="n">stat</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="n">c</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">psi</span><span class="p">[</span><span class="n">o</span><span class="p">])</span> <span class="o">/</span> <span class="n">scale</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>
+                <span class="k">for</span> <span class="n">c</span><span class="p">,</span> <span class="n">o</span> <span class="ow">in</span> <span class="n">orders</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+            <span class="p">},</span>
+            <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">out</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="s2">"stat"</span><span class="p">:</span> <span class="n">stat</span><span class="p">,</span>
+                <span class="s2">"p_value"</span><span class="p">:</span> <span class="n">stat</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">sup_bb_pvalue</span><span class="p">),</span>
+                <span class="s2">"crit_5pct"</span><span class="p">:</span> <span class="n">CRIT_5PCT</span><span class="p">,</span>
+                <span class="s2">"flag"</span><span class="p">:</span> <span class="n">stat</span> <span class="o">&gt;</span> <span class="n">CRIT_5PCT</span><span class="p">,</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
+        <span class="k">return</span> <span class="n">out</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"stat"</span><span class="p">,</span> <span class="n">ascending</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
               </details>
 
@@ -2220,9 +2799,10 @@ the meta-adjacency view (<code>to_matrix</code>) and the classical design matrix
 
         <p>Evaluate one fitted shift term on a 1-D grid of parent values.</p>
 <p>The parent runs over <code>grid</code> with the term's other inputs absent, so the
-term must read exactly this one parent (an <code>LS</code> or one-parent <code>CS</code>).
-The evaluation runs through the term's own <code>shift_value</code>, so custom
-terms work too. The grid is copied, as in <code>_tensorize</code>: torch warns on
+term must read exactly this one parent and no source (an
+<code>LS</code>, or a <code>CS</code> of one parent and no source).
+The evaluation runs through the term's own <code>forward</code>, so custom
+terms work too. The grid is copied: torch warns on
 a non-writable numpy array, which a broadcast or read-only grid is.</p>
 
 
@@ -2339,6 +2919,18 @@ against the data-generating truth.</p>
             </td>
             <td>
               <div class="doc-md-description">
+                <p>If the term keyed <code>parent</code> reads other inputs than <code>parent</code>
+alone, such as a joint <code>CS</code>, a <code>CS</code> with sources or a
+<code>VC</code> with modifiers.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="TypeError">TypeError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
                 <p>If <code>parent</code> is an ordinal node.</p>
               </div>
             </td>
@@ -2349,63 +2941,73 @@ against the data-generating truth.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/tramdag/readouts.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">26</span>
-<span class="normal">27</span>
-<span class="normal">28</span>
-<span class="normal">29</span>
-<span class="normal">30</span>
-<span class="normal">31</span>
-<span class="normal">32</span>
-<span class="normal">33</span>
-<span class="normal">34</span>
-<span class="normal">35</span>
-<span class="normal">36</span>
-<span class="normal">37</span>
-<span class="normal">38</span>
-<span class="normal">39</span>
-<span class="normal">40</span>
-<span class="normal">41</span>
-<span class="normal">42</span>
-<span class="normal">43</span>
-<span class="normal">44</span>
-<span class="normal">45</span>
-<span class="normal">46</span>
-<span class="normal">47</span>
-<span class="normal">48</span>
-<span class="normal">49</span>
-<span class="normal">50</span>
-<span class="normal">51</span>
-<span class="normal">52</span>
-<span class="normal">53</span>
-<span class="normal">54</span>
-<span class="normal">55</span>
-<span class="normal">56</span>
-<span class="normal">57</span>
-<span class="normal">58</span>
-<span class="normal">59</span>
-<span class="normal">60</span>
-<span class="normal">61</span>
-<span class="normal">62</span>
-<span class="normal">63</span>
-<span class="normal">64</span>
-<span class="normal">65</span>
-<span class="normal">66</span>
-<span class="normal">67</span>
-<span class="normal">68</span>
-<span class="normal">69</span>
-<span class="normal">70</span>
-<span class="normal">71</span>
-<span class="normal">72</span>
-<span class="normal">73</span>
-<span class="normal">74</span>
-<span class="normal">75</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">()</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 45</span>
+<span class="normal"> 46</span>
+<span class="normal"> 47</span>
+<span class="normal"> 48</span>
+<span class="normal"> 49</span>
+<span class="normal"> 50</span>
+<span class="normal"> 51</span>
+<span class="normal"> 52</span>
+<span class="normal"> 53</span>
+<span class="normal"> 54</span>
+<span class="normal"> 55</span>
+<span class="normal"> 56</span>
+<span class="normal"> 57</span>
+<span class="normal"> 58</span>
+<span class="normal"> 59</span>
+<span class="normal"> 60</span>
+<span class="normal"> 61</span>
+<span class="normal"> 62</span>
+<span class="normal"> 63</span>
+<span class="normal"> 64</span>
+<span class="normal"> 65</span>
+<span class="normal"> 66</span>
+<span class="normal"> 67</span>
+<span class="normal"> 68</span>
+<span class="normal"> 69</span>
+<span class="normal"> 70</span>
+<span class="normal"> 71</span>
+<span class="normal"> 72</span>
+<span class="normal"> 73</span>
+<span class="normal"> 74</span>
+<span class="normal"> 75</span>
+<span class="normal"> 76</span>
+<span class="normal"> 77</span>
+<span class="normal"> 78</span>
+<span class="normal"> 79</span>
+<span class="normal"> 80</span>
+<span class="normal"> 81</span>
+<span class="normal"> 82</span>
+<span class="normal"> 83</span>
+<span class="normal"> 84</span>
+<span class="normal"> 85</span>
+<span class="normal"> 86</span>
+<span class="normal"> 87</span>
+<span class="normal"> 88</span>
+<span class="normal"> 89</span>
+<span class="normal"> 90</span>
+<span class="normal"> 91</span>
+<span class="normal"> 92</span>
+<span class="normal"> 93</span>
+<span class="normal"> 94</span>
+<span class="normal"> 95</span>
+<span class="normal"> 96</span>
+<span class="normal"> 97</span>
+<span class="normal"> 98</span>
+<span class="normal"> 99</span>
+<span class="normal">100</span>
+<span class="normal">101</span>
+<span class="normal">102</span>
+<span class="normal">103</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">()</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">shift_curve</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">node</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">parent</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">grid</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Evaluate one fitted shift term on a 1-D grid of parent values.</span>
 
 <span class="sd">    The parent runs over ``grid`` with the term's other inputs absent, so the</span>
-<span class="sd">    term must read exactly this one parent (an ``LS`` or one-parent ``CS``).</span>
-<span class="sd">    The evaluation runs through the term's own ``shift_value``, so custom</span>
-<span class="sd">    terms work too. The grid is copied, as in ``_tensorize``: torch warns on</span>
+<span class="sd">    term must read exactly this one parent and no source (an</span>
+<span class="sd">    ``LS``, or a ``CS`` of one parent and no source).</span>
+<span class="sd">    The evaluation runs through the term's own ``forward``, so custom</span>
+<span class="sd">    terms work too. The grid is copied: torch warns on</span>
 <span class="sd">    a non-writable numpy array, which a broadcast or read-only grid is.</span>
 
 <span class="sd">    Parameters</span>
@@ -2429,25 +3031,33 @@ against the data-generating truth.</p>
 <span class="sd">        If ``node`` is unknown, or the node has no shift term keyed</span>
 <span class="sd">        ``parent``.</span>
 <span class="sd">    ValueError</span>
+<span class="sd">        If the term keyed ``parent`` reads other inputs than ``parent``</span>
+<span class="sd">        alone, such as a joint ``CS``, a ``CS`` with sources or a</span>
+<span class="sd">        ``VC`` with modifiers.</span>
+<span class="sd">    TypeError</span>
 <span class="sd">        If ``parent`` is an ordinal node.</span>
 <span class="sd">    """</span>
-    <span class="n">nd</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_node</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+    <span class="n">nd</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_find_node</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">parent</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">nd</span><span class="o">.</span><span class="n">shifts</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">KeyError</span><span class="p">(</span>
             <span class="sa">f</span><span class="s2">"node </span><span class="si">{</span><span class="n">node</span><span class="si">!r}</span><span class="s2"> has no shift term keyed </span><span class="si">{</span><span class="n">parent</span><span class="si">!r}</span><span class="s2">; "</span>
             <span class="sa">f</span><span class="s2">"available: </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">nd</span><span class="o">.</span><span class="n">shifts</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
         <span class="p">)</span>
-    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">spec</span><span class="p">[</span><span class="n">parent</span><span class="p">]</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="s2">"ordinal"</span><span class="p">:</span>
+    <span class="n">term</span> <span class="o">=</span> <span class="n">nd</span><span class="o">.</span><span class="n">shifts</span><span class="p">[</span><span class="n">parent</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">term</span><span class="o">.</span><span class="n">parents</span> <span class="o">!=</span> <span class="p">(</span><span class="n">parent</span><span class="p">,)</span> <span class="ow">or</span> <span class="n">parent</span> <span class="ow">in</span> <span class="n">nd</span><span class="o">.</span><span class="n">sources</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"shift_curve: term </span><span class="si">{</span><span class="n">parent</span><span class="si">!r}</span><span class="s2"> reads </span><span class="si">{</span><span class="n">term</span><span class="o">.</span><span class="n">parents</span><span class="si">!r}</span><span class="s2">; pass the "</span>
+            <span class="s2">"key of a term that reads exactly one node parent and no source"</span>
+        <span class="p">)</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">spec</span><span class="p">[</span><span class="n">parent</span><span class="p">],</span> <span class="n">OrdinalNode</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
             <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">parent</span><span class="si">!r}</span><span class="s2"> is an ordinal parent, so it enters the term "</span>
             <span class="s2">"one-hot over all its levels and a 1-D grid of level indices "</span>
             <span class="s2">"is not its input. Read its effect with ls_coefficients() "</span>
             <span class="s2">"instead, whose weights are the level contrasts."</span>
         <span class="p">)</span>
     <span class="n">x</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">as_tensor</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">grid</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_dtype</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="p">)</span>
-    <span class="n">x</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
-    <span class="n">curve</span> <span class="o">=</span> <span class="n">nd</span><span class="o">.</span><span class="n">shifts</span><span class="p">[</span><span class="n">parent</span><span class="p">]</span><span class="o">.</span><span class="n">shift_value</span><span class="p">(</span><span class="n">nd</span><span class="p">,</span> <span class="p">{</span><span class="n">parent</span><span class="p">:</span> <span class="n">x</span><span class="p">})</span>
-    <span class="k">return</span> <span class="n">curve</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">()</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">term</span><span class="p">(</span><span class="n">nd</span><span class="o">.</span><span class="n">inputs</span><span class="p">({</span><span class="n">parent</span><span class="p">:</span> <span class="n">x</span><span class="p">}),</span> <span class="nb">len</span><span class="p">(</span><span class="n">x</span><span class="p">))</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">()</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -2462,7 +3072,7 @@ against the data-generating truth.</p>
 
 
 <a href="#tramdag.readouts.ReadoutsMixin.varying_coefficients" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">varying_coefficients</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">node</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">t</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">varying_coefficients</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">node</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">t</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">batch_size</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -2534,6 +3144,23 @@ exactly one VC term.</p>
                   <code>None</code>
             </td>
           </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>batch_size</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Rows per chunk; <code>None</code>, the default, runs all rows at once. The
+rows of the result do not depend on it.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
       </tbody>
     </table>
 
@@ -2599,38 +3226,7 @@ node has several VC terms.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/tramdag/readouts.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 98</span>
-<span class="normal"> 99</span>
-<span class="normal">100</span>
-<span class="normal">101</span>
-<span class="normal">102</span>
-<span class="normal">103</span>
-<span class="normal">104</span>
-<span class="normal">105</span>
-<span class="normal">106</span>
-<span class="normal">107</span>
-<span class="normal">108</span>
-<span class="normal">109</span>
-<span class="normal">110</span>
-<span class="normal">111</span>
-<span class="normal">112</span>
-<span class="normal">113</span>
-<span class="normal">114</span>
-<span class="normal">115</span>
-<span class="normal">116</span>
-<span class="normal">117</span>
-<span class="normal">118</span>
-<span class="normal">119</span>
-<span class="normal">120</span>
-<span class="normal">121</span>
-<span class="normal">122</span>
-<span class="normal">123</span>
-<span class="normal">124</span>
-<span class="normal">125</span>
-<span class="normal">126</span>
-<span class="normal">127</span>
-<span class="normal">128</span>
-<span class="normal">129</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">129</span>
 <span class="normal">130</span>
 <span class="normal">131</span>
 <span class="normal">132</span>
@@ -2640,9 +3236,57 @@ node has several VC terms.</p>
 <span class="normal">136</span>
 <span class="normal">137</span>
 <span class="normal">138</span>
-<span class="normal">139</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">()</span>
+<span class="normal">139</span>
+<span class="normal">140</span>
+<span class="normal">141</span>
+<span class="normal">142</span>
+<span class="normal">143</span>
+<span class="normal">144</span>
+<span class="normal">145</span>
+<span class="normal">146</span>
+<span class="normal">147</span>
+<span class="normal">148</span>
+<span class="normal">149</span>
+<span class="normal">150</span>
+<span class="normal">151</span>
+<span class="normal">152</span>
+<span class="normal">153</span>
+<span class="normal">154</span>
+<span class="normal">155</span>
+<span class="normal">156</span>
+<span class="normal">157</span>
+<span class="normal">158</span>
+<span class="normal">159</span>
+<span class="normal">160</span>
+<span class="normal">161</span>
+<span class="normal">162</span>
+<span class="normal">163</span>
+<span class="normal">164</span>
+<span class="normal">165</span>
+<span class="normal">166</span>
+<span class="normal">167</span>
+<span class="normal">168</span>
+<span class="normal">169</span>
+<span class="normal">170</span>
+<span class="normal">171</span>
+<span class="normal">172</span>
+<span class="normal">173</span>
+<span class="normal">174</span>
+<span class="normal">175</span>
+<span class="normal">176</span>
+<span class="normal">177</span>
+<span class="normal">178</span>
+<span class="normal">179</span>
+<span class="normal">180</span>
+<span class="normal">181</span>
+<span class="normal">182</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">()</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">varying_coefficients</span><span class="p">(</span>
-    <span class="bp">self</span><span class="p">,</span> <span class="n">df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">node</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="bp">self</span><span class="p">,</span>
+    <span class="n">df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
+    <span class="n">node</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">t</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">batch_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""Evaluate the fitted effect function $\beta(x)$ of a ``VC`` term.</span>
 
@@ -2660,6 +3304,9 @@ node has several VC terms.</p>
 <span class="sd">    t : str | None, optional</span>
 <span class="sd">        Treatment name of the VC term. Optional when the node has</span>
 <span class="sd">        exactly one VC term.</span>
+<span class="sd">    batch_size : int | None, optional</span>
+<span class="sd">        Rows per chunk; ``None``, the default, runs all rows at once. The</span>
+<span class="sd">        rows of the result do not depend on it.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -2676,12 +3323,16 @@ node has several VC terms.</p>
 <span class="sd">        If the node has no VC term, or if ``t`` is omitted while the</span>
 <span class="sd">        node has several VC terms.</span>
 <span class="sd">    """</span>
-    <span class="n">nd</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">mods</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_vc_term</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span>
-    <span class="n">mod_feat</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="k">if</span> <span class="n">mods</span><span class="p">:</span>
-        <span class="n">feats</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_features</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_tensorize</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">mods</span><span class="p">))</span>
-        <span class="n">mod_feat</span> <span class="o">=</span> <span class="n">nd</span><span class="o">.</span><span class="n">net_input</span><span class="p">(</span><span class="n">feats</span><span class="p">,</span> <span class="n">mods</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">nd</span><span class="o">.</span><span class="n">shifts</span><span class="p">[</span><span class="n">t</span><span class="p">]</span><span class="o">.</span><span class="n">beta</span><span class="p">(</span><span class="n">mod_feat</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">df</span><span class="p">))</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">()</span>
+    <span class="n">vc</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_find_vc_module</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span>
+    <span class="n">values</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_tensorize</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">vc</span><span class="o">.</span><span class="n">mods</span><span class="p">)</span>
+    <span class="n">nodes</span> <span class="o">=</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">_find_node</span><span class="p">(</span><span class="n">node</span><span class="p">)]</span>
+    <span class="k">return</span> <span class="p">(</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_map_rows</span><span class="p">(</span>
+            <span class="k">lambda</span> <span class="n">_</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">m</span><span class="p">:</span> <span class="n">vc</span><span class="o">.</span><span class="n">beta</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">m</span><span class="p">),</span> <span class="n">values</span><span class="p">,</span> <span class="n">nodes</span><span class="p">,</span> <span class="n">batch_size</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">df</span><span class="p">)</span>
+        <span class="p">)</span>
+        <span class="o">.</span><span class="n">cpu</span><span class="p">()</span>
+        <span class="o">.</span><span class="n">numpy</span><span class="p">()</span>
+    <span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -2734,24 +3385,22 @@ linear-shift terms is absent.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/tramdag/readouts.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">141</span>
-<span class="normal">142</span>
-<span class="normal">143</span>
-<span class="normal">144</span>
-<span class="normal">145</span>
-<span class="normal">146</span>
-<span class="normal">147</span>
-<span class="normal">148</span>
-<span class="normal">149</span>
-<span class="normal">150</span>
-<span class="normal">151</span>
-<span class="normal">152</span>
-<span class="normal">153</span>
-<span class="normal">154</span>
-<span class="normal">155</span>
-<span class="normal">156</span>
-<span class="normal">157</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">()</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">ls_coefficients</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]]:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">184</span>
+<span class="normal">185</span>
+<span class="normal">186</span>
+<span class="normal">187</span>
+<span class="normal">188</span>
+<span class="normal">189</span>
+<span class="normal">190</span>
+<span class="normal">191</span>
+<span class="normal">192</span>
+<span class="normal">193</span>
+<span class="normal">194</span>
+<span class="normal">195</span>
+<span class="normal">196</span>
+<span class="normal">197</span>
+<span class="normal">198</span>
+<span class="normal">199</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">ls_coefficients</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]]:</span>
 <span class="w">    </span><span class="sd">"""Give the per-node linear-shift weights.</span>
 
 <span class="sd">    A continuous parent has one weight. An ordinal parent has one weight</span>
@@ -2809,7 +3458,8 @@ term tag: <code>"LS"</code>, <code>"CS"</code>, <code>"CI"</code>, <code>"VC"</c
 treatment, or <code>"VCm"</code> for a VC modifier. An empty cell means
 there is no edge. A multi-parent term carries its parent group
 as a suffix. When several terms share a cell, their tags join
-with <code>"+"</code>.</p>
+with <code>"+"</code>. The matrix holds the modelled nodes only, so a
+source has no row, its edges no cell, and no place in a suffix.</p>
               </div>
             </td>
           </tr>
@@ -2819,28 +3469,27 @@ with <code>"+"</code>.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/tramdag/readouts.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">159</span>
-<span class="normal">160</span>
-<span class="normal">161</span>
-<span class="normal">162</span>
-<span class="normal">163</span>
-<span class="normal">164</span>
-<span class="normal">165</span>
-<span class="normal">166</span>
-<span class="normal">167</span>
-<span class="normal">168</span>
-<span class="normal">169</span>
-<span class="normal">170</span>
-<span class="normal">171</span>
-<span class="normal">172</span>
-<span class="normal">173</span>
-<span class="normal">174</span>
-<span class="normal">175</span>
-<span class="normal">176</span>
-<span class="normal">177</span>
-<span class="normal">178</span>
-<span class="normal">179</span>
-<span class="normal">180</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">to_matrix</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">201</span>
+<span class="normal">202</span>
+<span class="normal">203</span>
+<span class="normal">204</span>
+<span class="normal">205</span>
+<span class="normal">206</span>
+<span class="normal">207</span>
+<span class="normal">208</span>
+<span class="normal">209</span>
+<span class="normal">210</span>
+<span class="normal">211</span>
+<span class="normal">212</span>
+<span class="normal">213</span>
+<span class="normal">214</span>
+<span class="normal">215</span>
+<span class="normal">216</span>
+<span class="normal">217</span>
+<span class="normal">218</span>
+<span class="normal">219</span>
+<span class="normal">220</span>
+<span class="normal">221</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">to_matrix</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Give the labeled adjacency matrix of term effects.</span>
 
 <span class="sd">    Returns</span>
@@ -2851,14 +3500,13 @@ with <code>"+"</code>.</p>
 <span class="sd">        treatment, or ``"VCm"`` for a VC modifier. An empty cell means</span>
 <span class="sd">        there is no edge. A multi-parent term carries its parent group</span>
 <span class="sd">        as a suffix. When several terms share a cell, their tags join</span>
-<span class="sd">        with ``"+"``.</span>
+<span class="sd">        with ``"+"``. The matrix holds the modelled nodes only, so a</span>
+<span class="sd">        source has no row, its edges no cell, and no place in a suffix.</span>
 <span class="sd">    """</span>
     <span class="n">m</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="s2">""</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">order</span><span class="p">),</span> <span class="n">columns</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">order</span><span class="p">))</span>
     <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">order</span><span class="p">:</span>
         <span class="k">for</span> <span class="n">term</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">spec</span><span class="p">[</span><span class="n">child</span><span class="p">]</span><span class="o">.</span><span class="n">terms</span><span class="p">:</span>
-            <span class="k">for</span> <span class="n">p</span><span class="p">,</span> <span class="n">tag</span><span class="p">,</span> <span class="n">joint</span> <span class="ow">in</span> <span class="n">term</span><span class="o">.</span><span class="n">cells</span><span class="p">():</span>
-                <span class="k">if</span> <span class="n">joint</span><span class="p">:</span>
-                    <span class="n">tag</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">tag</span><span class="si">}{</span><span class="nb">list</span><span class="p">(</span><span class="n">term</span><span class="o">.</span><span class="n">parents</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+            <span class="k">for</span> <span class="n">p</span><span class="p">,</span> <span class="n">tag</span> <span class="ow">in</span> <span class="n">_list_node_cells</span><span class="p">(</span><span class="n">term</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">order</span><span class="p">):</span>
                 <span class="n">cur</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">p</span><span class="p">,</span> <span class="n">child</span><span class="p">]</span>
                 <span class="n">m</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">p</span><span class="p">,</span> <span class="n">child</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">cur</span><span class="si">}</span><span class="s2">+</span><span class="si">{</span><span class="n">tag</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="n">cur</span> <span class="k">else</span> <span class="n">tag</span>
     <span class="k">return</span> <span class="n">m</span>
@@ -2876,7 +3524,7 @@ with <code>"+"</code>.</p>
 
 
 <a href="#tramdag.readouts.ReadoutsMixin.intercept_contributions" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">intercept_contributions</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">node</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">intercept_contributions</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">node</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">batch_size</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -2909,7 +3557,8 @@ Post-hoc only: it reads the fitted weights and changes nothing.</p>
             <td>
               <div class="doc-md-description">
                 <p>Rows over which to center and at which to evaluate the
-contributions. Must contain every intercept-parent column.</p>
+contributions. Must contain every parent and source of
+the intercept.</p>
               </div>
             </td>
             <td>
@@ -2925,11 +3574,27 @@ contributions. Must contain every intercept-parent column.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Name of a node whose intercept term has parents.</p>
+                <p>Name of a node whose intercept term has parents or sources.</p>
               </div>
             </td>
             <td>
                 <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>batch_size</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>As in <a class="autorefs autorefs-internal" title="varying_coefficients" href="#tramdag.readouts.ReadoutsMixin.varying_coefficients"><code>varying_coefficients</code></a>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
             </td>
           </tr>
       </tbody>
@@ -2951,15 +3616,13 @@ contributions. Must contain every intercept-parent column.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Three keys. <code>"baseline"</code> is the absorbed constant, a <code>(P,)</code>
+                <p>Two keys. <code>"baseline"</code> is the absorbed constant, a <code>(P,)</code>
 array: the sum of the per-term means. <code>P</code> is the node's
-transform-parameter count: <code>ut.n_params</code> for a continuous
-node, <code>levels - 1</code> cutpoint parameters for an ordinal node.
+transform-parameter count, the <code>n_params</code> of its likelihood.
 <code>"contributions"</code> is <code>{term_label: (n, P) array}</code>: each
 term's mean-centered contribution at each row, columns summing
-to about zero over the rows. <code>term_label</code> is the term's
-parents joined by <code>"+"</code>. <code>"parents"</code> is
-<code>{term_label: tuple(parent_names)}</code>.</p>
+to about zero over the rows. <code>term_label</code> is the network's
+parents, then its sources, joined by <code>"+"</code>.</p>
               </div>
             </td>
           </tr>
@@ -2982,8 +3645,8 @@ parents joined by <code>"+"</code>. <code>"parents"</code> is
             </td>
             <td>
               <div class="doc-md-description">
-                <p>If <code>node</code> is unknown, or if an intercept-parent column is
-missing from <code>df</code>.</p>
+                <p>If <code>node</code> is unknown, or if a parent or source of the
+intercept is missing from <code>df</code>.</p>
               </div>
             </td>
           </tr>
@@ -2993,7 +3656,7 @@ missing from <code>df</code>.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>If the node's intercept term has no parents.</p>
+                <p>If the node's intercept term has no parents and no sources.</p>
               </div>
             </td>
           </tr>
@@ -3003,56 +3666,15 @@ missing from <code>df</code>.</p>
 
 <details class="note" open>
   <summary>Notes</summary>
-  <p>An additive intercept holds one network per parent group in its
-<code>nets</code>; a single intercept term, joint or not, is itself the one
-network. The contributions live in the transform's unconstrained
-parameter space, before the monotonicity constraint.</p>
+  <p>The intercept module gives one part per network, through its
+<code>split_theta</code>: one per parent for an additive intercept, one for a
+joint intercept. The contributions live in the transform's
+unconstrained parameter space, before the monotonicity constraint.</p>
 </details>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/tramdag/readouts.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">182</span>
-<span class="normal">183</span>
-<span class="normal">184</span>
-<span class="normal">185</span>
-<span class="normal">186</span>
-<span class="normal">187</span>
-<span class="normal">188</span>
-<span class="normal">189</span>
-<span class="normal">190</span>
-<span class="normal">191</span>
-<span class="normal">192</span>
-<span class="normal">193</span>
-<span class="normal">194</span>
-<span class="normal">195</span>
-<span class="normal">196</span>
-<span class="normal">197</span>
-<span class="normal">198</span>
-<span class="normal">199</span>
-<span class="normal">200</span>
-<span class="normal">201</span>
-<span class="normal">202</span>
-<span class="normal">203</span>
-<span class="normal">204</span>
-<span class="normal">205</span>
-<span class="normal">206</span>
-<span class="normal">207</span>
-<span class="normal">208</span>
-<span class="normal">209</span>
-<span class="normal">210</span>
-<span class="normal">211</span>
-<span class="normal">212</span>
-<span class="normal">213</span>
-<span class="normal">214</span>
-<span class="normal">215</span>
-<span class="normal">216</span>
-<span class="normal">217</span>
-<span class="normal">218</span>
-<span class="normal">219</span>
-<span class="normal">220</span>
-<span class="normal">221</span>
-<span class="normal">222</span>
-<span class="normal">223</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">223</span>
 <span class="normal">224</span>
 <span class="normal">225</span>
 <span class="normal">226</span>
@@ -3080,8 +3702,51 @@ parameter space, before the monotonicity constraint.</p>
 <span class="normal">248</span>
 <span class="normal">249</span>
 <span class="normal">250</span>
-<span class="normal">251</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">()</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">intercept_contributions</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">node</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="normal">251</span>
+<span class="normal">252</span>
+<span class="normal">253</span>
+<span class="normal">254</span>
+<span class="normal">255</span>
+<span class="normal">256</span>
+<span class="normal">257</span>
+<span class="normal">258</span>
+<span class="normal">259</span>
+<span class="normal">260</span>
+<span class="normal">261</span>
+<span class="normal">262</span>
+<span class="normal">263</span>
+<span class="normal">264</span>
+<span class="normal">265</span>
+<span class="normal">266</span>
+<span class="normal">267</span>
+<span class="normal">268</span>
+<span class="normal">269</span>
+<span class="normal">270</span>
+<span class="normal">271</span>
+<span class="normal">272</span>
+<span class="normal">273</span>
+<span class="normal">274</span>
+<span class="normal">275</span>
+<span class="normal">276</span>
+<span class="normal">277</span>
+<span class="normal">278</span>
+<span class="normal">279</span>
+<span class="normal">280</span>
+<span class="normal">281</span>
+<span class="normal">282</span>
+<span class="normal">283</span>
+<span class="normal">284</span>
+<span class="normal">285</span>
+<span class="normal">286</span>
+<span class="normal">287</span>
+<span class="normal">288</span>
+<span class="normal">289</span>
+<span class="normal">290</span>
+<span class="normal">291</span>
+<span class="normal">292</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">()</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">intercept_contributions</span><span class="p">(</span>
+    <span class="bp">self</span><span class="p">,</span> <span class="n">df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">node</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">batch_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""Decompose a complex intercept into mean-centered per-parent parts.</span>
 
 <span class="sd">    Each network's output over the rows of ``df`` is centered to mean zero</span>
@@ -3093,62 +3758,60 @@ parameter space, before the monotonicity constraint.</p>
 <span class="sd">    ----------</span>
 <span class="sd">    df : pd.DataFrame</span>
 <span class="sd">        Rows over which to center and at which to evaluate the</span>
-<span class="sd">        contributions. Must contain every intercept-parent column.</span>
+<span class="sd">        contributions. Must contain every parent and source of</span>
+<span class="sd">        the intercept.</span>
 <span class="sd">    node : str</span>
-<span class="sd">        Name of a node whose intercept term has parents.</span>
+<span class="sd">        Name of a node whose intercept term has parents or sources.</span>
+<span class="sd">    batch_size : int | None, optional</span>
+<span class="sd">        As in [`varying_coefficients`][].</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    dict</span>
-<span class="sd">        Three keys. ``"baseline"`` is the absorbed constant, a ``(P,)``</span>
+<span class="sd">        Two keys. ``"baseline"`` is the absorbed constant, a ``(P,)``</span>
 <span class="sd">        array: the sum of the per-term means. ``P`` is the node's</span>
-<span class="sd">        transform-parameter count: ``ut.n_params`` for a continuous</span>
-<span class="sd">        node, ``levels - 1`` cutpoint parameters for an ordinal node.</span>
+<span class="sd">        transform-parameter count, the ``n_params`` of its likelihood.</span>
 <span class="sd">        ``"contributions"`` is ``{term_label: (n, P) array}``: each</span>
 <span class="sd">        term's mean-centered contribution at each row, columns summing</span>
-<span class="sd">        to about zero over the rows. ``term_label`` is the term's</span>
-<span class="sd">        parents joined by ``"+"``. ``"parents"`` is</span>
-<span class="sd">        ``{term_label: tuple(parent_names)}``.</span>
+<span class="sd">        to about zero over the rows. ``term_label`` is the network's</span>
+<span class="sd">        parents, then its sources, joined by ``"+"``.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
 <span class="sd">    KeyError</span>
-<span class="sd">        If ``node`` is unknown, or if an intercept-parent column is</span>
-<span class="sd">        missing from ``df``.</span>
+<span class="sd">        If ``node`` is unknown, or if a parent or source of the</span>
+<span class="sd">        intercept is missing from ``df``.</span>
 <span class="sd">    ValueError</span>
-<span class="sd">        If the node's intercept term has no parents.</span>
+<span class="sd">        If the node's intercept term has no parents and no sources.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    An additive intercept holds one network per parent group in its</span>
-<span class="sd">    ``nets``; a single intercept term, joint or not, is itself the one</span>
-<span class="sd">    network. The contributions live in the transform's unconstrained</span>
-<span class="sd">    parameter space, before the monotonicity constraint.</span>
+<span class="sd">    The intercept module gives one part per network, through its</span>
+<span class="sd">    ``split_theta``: one per parent for an additive intercept, one for a</span>
+<span class="sd">    joint intercept. The contributions live in the transform's</span>
+<span class="sd">    unconstrained parameter space, before the monotonicity constraint.</span>
 <span class="sd">    """</span>
-    <span class="n">nd</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_node</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+    <span class="n">nd</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_find_node</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
     <span class="n">groups</span> <span class="o">=</span> <span class="n">nd</span><span class="o">.</span><span class="n">intercept</span><span class="o">.</span><span class="n">groups</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">groups</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"node </span><span class="si">{</span><span class="n">node</span><span class="si">!r}</span><span class="s2"> has no complex-intercept (I) terms with parents. "</span>
+            <span class="sa">f</span><span class="s2">"node </span><span class="si">{</span><span class="n">node</span><span class="si">!r}</span><span class="s2"> has no complex-intercept (I) terms with parents "</span>
+            <span class="s2">"or sources. "</span>
             <span class="s2">"Its intercept is unconditional, so there is nothing to decompose."</span>
         <span class="p">)</span>
-    <span class="n">feats</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_features</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_tensorize</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">nd</span><span class="o">.</span><span class="n">intercept</span><span class="o">.</span><span class="n">ci_parents</span><span class="p">))</span>
-    <span class="n">nets</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">nd</span><span class="o">.</span><span class="n">intercept</span><span class="p">,</span> <span class="s2">"nets"</span><span class="p">,</span> <span class="p">[</span><span class="n">nd</span><span class="o">.</span><span class="n">intercept</span><span class="p">])</span>
 
-    <span class="n">contributions</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
-    <span class="n">parents</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
-    <span class="n">baseline</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="k">for</span> <span class="n">net</span><span class="p">,</span> <span class="n">grp</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">nets</span><span class="p">,</span> <span class="n">groups</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
-        <span class="n">raw</span> <span class="o">=</span> <span class="n">net</span><span class="p">(</span><span class="n">nd</span><span class="o">.</span><span class="n">net_input</span><span class="p">(</span><span class="n">feats</span><span class="p">,</span> <span class="n">grp</span><span class="p">,</span> <span class="s2">"@I"</span><span class="p">))</span>
-        <span class="n">mean</span> <span class="o">=</span> <span class="n">raw</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">dim</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">keepdim</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-        <span class="n">label</span> <span class="o">=</span> <span class="s2">"+"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">grp</span><span class="p">)</span>
-        <span class="n">contributions</span><span class="p">[</span><span class="n">label</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">raw</span> <span class="o">-</span> <span class="n">mean</span><span class="p">)</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">()</span>
-        <span class="n">parents</span><span class="p">[</span><span class="n">label</span><span class="p">]</span> <span class="o">=</span> <span class="n">grp</span>
-        <span class="n">baseline</span> <span class="o">=</span> <span class="n">mean</span> <span class="k">if</span> <span class="n">baseline</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">baseline</span> <span class="o">+</span> <span class="n">mean</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">compute_chunk</span><span class="p">(</span><span class="n">chunk</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">x</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">m</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">nd</span><span class="o">.</span><span class="n">intercept</span><span class="o">.</span><span class="n">split_theta</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">m</span><span class="p">))</span>
+
+    <span class="n">values</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_tensorize</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">nd</span><span class="o">.</span><span class="n">intercept</span><span class="o">.</span><span class="n">ci_parents</span><span class="p">)</span>
+    <span class="n">raws</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_map_rows</span><span class="p">(</span><span class="n">compute_chunk</span><span class="p">,</span> <span class="n">values</span><span class="p">,</span> <span class="p">[</span><span class="n">nd</span><span class="p">],</span> <span class="n">batch_size</span><span class="p">)</span>
+    <span class="n">means</span> <span class="o">=</span> <span class="p">[</span><span class="n">raw</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">dim</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="k">for</span> <span class="n">raw</span> <span class="ow">in</span> <span class="n">raws</span><span class="p">]</span>
     <span class="k">return</span> <span class="p">{</span>
-        <span class="s2">"baseline"</span><span class="p">:</span> <span class="n">baseline</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">()</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span>
-        <span class="s2">"contributions"</span><span class="p">:</span> <span class="n">contributions</span><span class="p">,</span>
-        <span class="s2">"parents"</span><span class="p">:</span> <span class="n">parents</span><span class="p">,</span>
+        <span class="s2">"baseline"</span><span class="p">:</span> <span class="nb">sum</span><span class="p">(</span><span class="n">means</span><span class="p">)</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">(),</span>
+        <span class="s2">"contributions"</span><span class="p">:</span> <span class="p">{</span>
+            <span class="s2">"+"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">g</span><span class="p">):</span> <span class="p">(</span><span class="n">r</span> <span class="o">-</span> <span class="n">m</span><span class="p">)</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">()</span>
+            <span class="k">for</span> <span class="n">g</span><span class="p">,</span> <span class="n">r</span><span class="p">,</span> <span class="n">m</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">groups</span><span class="p">,</span> <span class="n">raws</span><span class="p">,</span> <span class="n">means</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="p">},</span>
     <span class="p">}</span>
 </code></pre></div></td></tr></table></div>
             </details>
@@ -3169,14 +3832,16 @@ parameter space, before the monotonicity constraint.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Encode a node's parents the way the flow feeds them to its shifts.</p>
+        <p>Encode a node's parents the way an <code>LS</code> reads them.</p>
 <p>A continuous parent stays raw in one column named after it. An
 ordinal parent becomes one column per level, named
 <code>"{parent}[{k}]"</code>, the same one-hot the flow builds internally.</p>
 <p>Use <code>drop_first=True</code> to get the design a classical reference
 expects (<code>statsmodels</code> <code>OrderedModel</code>, R <code>polr</code>). It drops the
-level-0 column of each ordinal parent, so the remaining coefficients
-match <code>w[k] - w[0]</code> on the flow side.</p>
+first column of each parent whose encoding has several columns, the
+level 0 of a one-hot ordinal parent, so the remaining coefficients
+match <code>w[k] - w[0]</code> on the flow side. The columns follow the
+<code>LS</code> score columns: one per encoding column.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -3231,7 +3896,8 @@ match <code>w[k] - w[0]</code> on the flow side.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Drop each ordinal parent's level-0 column, by default <code>False</code>.</p>
+                <p>Drop the first column of each multi-column parent, by default
+<code>False</code>.</p>
               </div>
             </td>
             <td>
@@ -3300,57 +3966,60 @@ match <code>w[k] - w[0]</code> on the flow side.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/tramdag/readouts.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">253</span>
-<span class="normal">254</span>
-<span class="normal">255</span>
-<span class="normal">256</span>
-<span class="normal">257</span>
-<span class="normal">258</span>
-<span class="normal">259</span>
-<span class="normal">260</span>
-<span class="normal">261</span>
-<span class="normal">262</span>
-<span class="normal">263</span>
-<span class="normal">264</span>
-<span class="normal">265</span>
-<span class="normal">266</span>
-<span class="normal">267</span>
-<span class="normal">268</span>
-<span class="normal">269</span>
-<span class="normal">270</span>
-<span class="normal">271</span>
-<span class="normal">272</span>
-<span class="normal">273</span>
-<span class="normal">274</span>
-<span class="normal">275</span>
-<span class="normal">276</span>
-<span class="normal">277</span>
-<span class="normal">278</span>
-<span class="normal">279</span>
-<span class="normal">280</span>
-<span class="normal">281</span>
-<span class="normal">282</span>
-<span class="normal">283</span>
-<span class="normal">284</span>
-<span class="normal">285</span>
-<span class="normal">286</span>
-<span class="normal">287</span>
-<span class="normal">288</span>
-<span class="normal">289</span>
-<span class="normal">290</span>
-<span class="normal">291</span>
-<span class="normal">292</span>
-<span class="normal">293</span>
-<span class="normal">294</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">294</span>
 <span class="normal">295</span>
 <span class="normal">296</span>
 <span class="normal">297</span>
 <span class="normal">298</span>
-<span class="normal">299</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">()</span>
+<span class="normal">299</span>
+<span class="normal">300</span>
+<span class="normal">301</span>
+<span class="normal">302</span>
+<span class="normal">303</span>
+<span class="normal">304</span>
+<span class="normal">305</span>
+<span class="normal">306</span>
+<span class="normal">307</span>
+<span class="normal">308</span>
+<span class="normal">309</span>
+<span class="normal">310</span>
+<span class="normal">311</span>
+<span class="normal">312</span>
+<span class="normal">313</span>
+<span class="normal">314</span>
+<span class="normal">315</span>
+<span class="normal">316</span>
+<span class="normal">317</span>
+<span class="normal">318</span>
+<span class="normal">319</span>
+<span class="normal">320</span>
+<span class="normal">321</span>
+<span class="normal">322</span>
+<span class="normal">323</span>
+<span class="normal">324</span>
+<span class="normal">325</span>
+<span class="normal">326</span>
+<span class="normal">327</span>
+<span class="normal">328</span>
+<span class="normal">329</span>
+<span class="normal">330</span>
+<span class="normal">331</span>
+<span class="normal">332</span>
+<span class="normal">333</span>
+<span class="normal">334</span>
+<span class="normal">335</span>
+<span class="normal">336</span>
+<span class="normal">337</span>
+<span class="normal">338</span>
+<span class="normal">339</span>
+<span class="normal">340</span>
+<span class="normal">341</span>
+<span class="normal">342</span>
+<span class="normal">343</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">()</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">design_matrix</span><span class="p">(</span>
     <span class="bp">self</span><span class="p">,</span> <span class="n">df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">node</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">drop_first</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Encode a node's parents the way the flow feeds them to its shifts.</span>
+<span class="w">    </span><span class="sd">"""Encode a node's parents the way an ``LS`` reads them.</span>
 
 <span class="sd">    A continuous parent stays raw in one column named after it. An</span>
 <span class="sd">    ordinal parent becomes one column per level, named</span>
@@ -3358,8 +4027,10 @@ match <code>w[k] - w[0]</code> on the flow side.</p>
 
 <span class="sd">    Use ``drop_first=True`` to get the design a classical reference</span>
 <span class="sd">    expects (``statsmodels`` ``OrderedModel``, R ``polr``). It drops the</span>
-<span class="sd">    level-0 column of each ordinal parent, so the remaining coefficients</span>
-<span class="sd">    match ``w[k] - w[0]`` on the flow side.</span>
+<span class="sd">    first column of each parent whose encoding has several columns, the</span>
+<span class="sd">    level 0 of a one-hot ordinal parent, so the remaining coefficients</span>
+<span class="sd">    match ``w[k] - w[0]`` on the flow side. The columns follow the</span>
+<span class="sd">    ``LS`` score columns: one per encoding column.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -3368,7 +4039,8 @@ match <code>w[k] - w[0]</code> on the flow side.</p>
 <span class="sd">    node : str</span>
 <span class="sd">        Name of the node whose parents are encoded.</span>
 <span class="sd">    drop_first : bool, optional</span>
-<span class="sd">        Drop each ordinal parent's level-0 column, by default ``False``.</span>
+<span class="sd">        Drop the first column of each multi-column parent, by default</span>
+<span class="sd">        ``False``.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -3382,17 +4054,733 @@ match <code>w[k] - w[0]</code> on the flow side.</p>
 <span class="sd">    ValueError</span>
 <span class="sd">        If an ordinal parent value is not a level index.</span>
 <span class="sd">    """</span>
-    <span class="n">nd</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_node</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
-    <span class="n">feats</span> <span class="o">=</span> <span class="n">nd</span><span class="o">.</span><span class="n">features</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_tensorize</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">nd</span><span class="o">.</span><span class="n">parents</span><span class="p">))</span>
+    <span class="n">nd</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_find_node</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">nd</span><span class="o">.</span><span class="n">inputs</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_tensorize</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">nd</span><span class="o">.</span><span class="n">parents</span><span class="p">))</span>
     <span class="n">cols</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
     <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">nd</span><span class="o">.</span><span class="n">parents</span><span class="p">:</span>
-        <span class="n">arr</span> <span class="o">=</span> <span class="n">feats</span><span class="p">[</span><span class="n">p</span><span class="p">]</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">()</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">spec</span><span class="p">[</span><span class="n">p</span><span class="p">]</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="s2">"continuous"</span><span class="p">:</span>
+        <span class="n">arr</span> <span class="o">=</span> <span class="n">x</span><span class="p">[</span><span class="n">p</span><span class="p">]</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">arr</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
             <span class="n">cols</span><span class="p">[</span><span class="n">p</span><span class="p">]</span> <span class="o">=</span> <span class="n">arr</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span> <span class="k">if</span> <span class="n">drop_first</span> <span class="k">else</span> <span class="mi">0</span><span class="p">,</span> <span class="n">arr</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]):</span>
                 <span class="n">cols</span><span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">p</span><span class="si">}</span><span class="s2">[</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">]"</span><span class="p">]</span> <span class="o">=</span> <span class="n">arr</span><span class="p">[:,</span> <span class="n">k</span><span class="p">]</span>
     <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">cols</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">df</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="tramdag.readouts.ReadoutsMixin.scores" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">scores</span>
+
+
+<a href="#tramdag.readouts.ReadoutsMixin.scores" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">scores</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">node</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">batch_size</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Give the scores <span class="arithmatex">\(\psi_i = \partial \ell_i / \partial \beta\)</span> per observation.</p>
+<p>The scores cover every <code>LS</code> weight and the <code>beta0</code> of every <code>VC</code>
+term. <code>CS</code> terms carry no interpretable coefficient, so this method
+skips them.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>df</code>
+            </td>
+            <td>
+                  <code><span title="pandas.DataFrame">DataFrame</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Observations. Must contain the node, its parents, its sources, and
+the propensity inputs of centered VC terms.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>node</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Name of the node whose coefficients are scored.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>batch_size</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>As in <a class="autorefs autorefs-internal" title="varying_coefficients" href="#tramdag.readouts.ReadoutsMixin.varying_coefficients"><code>varying_coefficients</code></a>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="pandas.DataFrame">DataFrame</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>One column per coefficient, shape <code>(n, k)</code>, indexed like <code>df</code>.
+A continuous <code>LS</code> parent gives one column, named after the
+parent. An ordinal <code>LS</code> parent gives one column per one-hot
+level, named <code>"{parent}[{k}]"</code>; a row's score sits in the column
+of its level and the other columns are 0. A <code>VC</code> term gives one
+column named after its treatment, which holds the <code>beta0</code> score.
+For a binary ordinal treatment that score belongs to the identified
+contrast of level 1 against level 0. <code>CS</code> and <code>CI</code> terms give no
+column.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<details class="note" open>
+  <summary>Notes</summary>
+  <p>The scores are not free of <code>y</code>, because the derivative of the log-likelihood
+needs the node column <code>x</code>. The scores also need the <code>e_hat</code> inputs of
+centered terms.</p>
+</details>
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="KeyError">KeyError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If <code>node</code> is unknown, or if a needed column is missing from
+<code>df</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the node has no <code>LS</code> or <code>VC</code> term.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/tramdag/readouts.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">345</span>
+<span class="normal">346</span>
+<span class="normal">347</span>
+<span class="normal">348</span>
+<span class="normal">349</span>
+<span class="normal">350</span>
+<span class="normal">351</span>
+<span class="normal">352</span>
+<span class="normal">353</span>
+<span class="normal">354</span>
+<span class="normal">355</span>
+<span class="normal">356</span>
+<span class="normal">357</span>
+<span class="normal">358</span>
+<span class="normal">359</span>
+<span class="normal">360</span>
+<span class="normal">361</span>
+<span class="normal">362</span>
+<span class="normal">363</span>
+<span class="normal">364</span>
+<span class="normal">365</span>
+<span class="normal">366</span>
+<span class="normal">367</span>
+<span class="normal">368</span>
+<span class="normal">369</span>
+<span class="normal">370</span>
+<span class="normal">371</span>
+<span class="normal">372</span>
+<span class="normal">373</span>
+<span class="normal">374</span>
+<span class="normal">375</span>
+<span class="normal">376</span>
+<span class="normal">377</span>
+<span class="normal">378</span>
+<span class="normal">379</span>
+<span class="normal">380</span>
+<span class="normal">381</span>
+<span class="normal">382</span>
+<span class="normal">383</span>
+<span class="normal">384</span>
+<span class="normal">385</span>
+<span class="normal">386</span>
+<span class="normal">387</span>
+<span class="normal">388</span>
+<span class="normal">389</span>
+<span class="normal">390</span>
+<span class="normal">391</span>
+<span class="normal">392</span>
+<span class="normal">393</span>
+<span class="normal">394</span>
+<span class="normal">395</span>
+<span class="normal">396</span>
+<span class="normal">397</span>
+<span class="normal">398</span>
+<span class="normal">399</span>
+<span class="normal">400</span>
+<span class="normal">401</span>
+<span class="normal">402</span>
+<span class="normal">403</span>
+<span class="normal">404</span>
+<span class="normal">405</span>
+<span class="normal">406</span>
+<span class="normal">407</span>
+<span class="normal">408</span>
+<span class="normal">409</span>
+<span class="normal">410</span>
+<span class="normal">411</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">()</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">scores</span><span class="p">(</span>
+    <span class="bp">self</span><span class="p">,</span> <span class="n">df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">node</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">batch_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""Give the scores $\psi_i = \partial \ell_i / \partial \beta$ per observation.</span>
+
+<span class="sd">    The scores cover every ``LS`` weight and the ``beta0`` of every ``VC``</span>
+<span class="sd">    term. ``CS`` terms carry no interpretable coefficient, so this method</span>
+<span class="sd">    skips them.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    df : pd.DataFrame</span>
+<span class="sd">        Observations. Must contain the node, its parents, its sources, and</span>
+<span class="sd">        the propensity inputs of centered VC terms.</span>
+<span class="sd">    node : str</span>
+<span class="sd">        Name of the node whose coefficients are scored.</span>
+<span class="sd">    batch_size : int | None, optional</span>
+<span class="sd">        As in [`varying_coefficients`][].</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    pd.DataFrame</span>
+<span class="sd">        One column per coefficient, shape ``(n, k)``, indexed like ``df``.</span>
+<span class="sd">        A continuous ``LS`` parent gives one column, named after the</span>
+<span class="sd">        parent. An ordinal ``LS`` parent gives one column per one-hot</span>
+<span class="sd">        level, named ``"{parent}[{k}]"``; a row's score sits in the column</span>
+<span class="sd">        of its level and the other columns are 0. A ``VC`` term gives one</span>
+<span class="sd">        column named after its treatment, which holds the ``beta0`` score.</span>
+<span class="sd">        For a binary ordinal treatment that score belongs to the identified</span>
+<span class="sd">        contrast of level 1 against level 0. ``CS`` and ``CI`` terms give no</span>
+<span class="sd">        column.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    The scores are not free of ``y``, because the derivative of the log-likelihood</span>
+<span class="sd">    needs the node column ``x``. The scores also need the ``e_hat`` inputs of</span>
+<span class="sd">    centered terms.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    KeyError</span>
+<span class="sd">        If ``node`` is unknown, or if a needed column is missing from</span>
+<span class="sd">        ``df``.</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If the node has no ``LS`` or ``VC`` term.</span>
+<span class="sd">    """</span>
+    <span class="n">nd</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_find_node</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">compute_chunk</span><span class="p">(</span><span class="n">chunk</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">x</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">n</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">]:</span>
+        <span class="n">x</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_inputs</span><span class="p">(</span><span class="n">nd</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
+        <span class="n">theta</span><span class="p">,</span> <span class="n">shift</span> <span class="o">=</span> <span class="n">nd</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
+        <span class="n">dlds</span> <span class="o">=</span> <span class="n">nd</span><span class="o">.</span><span class="n">likelihood</span><span class="o">.</span><span class="n">dl_ds</span><span class="p">(</span><span class="n">theta</span><span class="p">,</span> <span class="n">shift</span><span class="p">,</span> <span class="n">chunk</span><span class="p">[</span><span class="n">node</span><span class="p">])</span>
+        <span class="n">out</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">nd</span><span class="o">.</span><span class="n">shifts</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+            <span class="n">out</span> <span class="o">|=</span> <span class="n">m</span><span class="o">.</span><span class="n">score_columns</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">dlds</span><span class="p">)</span>
+        <span class="k">return</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">as_tensor</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">out</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+
+    <span class="n">values</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_tensorize</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="p">[</span><span class="n">node</span><span class="p">,</span> <span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">_list_query_columns</span><span class="p">([</span><span class="n">nd</span><span class="p">])])</span>
+    <span class="n">joined</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_map_rows</span><span class="p">(</span><span class="n">compute_chunk</span><span class="p">,</span> <span class="n">values</span><span class="p">,</span> <span class="p">[</span><span class="n">nd</span><span class="p">],</span> <span class="n">batch_size</span><span class="p">)</span>
+    <span class="n">cols</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">v</span><span class="o">.</span><span class="n">numpy</span><span class="p">()</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">joined</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">cols</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"node </span><span class="si">{</span><span class="n">node</span><span class="si">!r}</span><span class="s2"> has no LS or VC terms. Shift scores need "</span>
+            <span class="s2">"at least one interpretable shift coefficient."</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">cols</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">df</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="tramdag.readouts.ReadoutsMixin.effect_modifier_scan" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">effect_modifier_scan</span>
+
+
+<a href="#tramdag.readouts.ReadoutsMixin.effect_modifier_scan" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">effect_modifier_scan</span><span class="p">(</span>
+    <span class="n">df</span><span class="p">,</span>
+    <span class="n">node</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">t</span><span class="p">,</span>
+    <span class="n">candidates</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+    <span class="n">column</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+    <span class="n">batch_size</span><span class="o">=</span><span class="kc">None</span>
+<span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Scan the <code>t</code>-coefficient scores for effect-modifier drift.</p>
+<p>This is the M-fluctuation test of Zeileis &amp; Hornik (2007) on the raw
+treatment score, without the decorrelation from the other coefficients.
+For each candidate covariate the scan orders the treatment coefficient's
+scores by it, forms the scaled cumulative sum
+<span class="arithmatex">\(B_j = \sum_{i \le j} \psi_{(i)} / (\mathrm{sd}(\psi)\sqrt{n})\)</span> and reports
+<span class="arithmatex">\(\sup_j |B_j|\)</span> with its Kolmogorov p-value and the 5% critical value.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>df</code>
+            </td>
+            <td>
+                  <code><span title="pandas.DataFrame">DataFrame</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Observations, as for <a class="autorefs autorefs-internal" title="scores" href="../flow/#tramdag.flow.CausalFlowDAG.scores"><code>scores</code></a>.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>node</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Name of the outcome node.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>t</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Name of the treatment. Its scores column is <code>t</code> itself for a
+continuous <code>LS</code> parent or a VC term (the <code>beta0</code> score), and the
+identified level-1 column
+<code>"{t}[1]"</code> for a binary ordinal LS parent.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>candidates</code>
+            </td>
+            <td>
+                  <code><span title="list">list</span>[<span title="str">str</span>] | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Candidate covariates. Defaults to every node that is not <code>t</code>,
+not <code>node</code> and not a descendant of <code>t</code>: a modifier is fixed
+before the treatment, and a descendant would pick up the effect
+itself.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>column</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Score column to scan, overriding the <code>t</code>-derived choice. This is the
+way to scan one level contrast of a multi-level ordinal
+treatment (e.g. <code>"t[2]"</code>), which has no single default column.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>batch_size</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>As in <a class="autorefs autorefs-internal" title="scores" href="../flow/#tramdag.flow.CausalFlowDAG.scores"><code>scores</code></a>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="pandas.DataFrame">DataFrame</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Indexed by candidate, sorted by <code>stat</code> descending, with columns
+<code>stat</code>, <code>p_value</code>, <code>crit_5pct</code> and <code>flag</code>
+(<code>stat &gt; crit_5pct</code>).</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="KeyError">KeyError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If no score column exists for <code>t</code> on <code>node</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the score column is constant.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/tramdag/readouts.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">413</span>
+<span class="normal">414</span>
+<span class="normal">415</span>
+<span class="normal">416</span>
+<span class="normal">417</span>
+<span class="normal">418</span>
+<span class="normal">419</span>
+<span class="normal">420</span>
+<span class="normal">421</span>
+<span class="normal">422</span>
+<span class="normal">423</span>
+<span class="normal">424</span>
+<span class="normal">425</span>
+<span class="normal">426</span>
+<span class="normal">427</span>
+<span class="normal">428</span>
+<span class="normal">429</span>
+<span class="normal">430</span>
+<span class="normal">431</span>
+<span class="normal">432</span>
+<span class="normal">433</span>
+<span class="normal">434</span>
+<span class="normal">435</span>
+<span class="normal">436</span>
+<span class="normal">437</span>
+<span class="normal">438</span>
+<span class="normal">439</span>
+<span class="normal">440</span>
+<span class="normal">441</span>
+<span class="normal">442</span>
+<span class="normal">443</span>
+<span class="normal">444</span>
+<span class="normal">445</span>
+<span class="normal">446</span>
+<span class="normal">447</span>
+<span class="normal">448</span>
+<span class="normal">449</span>
+<span class="normal">450</span>
+<span class="normal">451</span>
+<span class="normal">452</span>
+<span class="normal">453</span>
+<span class="normal">454</span>
+<span class="normal">455</span>
+<span class="normal">456</span>
+<span class="normal">457</span>
+<span class="normal">458</span>
+<span class="normal">459</span>
+<span class="normal">460</span>
+<span class="normal">461</span>
+<span class="normal">462</span>
+<span class="normal">463</span>
+<span class="normal">464</span>
+<span class="normal">465</span>
+<span class="normal">466</span>
+<span class="normal">467</span>
+<span class="normal">468</span>
+<span class="normal">469</span>
+<span class="normal">470</span>
+<span class="normal">471</span>
+<span class="normal">472</span>
+<span class="normal">473</span>
+<span class="normal">474</span>
+<span class="normal">475</span>
+<span class="normal">476</span>
+<span class="normal">477</span>
+<span class="normal">478</span>
+<span class="normal">479</span>
+<span class="normal">480</span>
+<span class="normal">481</span>
+<span class="normal">482</span>
+<span class="normal">483</span>
+<span class="normal">484</span>
+<span class="normal">485</span>
+<span class="normal">486</span>
+<span class="normal">487</span>
+<span class="normal">488</span>
+<span class="normal">489</span>
+<span class="normal">490</span>
+<span class="normal">491</span>
+<span class="normal">492</span>
+<span class="normal">493</span>
+<span class="normal">494</span>
+<span class="normal">495</span>
+<span class="normal">496</span>
+<span class="normal">497</span>
+<span class="normal">498</span>
+<span class="normal">499</span>
+<span class="normal">500</span>
+<span class="normal">501</span>
+<span class="normal">502</span>
+<span class="normal">503</span>
+<span class="normal">504</span>
+<span class="normal">505</span>
+<span class="normal">506</span>
+<span class="normal">507</span>
+<span class="normal">508</span>
+<span class="normal">509</span>
+<span class="normal">510</span>
+<span class="normal">511</span>
+<span class="normal">512</span>
+<span class="normal">513</span>
+<span class="normal">514</span>
+<span class="normal">515</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">()</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">effect_modifier_scan</span><span class="p">(</span>
+    <span class="bp">self</span><span class="p">,</span>
+    <span class="n">df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
+    <span class="n">node</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">t</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">candidates</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">column</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">batch_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""Scan the ``t``-coefficient scores for effect-modifier drift.</span>
+
+<span class="sd">    This is the M-fluctuation test of Zeileis &amp; Hornik (2007) on the raw</span>
+<span class="sd">    treatment score, without the decorrelation from the other coefficients.</span>
+<span class="sd">    For each candidate covariate the scan orders the treatment coefficient's</span>
+<span class="sd">    scores by it, forms the scaled cumulative sum</span>
+<span class="sd">    $B_j = \sum_{i \le j} \psi_{(i)} / (\mathrm{sd}(\psi)\sqrt{n})$ and reports</span>
+<span class="sd">    $\sup_j |B_j|$ with its Kolmogorov p-value and the 5% critical value.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    df : pd.DataFrame</span>
+<span class="sd">        Observations, as for [`scores`][tramdag.flow.CausalFlowDAG.scores].</span>
+<span class="sd">    node : str</span>
+<span class="sd">        Name of the outcome node.</span>
+<span class="sd">    t : str</span>
+<span class="sd">        Name of the treatment. Its scores column is ``t`` itself for a</span>
+<span class="sd">        continuous ``LS`` parent or a VC term (the ``beta0`` score), and the</span>
+<span class="sd">        identified level-1 column</span>
+<span class="sd">        ``"{t}[1]"`` for a binary ordinal LS parent.</span>
+<span class="sd">    candidates : list[str] | None, optional</span>
+<span class="sd">        Candidate covariates. Defaults to every node that is not ``t``,</span>
+<span class="sd">        not ``node`` and not a descendant of ``t``: a modifier is fixed</span>
+<span class="sd">        before the treatment, and a descendant would pick up the effect</span>
+<span class="sd">        itself.</span>
+<span class="sd">    column : str | None, optional</span>
+<span class="sd">        Score column to scan, overriding the ``t``-derived choice. This is the</span>
+<span class="sd">        way to scan one level contrast of a multi-level ordinal</span>
+<span class="sd">        treatment (e.g. ``"t[2]"``), which has no single default column.</span>
+<span class="sd">    batch_size : int | None, optional</span>
+<span class="sd">        As in [`scores`][tramdag.flow.CausalFlowDAG.scores].</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    pd.DataFrame</span>
+<span class="sd">        Indexed by candidate, sorted by ``stat`` descending, with columns</span>
+<span class="sd">        ``stat``, ``p_value``, ``crit_5pct`` and ``flag``</span>
+<span class="sd">        (``stat &gt; crit_5pct``).</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    KeyError</span>
+<span class="sd">        If no score column exists for ``t`` on ``node``.</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If the score column is constant.</span>
+<span class="sd">    """</span>
+    <span class="n">psi_df</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">scores</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">node</span><span class="p">,</span> <span class="n">batch_size</span><span class="o">=</span><span class="n">batch_size</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">column</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">column</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">psi_df</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">KeyError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"no score column </span><span class="si">{</span><span class="n">column</span><span class="si">!r}</span><span class="s2"> on node </span><span class="si">{</span><span class="n">node</span><span class="si">!r}</span><span class="s2"> "</span>
+                <span class="sa">f</span><span class="s2">"(have </span><span class="si">{</span><span class="nb">list</span><span class="p">(</span><span class="n">psi_df</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span><span class="si">}</span><span class="s2">)"</span>
+            <span class="p">)</span>
+        <span class="n">col</span> <span class="o">=</span> <span class="n">column</span>
+    <span class="k">elif</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">psi_df</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
+        <span class="n">col</span> <span class="o">=</span> <span class="n">t</span>
+    <span class="k">elif</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">t</span><span class="si">}</span><span class="s2">[1]"</span> <span class="ow">in</span> <span class="n">psi_df</span><span class="o">.</span><span class="n">columns</span> <span class="ow">and</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">t</span><span class="si">}</span><span class="s2">[2]"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">psi_df</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
+        <span class="n">col</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">t</span><span class="si">}</span><span class="s2">[1]"</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">KeyError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"no score column for treatment </span><span class="si">{</span><span class="n">t</span><span class="si">!r}</span><span class="s2"> on node </span><span class="si">{</span><span class="n">node</span><span class="si">!r}</span><span class="s2"> "</span>
+            <span class="sa">f</span><span class="s2">"(have </span><span class="si">{</span><span class="nb">list</span><span class="p">(</span><span class="n">psi_df</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span><span class="si">}</span><span class="s2">). For a multi-level ordinal "</span>
+            <span class="s2">"treatment pass column= with the level contrast to scan."</span>
+        <span class="p">)</span>
+    <span class="n">psi</span> <span class="o">=</span> <span class="n">psi_df</span><span class="p">[</span><span class="n">col</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">psi</span><span class="p">)</span>
+    <span class="n">sd</span> <span class="o">=</span> <span class="n">psi</span><span class="o">.</span><span class="n">std</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">sd</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"score column </span><span class="si">{</span><span class="n">col</span><span class="si">!r}</span><span class="s2"> is constant; there is nothing to scan"</span>
+        <span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">candidates</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">candidates</span> <span class="o">=</span> <span class="n">list_default_candidates</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">node</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span>
+    <span class="n">scale</span> <span class="o">=</span> <span class="n">sd</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+    <span class="n">orders</span> <span class="o">=</span> <span class="p">{</span><span class="n">c</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="n">c</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"stable"</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">candidates</span><span class="p">}</span>
+    <span class="n">stat</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="n">c</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">psi</span><span class="p">[</span><span class="n">o</span><span class="p">])</span> <span class="o">/</span> <span class="n">scale</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>
+            <span class="k">for</span> <span class="n">c</span><span class="p">,</span> <span class="n">o</span> <span class="ow">in</span> <span class="n">orders</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+        <span class="p">},</span>
+        <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="s2">"stat"</span><span class="p">:</span> <span class="n">stat</span><span class="p">,</span>
+            <span class="s2">"p_value"</span><span class="p">:</span> <span class="n">stat</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">sup_bb_pvalue</span><span class="p">),</span>
+            <span class="s2">"crit_5pct"</span><span class="p">:</span> <span class="n">CRIT_5PCT</span><span class="p">,</span>
+            <span class="s2">"flag"</span><span class="p">:</span> <span class="n">stat</span> <span class="o">&gt;</span> <span class="n">CRIT_5PCT</span><span class="p">,</span>
+        <span class="p">}</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">out</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"stat"</span><span class="p">,</span> <span class="n">ascending</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>

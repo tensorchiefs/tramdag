@@ -16,7 +16,7 @@
         <link rel="prev" href="../interpretation/">
       
       
-        <link rel="next" href="../scores/">
+        <link rel="next" href="../networks/">
       
       
         
@@ -600,6 +600,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../networks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Term networks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../scores/" class="md-nav__link">
         
   
@@ -1044,6 +1072,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../notebooks/image_shift/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    An image shift: an image source read by a CNN
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1166,6 +1222,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../api/sources/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sources
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../api/flow/" class="md-nav__link">
         
   
@@ -1202,6 +1286,34 @@
     
   
     modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/networks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    networks
   
 
     
@@ -1411,6 +1523,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/utils/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    utils
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1595,8 +1735,8 @@ penalty, one node after the other. <code>fit_jointly</code> minimizes the sum of
 same losses in one loop.</p>
 <h2 id="one-node-alone">One node alone<a class="headerlink" href="#one-node-alone" title="Permanent link">&para;</a></h2>
 <p>A <a class="autorefs autorefs-internal" title="Node" href="../api/nodes/#tramdag.nodes.Node"><code>Node</code></a> is a TRAM regression of one variable on its
-parents, and it needs no DAG. It fits, scores and saves like the flow, for
-one node. <a href="../notebooks/training_strategies/"><code>notebooks/training_strategies.py</code></a>
+parents, and it needs no DAG. It fits, reports its NLL and saves like the
+flow, for one node. <a href="../notebooks/training_strategies/"><code>notebooks/training_strategies.py</code></a>
 fits one with Adam, and
 <a href="../notebooks/classical_fit_tram_dag/"><code>notebooks/classical_fit_tram_dag.py</code></a>
 fits one classically against R <code>glm</code>. A lone node built with <code>seed=</code> starts from
@@ -1615,22 +1755,36 @@ the final weights unless a callback restores others. The
 <li><strong>Epochs.</strong> <code>epochs</code> has no default. A fixed budget under-spends on one
   workload and wastes on the next, so every caller states its own.</li>
 <li><strong>Per-node arguments.</strong> <code>epochs</code>, <code>learning_rate</code>, <code>optimizer</code> and
-  <code>callbacks</code> take one value for every node or a dict by node name. A
-  missing name gets the default; for <code>epochs</code> it raises. A
-  <code>collections.defaultdict</code> gives its own fallback.</li>
+  <code>callbacks</code> take one value for every node or a dict by node name; a
+  <code>callbacks</code> dict holds one list per node. A missing name gets the default;
+  for <code>epochs</code> it raises. A <code>collections.defaultdict</code> gives its own fallback.</li>
 <li><strong>Shuffle.</strong> Every node shuffles its rows from the fit's <code>seed=</code>. So a
   node fits as <code>Node.fit</code> with that seed, and <code>fit_jointly</code> sees the same
-  row order.</li>
+  row order. The seed also keys the random draws of the networks, such as
+  dropout (<a href="../code-map/#flowpy-the-model">code-map.md</a>).</li>
 <li><strong>Calibration.</strong> The first fit calibrates each node on the training frame.
-  Every term freezes its data-dependent state there: the intercept its
-  <code>range_q</code> quantiles and each <code>input_transform=</code> its statistics. A loaded
-  checkpoint is never recalibrated.</li>
+  Every node freezes its data-dependent state there: the intercept its
+  <code>range_q</code> quantiles and each network the statistics of its
+  <code>input_transform=</code>. A loaded checkpoint is never recalibrated.</li>
+<li><strong>Sources.</strong> Each batch loads each source once for all the terms of a
+  node. <code>fit</code> runs one loop per node, so each node that reads a source loads
+  it; <code>fit_jointly</code> loads it once for all nodes. <code>num_workers=</code> loads the
+  sources of the next batches in that many processes. One
+  <code>torch.utils.data.DataLoader</code> serves all epochs, so the processes start
+  once per fit. The batches follow the seeded shuffle, and <code>seed=</code> seeds the
+  processes. So a deterministic <code>load</code> gives the same weights for every
+  <code>num_workers</code>. A random <code>load</code> repeats its draws for the same <code>seed</code> and
+  <code>num_workers</code>. The validation and the default 0 load in the fitting
+  process. A fit with <code>n_jobs &gt; 1</code> takes no
+  <code>num_workers</code>.</li>
 <li><strong>Validation.</strong> With <code>validation_data=</code> or <code>validation_split=</code>, <code>fit</code>
   records each node's validation NLL after every epoch. <code>validation_split</code>
   takes the last rows unshuffled, so shuffle the frame first if its row order
   means anything.</li>
-<li><strong>Callbacks.</strong> A callback gets the node (under <code>fit_jointly</code>, the flow)
-  at fit begin, after every epoch and at fit end. A <code>True</code> return after an epoch
+<li><strong>Callbacks.</strong> <code>callbacks=</code> takes a list of
+  <a class="autorefs autorefs-internal" title="Callback" href="../api/callbacks/#tramdag.callbacks.Callback"><code>Callback</code></a> instances. A callback gets the
+  node (under <code>fit_jointly</code>, the flow) at fit begin, after every epoch and at
+  fit end. A <code>True</code> return after an epoch
   stops that node. The shipped callback is
   <a class="autorefs autorefs-internal" title="EarlyStopping" href="../api/callbacks/#tramdag.callbacks.EarlyStopping"><code>EarlyStopping</code></a>, which restores the
   best-validation weights. A learning-rate scheduler is a few lines of
@@ -1645,20 +1799,20 @@ the loss. It sets the <span class="arithmatex">\(\boldsymbol{\vartheta}\)</span>
 simple intercept so that, at shift <span class="arithmatex">\(s = 0\)</span>, the node's CDF equals the
 empirical marginal <span class="arithmatex">\(\hat F\)</span> of its training column. The match is exact for an
 ordinal node and a smooth approximation for a continuous node. An intercept
-with parents has no single <span class="arithmatex">\(\boldsymbol{\vartheta}\)</span> and keeps its seeded
-initialization. Without the flag, every simple intercept starts with all its
-parameters at zero.</p>
+with parents has no single <span class="arithmatex">\(\boldsymbol{\vartheta}\)</span> and
+keeps its seeded initialization. Without the flag, every simple intercept
+starts with all its parameters at zero.</p>
 <p>The latent <span class="arithmatex">\(U\)</span> is standard logistic, so at <span class="arithmatex">\(s = 0\)</span> the model says
 <span class="arithmatex">\(P(X \le x) = \sigma(h(x))\)</span>. The start therefore targets
 <span class="arithmatex">\(h = \operatorname{logit} \hat F\)</span>.</p>
 <ul>
 <li>An ordinal node targets the cumulative class log-odds and inverts
   <code>ordinal_cutpoints</code>
-  (<a class="autorefs autorefs-internal" title="ordinal_marginal_init_theta" href="../api/transforms/#tramdag.transforms.ordinal_marginal_init_theta"><code>ordinal_marginal_init_theta</code></a>).</li>
+  (<a class="autorefs autorefs-internal" title="marginal_init_theta" href="../api/transforms/#tramdag.transforms.OrdinalCutpoints.marginal_init_theta"><code>OrdinalCutpoints.marginal_init_theta</code></a>).</li>
 <li>A continuous node sets the Bernstein control points to
   <span class="arithmatex">\(\operatorname{logit} \hat F\)</span> at equally spaced points of the calibrated
   range. Then it inverts the zuko parameterization
-  (<a class="autorefs autorefs-internal" title="marginal_init_theta" href="../api/transforms/#tramdag.transforms.BernsteinUT.marginal_init_theta"><code>BernsteinUT.marginal_init_theta</code></a>).
+  (<a class="autorefs autorefs-internal" title="marginal_init_theta" href="../api/transforms/#tramdag.transforms.Bernstein.marginal_init_theta"><code>Bernstein.marginal_init_theta</code></a>).
   The polynomial smooths <span class="arithmatex">\(\hat F\)</span>, and a sharp feature such as the dip between
   two modes smooths most.</li>
 </ul>
@@ -1723,10 +1877,11 @@ and need the best-validation weights to recover the causal effect.</p>
 <ul>
 <li>A second <code>fit</code> call continues training and <code>history</code> accumulates. That is
   what makes a multi-phase schedule a loop of <code>fit</code> calls.</li>
-<li>A callback instance passed to the flow's <code>fit</code> serves every node in turn,
-  so its attributes describe the last node only. Use a dict by node name, or
-  a <code>defaultdict</code>, to keep one instance per node. Under <code>n_jobs</code> the
-  callbacks stay in the workers; read <code>node.history</code> instead.</li>
+<li>A callback list passed to the flow's <code>fit</code> serves every node in turn, so
+  the attributes of its callbacks describe the last node only. Use a dict of
+  lists by node name, or a <code>defaultdict</code>, to keep one instance per node.
+  Under <code>n_jobs</code> the callbacks stay in the workers; read <code>node.history</code>
+  instead.</li>
 <li>A post-fit <code>load_state_dict</code> skips the <code>VC</code> re-centering. Restore weights
   from <code>on_fit_end</code> instead, as <code>EarlyStopping</code> does.</li>
 </ul>
@@ -1744,18 +1899,43 @@ docstring holds the options and the report.</p>
 <li><strong>The model stays float32.</strong> Read-outs use the fitted values rounded by
   about 1e-7 relative. Compare the report's float64 <code>coefficients</code> with other
   software.</li>
-<li><strong>Unidentified directions do not move.</strong> The
-  <a class="autorefs autorefs-internal" title="fit_classical" href="../api/nodes/#tramdag.nodes.Node.fit_classical"><code>fit_classical</code></a> docstring names them and
-  says how to compare them with other software.</li>
+<li><strong>The Newton decrement ends the fit.</strong> The decrement is the decrease of
+  the mean NLL that a Newton step still expects. It does not depend on the
+  scale of the parents, which the gradient norm does. A Bernstein NLL
+  converges only linearly in its weakly curved tail coefficients, so the
+  polish can take many steps. A spline NLL is only piecewise smooth. At a
+  kink its Hessian is indefinite, no step lowers the NLL, and the decrement
+  stays above the bound.</li>
+<li><strong>Unidentified directions do not move.</strong> The Newton step skips the
+  eigenvalues of the Hessian at the float64 rounding level. So it does not
+  move along a direction with zero curvature. The one-hot of an ordinal
+  parent shares such a direction with the cutpoints. Compare the contrasts
+  <code>w[k] - w[0]</code> with other software.</li>
 </ul>
 <p>A converged <code>fit_classical</code> leaves the model at the MLE. A <code>fit</code> call from
 there stays put, which makes it a warm start. <code>Node.warm_start</code> uses it for
 the <code>beta0</code> of a <code>VC</code> (<a href="../varying-coefficients/">varying-coefficients.md</a>).</p>
 <h2 id="memory-and-disk">Memory and disk<a class="headerlink" href="#memory-and-disk" title="Permanent link">&para;</a></h2>
 <p>Neither path writes to disk. The parameters, the optimizer state and the
-<code>history</code> dicts live in RAM. The only disk access is the explicit <code>save()</code>
-and <code>load()</code>. <code>fit(n_jobs=N)</code> forks <code>N</code> copy-on-write copies of the flow and
-the training frame.</p>
+<code>history</code> dicts live in RAM, and so do the columns of the training frame. A
+source holds IDs only, and its <code>load</code> gives the network inputs of one batch at
+a time (<a href="../networks/#sources">networks.md</a>).</p>
+<ul>
+<li><strong>Validation.</strong> A fit that reads a source validates in chunks of its
+  <code>batch_size</code> rows; a fit without one validates all rows at once. The NLL
+  is the mean over all the rows.</li>
+<li><strong>Queries.</strong> <code>log_prob</code>, <code>nll</code>, <code>sample</code>, <code>abduct</code>, <code>pmf</code>, <code>density</code>,
+  <code>varying_coefficients</code>, <code>intercept_contributions</code>, <code>scores</code>,
+  <code>effect_modifier_scan</code> and <code>Node.nll</code> take <code>batch_size=</code>. <code>None</code>, the
+  default, runs all rows at once. A chunk gives the rows of one chunk, up to
+  the float rounding of a matrix product, which depends on its row count.
+  <code>sample</code> draws all latents first, and <code>abduct</code> draws its ordinal latents
+  after the chunks, so a seeded draw does not depend on <code>batch_size</code>.</li>
+<li><strong>Disk.</strong> The only disk access of tramdag is the explicit <code>save()</code> and
+  <code>load()</code>. The <code>load</code> of a source can read the disk.</li>
+<li><strong>Processes.</strong> <code>fit(n_jobs=N)</code> forks <code>N</code> copy-on-write copies of the flow
+  and the training frame.</li>
+</ul>
 
 
 

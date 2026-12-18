@@ -459,6 +459,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../networks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Term networks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../scores/" class="md-nav__link">
         
   
@@ -1049,6 +1077,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../notebooks/image_shift/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    An image shift: an image source read by a CNN
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1171,6 +1227,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../api/sources/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sources
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../api/flow/" class="md-nav__link">
         
   
@@ -1207,6 +1291,34 @@
     
   
     modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/networks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    networks
   
 
     
@@ -1416,6 +1528,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/utils/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    utils
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1607,7 +1747,7 @@ replay. So every seed here is a repository choice.</p>
 <tr>
 <td>networks</td>
 <td>triangle scripts <code>create_param_net</code> with <code>hidden_features = c(2, 25, 25, 2)</code> continuous and <code>c(2, 2, 2, 2)</code> mixed, sigmoid (the ReLU line is commented out); the vector reads as in/out dims around the hidden stack, so the hidden layers are (25, 25) and (2, 2). Comparison scripts <code>make_model</code>: <code>dense(10, tanh) → dense(100, tanh) → dense(len_theta)</code>, one net per node</td>
-<td><code>units</code> and <code>activation</code> set per variant to exactly those stacks. The package defaults in <a href="../code-map/">code-map.md</a> replicate the PyTorch reference <code>buehlpa/TramDag</code> instead and are not the paper's nets</td>
+<td><code>units</code> and <code>activation</code> in <code>net_kwargs</code> set per variant to exactly those stacks. The package defaults in <a href="../code-map/">code-map.md</a> replicate the PyTorch reference <code>buehlpa/TramDag</code> instead and are not the paper's nets</td>
 </tr>
 <tr>
 <td>init</td>
@@ -1701,14 +1841,14 @@ Bernstein, the CS net hidden (25, 25) with sigmoid.</p>
 </tbody>
 </table>
 <p>The scripts follow the R code in these points. Each epoch shuffles one
-compiled model, so one continuous optimizer run fits it. No term has an
-<code>input_transform</code>, so the nets read raw parents. The Bernstein domain comes from
-the train 5 %/95 % quantiles. The fit keeps the final weights. The <code>linear-cs</code>
-variant is the misspecified case of App. C.3.3 (Fig. 17): the DGP effect is
-linear, and the complex shift must recover the straight line instead of bending
-to follow the sample. <code>atan-cs</code> is the headline complex-shift run (Fig. 7, 15,
-16). <code>sin-cs</code> shows that the recovery is not specific to atan, and its grid
-covers x2 ∈ [−1, 0], the half period that Fig. 18 plots.</p>
+compiled model, so one continuous optimizer run fits it. No network term has
+an <code>input_transform</code>, so the nets read raw parents. The Bernstein domain comes
+from the train 5 %/95 % quantiles. The fit keeps the final weights. The
+<code>linear-cs</code> variant is the misspecified case of App. C.3.3 (Fig. 17): the DGP
+effect is linear, and the complex shift must recover the straight line instead
+of bending to follow the sample. <code>atan-cs</code> is the headline complex-shift run
+(Fig. 7, 15, 16). <code>sin-cs</code> shows that the recovery is not specific to atan,
+and its grid covers x2 ∈ [−1, 0], the half period that Fig. 18 plots.</p>
 <p><strong>Results</strong></p>
 <table>
 <thead>
@@ -1933,7 +2073,7 @@ a looser tolerance.</p>
 <tr>
 <td>input scaling</td>
 <td><code>scale_df</code>: everything min-max to [0, 1]</td>
-<td><code>input_transform: minmax</code> on the CI terms</td>
+<td><code>input_transform: MinMax</code> on the CI terms</td>
 </tr>
 <tr>
 <td>Bernstein domain</td>

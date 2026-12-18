@@ -30,7 +30,7 @@ from torch.utils.data import DataLoader
 
 from .callbacks import Callback
 from .modules import VaryingCoefficientModule
-from .spec import encode
+from .spec import encode_batch
 
 if TYPE_CHECKING:
     from .flow import CausalFlowDAG
@@ -180,7 +180,7 @@ def _fit_epoch(
         idx = idx.to(column.device)
         trained += len(idx)
         batch = {k: v[idx] for k, v in values.items()}
-        x = encode(kinds, batch) | {c: batch[c] for c in side if c in batch}
+        x = encode_batch(kinds, side, batch)
         x |= {k: v.to(column.device) for k, v in loaded.items()}
         nlls = _take_step(nodes, batch, x, opt, penalized, n)
         for k, v in nlls.items():
@@ -322,6 +322,11 @@ def map_chunks(
     return _join_chunks(parts)
 
 
+def validation_chunk(target, batch_size: int) -> int | None:
+    """Give the rows per validation chunk: ``batch_size`` with sources, else all."""
+    return batch_size if target.sources else None
+
+
 def check_learning_rate(learning_rate, optimizer) -> None:
     """Refuse ``learning_rate=`` together with ``optimizer=``."""
     if learning_rate is not None and optimizer is not None:
@@ -367,7 +372,6 @@ def split_validation(
 
 def train_loop(
     target,
-    label: str,
     nodes: list,
     values: dict[str, Tensor],
     validate: Callable[[], dict[str, float] | None],
@@ -382,16 +386,18 @@ def train_loop(
 ) -> None:
     """Run the epoch loop of ``Node.fit`` (one node) and ``fit_jointly`` (all).
 
-    ``target`` is what the callbacks hook: the node or the flow; ``label``
-    names it in the progress line. Each batch encodes every column through
-    the kinds that the nodes read, each column once for all nodes. The
-    sources load in ``num_workers`` processes, through a ``DataLoader`` over
-    the batches of the seeded shuffle. ``validate`` gives the validation NLL
-    per node, or None without validation. Each node's history gets its own
-    entries. ``seed`` seeds the minibatch shuffle and, through ``seeded``,
-    torch's global stream for the loop, keyed ``fit/<label>``.
+    ``target`` is what the callbacks hook: the node or the flow. Its label,
+    the node name or ``"joint"`` for the flow, names it in the progress line.
+    Each batch encodes every column through the kinds that the nodes read,
+    each column once for all nodes. The sources load in ``num_workers``
+    processes, through a ``DataLoader`` over the batches of the seeded
+    shuffle. ``validate`` gives the validation NLL per node, or None without
+    validation. Each node's history gets its own entries. ``seed`` seeds the
+    minibatch shuffle and, through ``seeded``, torch's global stream for the
+    loop, keyed ``fit/<label>``.
     """
     callbacks = list(callbacks)
+    label = getattr(target, "name", "joint")
     tabular, sources = _split_kinds(nodes)
     loader = _make_batch_loader(values, sources, batch_size, seed, num_workers)
     with seeded(seed, f"fit/{label}"):
@@ -784,7 +790,7 @@ class FitMixin:
         self._fit_nodes(train_df, {n: jobs[n] for n in jobs if n not in later}, n_jobs)
         for name in later:
             jobs[name]["validation_data"] = self._replace_side_columns(
-                name, validation_data, batch_size if self.sources else None
+                name, validation_data, validation_chunk(self, batch_size)
             )
         self._fit_nodes(train_df, {n: jobs[n] for n in later}, n_jobs)
         return self.eval()
@@ -924,14 +930,13 @@ class FitMixin:
         opt = make_optimizer(self, optimizer, learning_rate)
         train_loop(
             self,
-            "joint",
             nodes,
             values,
             lambda: (
                 None
                 if validation_data is None
                 else self.nll(
-                    validation_data, batch_size=batch_size if self.sources else None
+                    validation_data, batch_size=validation_chunk(self, batch_size)
                 )
             ),
             opt,

@@ -23,7 +23,7 @@ docs and the spelling nearly every caller uses.
 from __future__ import annotations
 
 import inspect
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from graphlib import CycleError, TopologicalSorter
 
 from torch import Tensor, nn
@@ -347,6 +347,17 @@ def encode(kinds: dict[str, NodeSpec], batch: dict[str, Tensor]) -> dict[str, Te
         holds. A source column holds IDs, so its entry loads the source.
     """
     return {c: k.encode(batch[c]) for c, k in kinds.items() if c in batch}
+
+
+def encode_batch(
+    kinds: dict[str, NodeSpec], side: Iterable[str], batch: dict[str, Tensor]
+) -> dict[str, Tensor]:
+    """Give the view ``x`` of a batch that the term modules read.
+
+    ``x`` holds the [`encode`][tramdag.spec.encode] of each kind whose column
+    ``batch`` holds, and each column of ``side`` that ``batch`` holds, raw.
+    """
+    return encode(kinds, batch) | {c: batch[c] for c in side if c in batch}
 
 
 def node_parents(node: NodeSpec) -> list[str]:

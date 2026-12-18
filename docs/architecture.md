@@ -161,8 +161,9 @@ A new network needs no new term: a term takes any `nn.Module` class as `net=`
 
 The hooks of a term module read `x`, the node's view of a batch.
 [`Node.inputs`][tramdag.nodes.Node.inputs] maps each parent and source to the
-`encode` of its kind. It adds the side columns that the batch holds. A loop
-or a query encodes each column once for all the nodes it serves.
+`encode` of its kind. It adds the side columns that the batch holds. The
+node, a loop and a query build this view with the one helper `encode_batch`.
+A loop or a query encodes each column once for all the nodes it serves.
 
 - `NetInput` gives a network its inputs: the tabular columns joined, through
   the `input_transform`, then one tensor per source.

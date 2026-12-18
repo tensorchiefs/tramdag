@@ -129,12 +129,13 @@ def _timed_fit(fit, num_workers):
 
 
 def _record(path, ids):
-    with path.open("a") as f:
+    with (path / str(os.getpid())).open("a") as f:
         f.write(f"{os.getpid()} {torch.rand(1).item()!r}\n")
     return ids
 
 
 def _recorded_fit(path, seed):
+    path.mkdir()
     spec = {
         "c": SourceNode(partial(_record, path)),
         "x": ContinuousNode(),
@@ -142,7 +143,7 @@ def _recorded_fit(path, seed):
     }
     flow = CausalFlowDAG(spec, seed=0)
     flow.fit_jointly(_frame(200), epochs=3, batch_size=50, seed=seed, num_workers=2)
-    return [line.split() for line in path.read_text().splitlines()]
+    return [line.split() for f in path.iterdir() for line in f.read_text().splitlines()]
 
 
 def _at_most(ids):

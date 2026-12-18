@@ -1798,8 +1798,10 @@ check, convert or display values.</p>
 <h2 id="guards-that-pin-all-of-this">Guards that pin all of this<a class="headerlink" href="#guards-that-pin-all-of-this" title="Permanent link">&para;</a></h2>
 <ul>
 <li><code>tests/tools/statedict_smoke.py</code>: seeded per-DGP state dicts, bit-compared.</li>
-<li><code>tests/tools/fingerprint.py</code>: the fits, log-likelihoods and samples of two
-  small flows, bit for bit against <code>tests/tools/fingerprint_baseline.txt</code>.</li>
+<li><code>tests/tools/fingerprint.py</code>: the seeded fits, log-likelihoods, samples
+  and abductions of every smoke flow, bit for bit against
+  <code>tests/tools/fingerprint_baseline.txt</code>. It runs only on the machine that
+  recorded the baseline, because fitted numbers depend on the CPU.</li>
 <li>The inline DGP truths (<code>tests/conftest.py</code>) and the regex-pinned refusals.</li>
 <li><code>experiments/ground_truth/*.json</code>: the CI-checked replications with
   wall-time tripwires. Centers move only with a documented reason.</li>

@@ -106,6 +106,16 @@ def test_dtype_round_trip_and_usable(ls_chain):
     assert flow.sample(10, seed=0).shape == (10, 4)
 
 
+def test_a_float64_node_stays_float64(ls_chain):
+    """The classical fit gives the node back in the dtype it had."""
+    df = ls_chain["draw"](300, 4)[["x1", "x2"]]
+    spec = {"x1": ContinuousNode(), "x2": ContinuousNode(LS("x1"))}
+    flow = CausalFlowDAG(spec, seed=0).double()
+    flow.nodes["x2"].fit_classical(df, max_iter=50)
+    dtypes = {t.dtype for t in flow.state_dict().values() if t.is_floating_point()}
+    assert dtypes == {torch.float64}
+
+
 def test_the_flow_holds_the_reported_coefficients_rounded_to_float32(ls_chain):
     """The report keeps the float64 fit; the float32 model holds it rounded."""
     obs = ls_chain["draw"](800, 3)

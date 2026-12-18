@@ -742,8 +742,8 @@ class Node(nn.Module):
 
         float64 is a transient compute mode: ``self.double()`` converts the
         parameters and the range buffers of the transform in one call, and the
-        node returns to float32 afterwards, so the stored model and
-        ``save``/``load`` stay float32.
+        node returns to the dtype it had afterwards, so a float32 model and
+        its ``save``/``load`` stay float32.
 
         ``stop_reason`` is what ended the run: ``"tolerance"`` when L-BFGS and
         the Newton steps stopped on their own, ``"max_iter"`` when the
@@ -764,6 +764,7 @@ class Node(nn.Module):
         """
         self._check_classical()
         self._calibrate(train_df, marginal_init=False, stacklevel=3)
+        dtype = next(self.parameters()).dtype
         self.double()
         t0 = time.perf_counter()
         try:
@@ -790,7 +791,7 @@ class Node(nn.Module):
             converged = stop_reason == "tolerance"
             coefs = self.ls_coefficients()
         finally:
-            self.float()
+            self.to(dtype)
         self.eval()
 
         if not converged:

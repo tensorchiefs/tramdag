@@ -81,7 +81,7 @@ plugins:
           relative_crossrefs: true
 - mkdocs-jupyter:
     include: ['*.py']
-    ignore: [hooks.py]
+    ignore: [hooks.py, module-template.py]
     execute: false
     allow_errors: false
     include_source: true

@@ -174,6 +174,7 @@ or `nn.ModuleList`.
 
 ### Fix
 
+- skip input_transform in strict loading over ordinal parents
 - leave the one-hot columns of an ordinal parent raw
 - restore the node dtype after fit_classical
 - load in a query only the sources that its nodes read

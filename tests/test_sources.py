@@ -442,8 +442,6 @@ def test_do_on_a_source_raises_with_the_sources_hint():
             r"LS cannot read the source 'c'; only a joint CI and a CS read",
         ),
         (lambda: LS("x") + VC("c", t="x"), r"VC cannot read the source 'c'"),
-        (lambda: CS("c"), r"reads the source\(s\) \['c'\] and needs its own net="),
-        (lambda: CI("c"), r"reads the source\(s\) \['c'\] and needs its own net="),
         (
             lambda: CI("x", "c", allow_interaction=False, net=_CatMLP),
             r"I cannot read the source 'c'; only a joint CI and a CS",
@@ -463,15 +461,6 @@ def test_a_term_refuses_a_source_it_cannot_read(terms, match):
     }
     with pytest.raises(ValueError, match=match):
         CausalFlowDAG(spec)
-
-
-def test_a_custom_term_that_reads_sources_gets_the_reader_rules():
-    spec = {
-        "c": SourceNode(_column),
-        "y": ContinuousNode([_ReadsSource("c")]),
-    }
-    with pytest.raises(ValueError, match=r"reads the source\(s\) \['c'\] and needs"):
-        validate_and_sort(spec)
 
 
 def test_a_scaled_parent_reaches_the_network_next_to_a_source():
@@ -801,15 +790,6 @@ def test_a_scaled_parent_and_the_source_reach_the_net_in_term_order():
 
 
 # %% private classes -------------------------------------------------------------------
-class _ReadsSource(Term):
-    """A custom term that reads a source and writes no ``check``."""
-
-    name = "ReadsSource"
-    module = nn.Module
-    reads_sources = True
-    net = MLP
-
-
 class _BareShift(TermModule):
     """Give a zero shift for a custom term that reads a source."""
 

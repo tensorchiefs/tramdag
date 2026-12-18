@@ -97,11 +97,11 @@ the DAG, such as an image, that a network reads.
   means. A numeric covariate outside the DAG is a root node
   `ContinuousNode()`, not a source.
 - **Who reads it.** A `CI` or a `CS` names a source as a parent:
-  `CS("img_id", net=CNN)`. The term needs its own `net=`, because the default
-  `MLP` reads the parents only. `LS`, `VC`, an additive `CI` and a custom
-  term refuse a source; the term attribute `reads_sources` says so. A custom
-  term with `reads_sources` can leave out `net`; the reader rules then skip
-  it. At least
+  `CS("img_id", net=CNN)`. The default `MLP` reads a source only with
+  `n_source=`; without it, torch's shape error stops the fit. `LS`, `VC`,
+  an additive `CI` and a custom term refuse a source; the term attribute
+  `reads_sources` says so. A custom term with `reads_sources` can leave out
+  `net`; the reader rules then skip it. At least
   one term reads each source. A source enters a node through one term, so a
   source in the `CI` and in a `CS` of one node raises.
 - **The column.** The source column holds one fixed integer ID per row over

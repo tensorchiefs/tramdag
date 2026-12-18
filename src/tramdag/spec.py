@@ -184,9 +184,8 @@ def _check_term_parents(name: str, term: Term, spec: dict[str, NodeSpec]) -> Non
     Raises
     ------
     ValueError
-        If a parent is unknown, or a term reads a source that it cannot read:
-        the term reads no sources, or it has the default ``MLP``, which reads
-        node parents only.
+        If a parent is unknown, or a term that reads no sources names a
+        source.
     """
     for p in term.parents:
         if p not in spec:
@@ -196,11 +195,6 @@ def _check_term_parents(name: str, term: Term, spec: dict[str, NodeSpec]) -> Non
         raise ValueError(
             f"node {name!r}: {term.name} cannot read the source {read[0]!r}; "
             "only a joint CI and a CS read sources"
-        )
-    if read and term.net is MLP:
-        raise ValueError(
-            f"node {name!r}: {term.name}(...) reads the source(s) {read!r} and "
-            "needs its own net=; the default MLP reads the node parents only"
         )
 
 

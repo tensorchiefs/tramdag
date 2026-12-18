@@ -35,6 +35,7 @@ from .spec import (
     OrdinalNode,
     SourceNode,
     encode,
+    encode_batch,
     node_parents,
     spec_from_dict,
     spec_to_dict,
@@ -261,7 +262,7 @@ class CausalFlowDAG(FitMixin, ReadoutsMixin, nn.Module):
         """
         kinds = {c: self.spec[c] for c in self._list_query_columns(nodes)}
         side = {c for nd in nodes for c in nd.side_columns}
-        return encode(kinds, chunk) | {c: chunk[c] for c in side if c in chunk}
+        return encode_batch(kinds, side, chunk)
 
     def _inputs(self, nd: Node, x: dict[str, Tensor], n: int) -> dict[str, Tensor]:
         """Give the node's view of the encoded columns ``x``, with live side columns.

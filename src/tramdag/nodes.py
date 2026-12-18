@@ -45,7 +45,7 @@ from .spec import (
     LinearShift,
     NodeSpec,
     OrdinalNode,
-    encode,
+    encode_batch,
     node_parents,
     spec_from_dict,
     spec_to_dict,
@@ -316,8 +316,7 @@ class Node(nn.Module):
         a source loaded from its IDs, and each side column that ``batch``
         holds.
         """
-        side = {c: batch[c] for c in self.side_columns if c in batch}
-        return encode(self.kinds, batch) | side
+        return encode_batch(self.kinds, self.side_columns, batch)
 
     def forward(self, x: dict[str, Tensor], n: int) -> tuple[Tensor, Tensor]:
         """Compute the transform parameters and the total shift of the node.
@@ -662,7 +661,6 @@ class Node(nn.Module):
 
         train_loop(
             self,
-            self.name,
             [self],
             values,
             validate,

@@ -213,8 +213,10 @@ check, convert or display values.
 ## Guards that pin all of this
 
 - `tests/tools/statedict_smoke.py`: seeded per-DGP state dicts, bit-compared.
-- `tests/tools/fingerprint.py`: the fits, log-likelihoods and samples of two
-  small flows, bit for bit against `tests/tools/fingerprint_baseline.txt`.
+- `tests/tools/fingerprint.py`: the seeded fits, log-likelihoods, samples
+  and abductions of every smoke flow, bit for bit against
+  `tests/tools/fingerprint_baseline.txt`. It runs only on the machine that
+  recorded the baseline, because fitted numbers depend on the CPU.
 - The inline DGP truths (`tests/conftest.py`) and the regex-pinned refusals.
 - `experiments/ground_truth/*.json`: the CI-checked replications with
   wall-time tripwires. Centers move only with a documented reason.

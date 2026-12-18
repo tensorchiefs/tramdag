@@ -68,8 +68,9 @@ acceptance bars.
 
 Each test file opens with a docstring that says what it covers.
 `tests/tools/` holds the state-dict smoke script and its baseline. It also
-holds `fingerprint.py`, which pins the fits, log-likelihoods and samples of
-two small flows bit for bit against `fingerprint_baseline.txt`.
+holds `fingerprint.py`. It pins the seeded fits, log-likelihoods, samples
+and abductions of every smoke flow bit for bit against
+`fingerprint_baseline.txt`, on the machine that recorded it.
 
 Note: the additive-CI and joint-CS *known-truth* acceptance tests carry the
 slow marker. The fast lane (`-m "not slow"`) therefore covers those features

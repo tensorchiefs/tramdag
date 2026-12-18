@@ -177,6 +177,19 @@ def test_strict_spec_loading_skips_options_that_cannot_act():
     spec_from_dict(d, strict=True)
 
 
+def test_strict_spec_loading_skips_the_input_transform_over_ordinal_parents():
+    """A transform leaves one-hot columns raw, so over ordinal parents only it
+    cannot act and strict loading does not need it.
+    """
+    spec = {
+        "sex": OrdinalNode(2, [I()]),
+        "y": ContinuousNode([I(), CS("sex", units=(4,))]),
+    }
+    d = spec_to_dict(spec)
+    del d["y"]["terms"][1]["options"]["input_transform"]
+    assert spec_from_dict(d, strict=True) == spec
+
+
 def test_spec_to_dict_writes_the_network_keywords_inside_net_kwargs():
     """``spec_to_dict`` writes the given network keywords inside
     ``net_kwargs``, next to the path of ``net``.
@@ -197,7 +210,7 @@ def test_strict_spec_loading_needs_the_input_transform_of_a_network_term():
             3,
             [
                 I(),
-                CS("sex", units=(4,)),
+                CS("age", units=(4,)),
                 VC("sex", t="t", units=(4,)),
             ],
         ),

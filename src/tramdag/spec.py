@@ -260,11 +260,18 @@ def _sort_topologically(spec: dict[str, NodeSpec]) -> list[str]:
     return order
 
 
-def _deserialize_term(name: str, entry: dict, ordinal: bool, strict: bool) -> Term:
-    """Rebuild one term; ``strict`` refuses an omitted acting option."""
+def _deserialize_term(
+    name: str, entry: dict, ordinal: bool, scaled: bool, strict: bool
+) -> Term:
+    """Rebuild one term; ``strict`` refuses an omitted acting option.
+
+    ``input_transform`` acts only when a parent is of a ``scaled`` kind.
+    """
     cls = resolve_name(entry["term"], __name__)
     term = cls.from_serialized(tuple(entry["parents"]), entry["options"])
     acting = term.acting_options(ordinal)
+    if not scaled:
+        acting = tuple(k for k in acting if k != "input_transform")
     if strict and (gap := [k for k in acting if k not in entry["options"]]):
         raise ValueError(
             f"node {name!r}: term {entry['term']!r} omits option {gap[0]!r}"
@@ -483,12 +490,20 @@ def spec_from_dict(d: dict, *, strict: bool = False) -> dict[str, NodeSpec]:
     AttributeError
         If a term or node name names nothing in its module.
     """
+    classes = {name: resolve_name(entry["node"], __name__) for name, entry in d.items()}
     out = {}
     for name, entry in d.items():
-        cls = resolve_name(entry["node"], __name__)
+        cls = classes[name]
         ordinal = issubclass(cls, OrdinalNode)
         terms = [
-            _deserialize_term(name, t, ordinal, strict) for t in entry.get("terms", ())
+            _deserialize_term(
+                name,
+                t,
+                ordinal,
+                any(classes[p].scaled for p in t["parents"] if p in classes),
+                strict,
+            )
+            for t in entry.get("terms", ())
         ]
         out[name] = _deserialize_node(cls, entry, terms)
     return out
